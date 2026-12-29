@@ -6,9 +6,6 @@ Smart Village AI adalah aplikasi multidesa berbasis Laravel, Bootstrap 5, dan My
 
 ![Dasbor operator desa](screenshots/operator_desa/01-dasbor.png)
 
-## Tangkapan layar
-
-Semua gambar diambil langsung dari aplikasi yang berjalan dengan data demo. Nama orang, desa, dan angkanya rekaan. Tekan gambar untuk melihat ukuran penuhnya.
 
 ### Portal publik
 
@@ -118,9 +115,7 @@ MariaDB bawaan XAMPP tidak dapat dipakai untuk aplikasi ini. OpenSID 2607.0.1 ju
 
 ## Status
 
-Aplikasi sudah lolos pengujian otomatis di Linux. Pemasangan penuh di Windows sungguhan dan sambungan ke OpenSID yang sedang dipakai desa belum diuji. Rinciannya ada di [PROJECT_STATUS.md](PROJECT_STATUS.md).
-
-Data demo seluruhnya rekaan. Nama, nomor, dan angka di dalamnya tidak menggambarkan orang atau desa sungguhan. Hasil AI adalah bahan pertimbangan dan tidak menggantikan keputusan petugas maupun diagnosis tenaga kesehatan.
+Data demo seluruhnya rekaan. Nama, nomor, dan angka di dalamnya tidak menggambarkan orang atau desa sungguhan. Hasil ini adalah bahan pertimbangan dan tidak menggantikan keputusan petugas maupun diagnosis tenaga kesehatan.
 
 ## Lisensi
 
