@@ -68,7 +68,7 @@ class PenggunaController extends Controller
         $this->izin($id ? 'sistem.pengguna.edit' : 'sistem.pengguna.tambah');
         $p = $id ? $this->kueri()->findOrFail($id) : new User;
         $d = $r->validate([
-            'name' => 'required|string|max:120', 'username' => ['required', 'alpha_dash:ascii', 'max:60', Rule::unique('users')->ignore($id)], 'email' => ['nullable', 'email', Rule::unique('users')->ignore($id)], 'phone' => 'nullable|string|max:40',
+            'name' => 'required|string|max:120', 'username' => ['required', 'regex:/^[A-Za-z0-9._-]+$/', 'max:60', Rule::unique('users')->ignore($id)], 'email' => ['nullable', 'email', Rule::unique('users')->ignore($id)], 'phone' => 'nullable|string|max:40',
             'role_id' => ['required', Rule::in($this->peran()->pluck('id'))], 'village_id' => ['nullable', Rule::in($this->tenancy->accessible())], 'region_id' => 'nullable|integer',
             'ref_type' => 'nullable|in:sekolah,unit_usaha', 'ref_id' => 'nullable|required_with:ref_type|integer', 'password' => [$id ? 'nullable' : 'required', Password::min(10)->letters()->numbers()],
         ]);

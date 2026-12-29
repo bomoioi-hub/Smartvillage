@@ -8,4 +8,6 @@ use App\Modules\ModuleFactory;
 class LahanFactory extends ModuleFactory
 {
     protected $model = \Modules\Farming\Models\Lahan::class;
+
+    public function definition(): array { return ['luas_ha' => 2] + parent::definition(); }
 }

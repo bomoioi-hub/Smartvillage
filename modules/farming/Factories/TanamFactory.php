@@ -8,4 +8,6 @@ use App\Modules\ModuleFactory;
 class TanamFactory extends ModuleFactory
 {
     protected $model = \Modules\Farming\Models\Tanam::class;
+
+    public function definition(): array { return ['luas_tanam_ha' => 0.5] + parent::definition(); }
 }

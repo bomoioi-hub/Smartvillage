@@ -11,8 +11,9 @@ abstract class ModuleFactory extends Factory
     {
         $r = app(ModuleManager::class)->forModel($this->model);
         $out = [];
+        $hari = 60;
         foreach ($r->fields as $n => $f) {
-            if ($f->is('image', 'file', 'video', 'geo', 'json', 'hash') || (! $f->required && ! $f->system)) {
+            if ($f->is('hash') || (! $f->required && (! $f->system || $f->is('image', 'file', 'video', 'geo', 'json')))) {
                 continue;
             }
             $out[$n] = match ($f->type) {
@@ -21,9 +22,11 @@ abstract class ModuleFactory extends Factory
                 'int' => str_contains($n, 'tahun') ? 2026 : ($f->default ?? $this->faker->numberBetween(1, 50)),
                 'dec', 'dec4', 'qty' => $f->default ?? $this->faker->randomFloat(2, 1, 60),
                 'money' => $f->default ?? $this->faker->numberBetween(1, 100) * 1000,
-                'date' => now()->subDays($this->faker->numberBetween(1, 60))->toDateString(),
+                // Tanggal dibuat menaik menurut urutan kolom supaya tanggal selesai tidak mendahului tanggal mulai.
+                'date' => (str_contains($n, 'kedaluwarsa') ? now()->addDays(60) : now()->subDays($hari -= $this->faker->numberBetween(1, 8)))->toDateString(),
                 'datetime' => now()->subHours($this->faker->numberBetween(1, 200)),
                 'time' => '08:00', 'bool' => (bool) $f->default,
+                'image', 'file', 'video' => 'modul/uji/contoh', 'geo' => '{"type":"Point","coordinates":[98.6,3.5]}', 'json' => [],
                 'lat' => 3.5, 'lng' => 98.6,
                 default => ($f->unique ? strtoupper($this->faker->unique()->bothify('??######')) : $this->faker->words(2, true)),
             };

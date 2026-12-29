@@ -92,6 +92,9 @@ class SinkronService
                     if (! $m && isset($r->fields['external_id'])) {
                         $m = $r->model::withTrashed()->where('external_id', $ext)->first();
                     }
+                    if (! $m && $e === 'statistik_penduduk') {
+                        $m = $r->model::withTrashed()->where(['kelompok' => $atr['kelompok'], 'kunci' => $atr['kunci']])->first();
+                    }
                     if (! $m) {
                         $m = $r->model::create($atr + (isset($r->fields['external_id']) ? ['external_id' => $ext] : []));
                         $n['baru']++;

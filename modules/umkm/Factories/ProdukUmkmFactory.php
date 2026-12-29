@@ -8,4 +8,6 @@ use App\Modules\ModuleFactory;
 class ProdukUmkmFactory extends ModuleFactory
 {
     protected $model = \Modules\Umkm\Models\ProdukUmkm::class;
+
+    public function definition(): array { return ['stok' => 100] + parent::definition(); }
 }

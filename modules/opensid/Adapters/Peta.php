@@ -17,9 +17,13 @@ class Peta
     {
         $j = strtolower(($a['judul'] ?? '').' '.($a['keterangan'] ?? ''));
         $jenis = collect(['jembatan' => 'jembatan', 'jalan' => 'jalan', 'rabat' => 'jalan', 'irigasi' => 'irigasi', 'drainase' => 'irigasi', 'air bersih' => 'air_bersih', 'mck' => 'sanitasi', 'gedung' => 'gedung', 'balai' => 'gedung'])->first(fn ($v, $k) => str_contains($j, $k)) ?? 'lainnya';
+        // Sejak rilis 2511 OpenSID menyimpan sumber dana sebagai larik JSON; rilis sebelumnya berupa teks biasa.
+        $dana = $a['sumber_dana'] ?? null;
+        $dana = is_string($dana) && is_array($x = json_decode($dana, true)) ? $x : $dana;
+        $dana = is_array($dana) ? implode(', ', array_filter($dana, 'is_scalar')) : (string) $dana;
         $n = fn ($v, $m) => is_numeric($v) && abs((float) $v) <= $m && (float) $v != 0 ? (float) $v : null;
 
-        return ['nama' => mb_substr((string) ($a['judul'] ?? '-'), 0, 190), 'tahun_anggaran' => (int) ($a['tahun_anggaran'] ?? date('Y')), 'jenis' => $jenis, 'sumber_dana' => mb_substr((string) ($a['sumber_dana'] ?: 'Tidak dicantumkan'), 0, 190),
+        return ['nama' => mb_substr((string) ($a['judul'] ?? '-'), 0, 190), 'tahun_anggaran' => (int) ($a['tahun_anggaran'] ?? date('Y')), 'jenis' => $jenis, 'sumber_dana' => mb_substr($dana ?: 'Tidak dicantumkan', 0, 190),
             'anggaran' => (float) ($a['anggaran'] ?? 0), 'pelaksana' => $a['pelaksana_kegiatan'] ?? null, 'lokasi' => is_string($a['lokasi'] ?? null) ? mb_substr(strip_tags($a['lokasi']), 0, 190) : null, 'manfaat' => $a['manfaat'] ?? null, 'lat' => $n($a['lat'] ?? null, 90), 'lng' => $n($a['lng'] ?? null, 180)];
     }
 }

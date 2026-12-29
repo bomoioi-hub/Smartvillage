@@ -53,6 +53,8 @@ class PengaturanController extends Controller
     public function simpanModul(Request $r, ModuleManager $mm, AuditService $audit)
     {
         $this->izin('sistem.modul.edit');
+        // Berlaku untuk seluruh desa. Operator mengatur modul desanya sendiri dari menu Identitas Desa.
+        abort_unless($r->user()->isSuperadmin(), 403);
         $aktif = (array) $r->input('aktif', []);
         foreach ($mm->all() as $k => $m) {
             Modul::updateOrCreate(['kunci' => $k], ['nama' => $m['nama'], 'aktif' => ($m['inti'] ?? false) || in_array($k, $aktif, true)]);

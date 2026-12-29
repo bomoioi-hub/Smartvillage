@@ -43,6 +43,10 @@ class OpensidController extends Controller
             unset($d['db_password']);
         }
         $k = $this->koneksi();
+        // Kata sandi tersimpan tidak boleh ikut terkirim ke server lain ketika alamatnya diganti.
+        if ($k->exists && $k->db_password && $d['metode'] === 'database' && ! isset($d['db_password']) && [$k->db_host, (int) $k->db_port] != [$d['db_host'], (int) ($d['db_port'] ?? 3306)]) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['db_password' => 'Alamat server berubah. Isi ulang kata sandinya.']);
+        }
         $k->fill($d + ['aktif' => $r->boolean('aktif')])->fill(['aktif' => $r->boolean('aktif')])->save();
         $ok = $this->s->uji($k);
         $this->audit->catat('edit', 'opensid', $k->id, ['metode' => $k->metode, 'uji' => $ok], $k->village_id);

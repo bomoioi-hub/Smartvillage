@@ -103,7 +103,7 @@ class InstallController extends Controller
 
     private function langkah6(Request $r)
     {
-        $d = $r->validate(['name' => 'required|string|max:120', 'username' => 'required|alpha_dash:ascii|max:60|min:4', 'email' => 'nullable|email|max:190', 'password' => ['required', 'confirmed', Password::min(10)->letters()->numbers()]]);
+        $d = $r->validate(['name' => 'required|string|max:120', 'username' => ['required', 'regex:/^[A-Za-z0-9._-]+$/', 'max:60', 'min:4'], 'email' => 'nullable|email|max:190', 'password' => ['required', 'confirmed', Password::min(10)->letters()->numbers()]]);
         $d['password'] = Hash::make($d['password']);
         $r->session()->put('pasang.admin', $d);
 
