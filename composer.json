@@ -1,0 +1,85 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "smart-village/smart-village-ai",
+    "type": "project",
+    "description": "Integrated Smart Village Artificial Intelligence Platform",
+    "keywords": [
+        "smart-village",
+        "opensid",
+        "laravel"
+    ],
+    "license": "GPL-3.0-or-later",
+    "require": {
+        "php": "^8.3",
+        "barryvdh/laravel-dompdf": "^3.1",
+        "laravel/framework": "^13.17",
+        "laravel/sanctum": "^4.5",
+        "laravel/tinker": "^3.0"
+    },
+    "require-dev": {
+        "fakerphp/faker": "^1.23",
+        "laravel/pint": "^1.27",
+        "mockery/mockery": "^1.6",
+        "nunomaduro/collision": "^8.6",
+        "phpunit/phpunit": "^12.5.12"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/",
+            "Modules\\Ai\\": "modules/ai/",
+            "Modules\\Bumdes\\": "modules/bumdes/",
+            "Modules\\Complaints\\": "modules/complaints/",
+            "Modules\\Education\\": "modules/education/",
+            "Modules\\Farming\\": "modules/farming/",
+            "Modules\\FoodSecurity\\": "modules/food-security/",
+            "Modules\\FoodStorage\\": "modules/food-storage/",
+            "Modules\\Gis\\": "modules/gis/",
+            "Modules\\Governance\\": "modules/governance/",
+            "Modules\\Health\\": "modules/health/",
+            "Modules\\Infrastructure\\": "modules/infrastructure/",
+            "Modules\\Iot\\": "modules/iot/",
+            "Modules\\Mbg\\": "modules/mbg/",
+            "Modules\\Opensid\\": "modules/opensid/",
+            "Modules\\Pos\\": "modules/pos/",
+            "Modules\\Posyandu\\": "modules/posyandu/",
+            "Modules\\Referensi\\": "modules/referensi/",
+            "Modules\\Umkm\\": "modules/umkm/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
+        ],
+        "post-root-package-install": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ],
+        "test": [
+            "@php artisan config:clear --ansi",
+            "@php artisan test"
+        ]
+    },
+    "extra": {
+        "laravel": {
+            "dont-discover": []
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "php-http/discovery": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

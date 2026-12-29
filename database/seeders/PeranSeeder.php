@@ -1,0 +1,44 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Permission;
+use App\Models\Role;
+use App\Modules\ModuleManager;
+use Illuminate\Database\Seeder;
+
+/** Aman dijalankan ulang: peran yang izinnya sudah diatur administrator tidak ditimpa. */
+class PeranSeeder extends Seeder
+{
+    private const TINGKAT = ['l' => ['lihat'], 'r' => ['lihat', 'laporan', 'ekspor'], 'c' => ['lihat', 'laporan', 'ekspor', 'tambah', 'edit'], 'v' => ['lihat', 'laporan', 'ekspor', 'verifikasi'], 's' => ['lihat', 'laporan', 'ekspor', 'verifikasi', 'setujui'], 'f' => ModuleManager::AKSI];
+
+    public function run(ModuleManager $mm): void
+    {
+        $semua = $mm->permissions();
+        Permission::insertOrIgnore(array_map(fn ($n) => ['name' => $n], $semua));
+        $id = Permission::pluck('id', 'name');
+        foreach (require database_path('data/peran.php') as $key => [$nama, $scope, $pola]) {
+            $r = Role::firstOrNew(['key' => $key]);
+            if ($r->exists && ($key === 'superadmin' || $r->permissions()->exists())) {
+                continue;
+            }
+            $r->fill(['name' => $nama, 'scope' => $scope, 'is_system' => true])->save();
+            $r->permissions()->sync($id->only(self::urai($pola, $semua))->values());
+        }
+    }
+
+    /** Pola yang lebih khusus (modul.resource) mengalahkan pola modul. */
+    public static function urai(array $pola, array $semua): array
+    {
+        $out = array_map(fn ($a) => "sistem.$a", $pola['sistem'] ?? []);
+        foreach ($semua as $n) {
+            [$m, $r, $a] = explode('.', $n);
+            $t = $m === 'sistem' ? null : ($pola["$m.$r"] ?? $pola[$m] ?? null);
+            if ($t !== null && in_array($a, is_array($t) ? $t : self::TINGKAT[$t], true)) {
+                $out[] = $n;
+            }
+        }
+
+        return $out;
+    }
+}

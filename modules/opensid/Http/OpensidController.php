@@ -1,0 +1,76 @@
+<?php
+
+namespace Modules\Opensid\Http;
+
+use App\Http\Controllers\Controller;
+use App\Models\OpensidKoneksi;
+use App\Models\OpensidKonflik;
+use App\Models\OpensidSinkron;
+use App\Services\AuditService;
+use App\Support\Tenancy;
+use Illuminate\Http\Request;
+use Modules\Opensid\Services\SinkronService;
+
+class OpensidController extends Controller
+{
+    public function __construct(private Tenancy $t, private SinkronService $s, private AuditService $audit) {}
+
+    private function koneksi(): OpensidKoneksi
+    {
+        $id = $this->t->activeId() ?? abort(422, 'Pilih desa lebih dahulu.');
+
+        return OpensidKoneksi::firstOrNew(['village_id' => $id], ['metode' => 'database', 'db_host' => '127.0.0.1', 'db_port' => 3306, 'interval_menit' => 1440, 'aktif' => true, 'kebijakan_konflik' => 'opensid', 'status' => 'belum_diuji']);
+    }
+
+    public function index()
+    {
+        $this->izin('sistem.opensid.lihat');
+        if (! $this->t->activeId()) {
+            return view('opensid::ringkasan', ['daftar' => \App\Models\Village::with('koneksi')->whereIn('id', $this->t->ids())->orderBy('name')->get()]);
+        }
+
+        return view('opensid::index', ['k' => $this->koneksi(), 'riwayat' => OpensidSinkron::with('user')->where('village_id', $this->t->activeId())->latest('id')->limit(15)->get(), 'konflik' => OpensidKonflik::where(['village_id' => $this->t->activeId(), 'status' => 'terbuka'])->get()]);
+    }
+
+    public function simpan(Request $r)
+    {
+        $this->izin('sistem.opensid.edit');
+        $d = $r->validate([
+            'metode' => 'required|in:http,database', 'base_url' => 'nullable|required_if:metode,http|url:http,https|max:190', 'db_host' => 'nullable|required_if:metode,database|string|max:190|regex:/^[A-Za-z0-9.\-:]+$/', 'db_port' => 'nullable|integer|between:1,65535',
+            'db_name' => 'nullable|required_if:metode,database|string|max:64', 'db_username' => 'nullable|required_if:metode,database|string|max:80', 'db_password' => 'nullable|string|max:190', 'config_id' => 'nullable|integer|min:1', 'interval_menit' => 'required|integer|between:15,10080', 'kebijakan_konflik' => 'required|in:opensid,tinjau',
+        ]);
+        if (empty($d['db_password'])) {
+            unset($d['db_password']);
+        }
+        $k = $this->koneksi();
+        $k->fill($d + ['aktif' => $r->boolean('aktif')])->fill(['aktif' => $r->boolean('aktif')])->save();
+        $ok = $this->s->uji($k);
+        $this->audit->catat('edit', 'opensid', $k->id, ['metode' => $k->metode, 'uji' => $ok], $k->village_id);
+
+        return back()->with($ok ? 'sukses' : 'peringatan', $ok ? $k->pesan : 'Tersimpan, tetapi koneksi gagal: '.$k->pesan);
+    }
+
+    public function sinkron()
+    {
+        $this->izin('sistem.opensid.edit');
+        $k = $this->koneksi();
+        abort_unless($k->exists, 422, 'Simpan konfigurasi koneksi lebih dahulu.');
+        set_time_limit(600);
+        try {
+            $l = $this->s->jalankan($k);
+        } catch (\RuntimeException $e) {
+            return back()->with('peringatan', $e->getMessage());
+        }
+
+        return back()->with($l->status === 'berhasil' ? 'sukses' : 'peringatan', 'Sinkronisasi '.$l->status.'. '.$l->pesan);
+    }
+
+    public function konflik(Request $r, OpensidKonflik $konflik)
+    {
+        $this->izin('sistem.opensid.edit');
+        abort_unless($konflik->village_id === $this->t->activeId() && $konflik->status === 'terbuka', 404);
+        $this->s->selesaikan($konflik, $r->validate(['pilih' => 'required|in:pakai_opensid,pakai_lokal'])['pilih']);
+
+        return back()->with('sukses', 'Konflik diselesaikan.');
+    }
+}

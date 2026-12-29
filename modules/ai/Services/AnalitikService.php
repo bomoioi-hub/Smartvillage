@@ -1,0 +1,220 @@
+<?php
+
+namespace Modules\Ai\Services;
+
+use App\Support\Format;
+use App\Support\Tenancy;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Modules\Ai\Models\HasilAi;
+use Modules\Bumdes\Models\Produk;
+use Modules\Farming\Models\Panen;
+use Modules\Farming\Models\Saprodi;
+use Modules\Farming\Models\Tanam;
+use Modules\FoodSecurity\Models\KebutuhanPangan;
+use Modules\FoodStorage\Models\BatchStok;
+use Modules\FoodStorage\Models\MutasiStok;
+use Modules\Infrastructure\Models\Proyek;
+use Modules\Mbg\Models\Produksi;
+use Modules\Pos\Models\Penjualan;
+use Modules\Pos\Models\PenjualanItem;
+use Modules\Umkm\Models\PenjualanUmkm;
+
+/** Menyiapkan data dari MySQL, memanggil layanan AI lokal, dan menyimpan hasil beserta sumber dan galatnya. */
+class AnalitikService
+{
+    /** kunci => [judul, izin data, horizon, sumber, penjelasan singkat] */
+    public const JENIS = [
+        'panen' => ['Prediksi hasil panen bulanan', 'farming.panen', 6, 'Realisasi Panen (Smart Farming)'],
+        'stok' => ['Prediksi pengeluaran stok lumbung mingguan', 'food-storage.mutasi_stok', 8, 'Kartu Stok (Lumbung Pangan)'],
+        'mbg' => ['Prediksi kebutuhan porsi MBG harian', 'mbg.produksi', 14, 'Produksi (Smart MBG)'],
+        'penjualan' => ['Prediksi omzet BUMDes harian', 'pos.penjualan', 14, 'Transaksi Penjualan (Smart POS)'],
+        'umkm' => ['Prediksi permintaan UMKM bulanan', 'umkm.penjualan_umkm', 3, 'Penjualan dan Pesanan (Smart UMKM)'],
+        'produktivitas' => ['Faktor yang berkaitan dengan hasil panen', 'farming.panen', 0, 'Musim Tanam, Sarana Produksi, dan Realisasi Panen'],
+        'anomali_stok' => ['Deteksi anomali persediaan', 'food-storage.mutasi_stok', 0, 'Kartu Stok (Lumbung Pangan)'],
+        'anomali_pos' => ['Deteksi anomali transaksi kasir', 'pos.penjualan', 0, 'Transaksi Penjualan (Smart POS)'],
+        'klaster_petani' => ['Pengelompokan petani menurut produktivitas', 'farming.panen', 0, 'Petani, Lahan, dan Realisasi Panen'],
+        'keranjang' => ['Pola pembelian bersama', 'pos.penjualan', 0, 'Rincian Penjualan (Smart POS)'],
+    ];
+
+    public function aktif(): bool
+    {
+        try {
+            return Http::timeout(2)->connectTimeout(1)->get(config('smartvillage.ai_url').'/sehat')->ok();
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    private function panggil(string $path, array $d): array
+    {
+        return Http::withHeaders(['X-AI-Token' => (string) config('smartvillage.ai_token')])->timeout(90)->connectTimeout(3)->post(config('smartvillage.ai_url').$path, $d)->throw()->json();
+    }
+
+    public function jalankan(string $jenis): HasilAi
+    {
+        [$judul, , $horizon, $sumber] = self::JENIS[$jenis];
+        [$data, $periode, $label] = $this->$jenis();
+        try {
+            $h = match (true) {
+                in_array($jenis, ['panen', 'stok', 'mbg', 'penjualan', 'umkm'], true) => $this->panggil('/ramal', ['nilai' => $data, 'freq' => ['panen' => 'M', 'umkm' => 'M', 'stok' => 'W'][$jenis] ?? 'D', 'horizon' => $horizon]),
+                $jenis === 'produktivitas' => $this->panggil('/regresi', ['baris' => $data, 'target' => 'hasil_kg_per_ha']),
+                $jenis === 'keranjang' => $this->panggil('/keranjang', ['transaksi' => $data]),
+                $jenis === 'klaster_petani' => $this->panggil('/klaster', ['baris' => $data, 'fitur' => ['luas_ha', 'produktivitas']]),
+                default => $this->panggil('/anomali', ['baris' => $data, 'fitur' => $jenis === 'anomali_stok' ? ['jumlah', 'rasio'] : ['total', 'diskon_persen', 'item', 'jam']]),
+            };
+        } catch (\Throwable $e) {
+            \Log::warning('Layanan AI: '.$e->getMessage());
+            $h = ['status' => 'gagal', 'pesan' => 'Layanan AI lokal tidak menjawab. Jalankan start-ai.bat lalu coba lagi.', 'jumlah_data' => count($data)];
+        }
+        if (isset($h['prediksi'])) {
+            $h += ['riwayat' => array_map(null, array_slice($label, -36), array_slice($data, -36)), 'label_prediksi' => $this->labelDepan($jenis, $horizon)];
+        }
+
+        return HasilAi::create(['jenis' => $jenis, 'judul' => $judul, 'metode' => $h['metode'] ?? null, 'sumber' => $sumber, 'periode' => $periode, 'jumlah_data' => $h['jumlah_data'] ?? count($data), 'mae' => $h['mae'] ?? null, 'mape' => isset($h['mape']) ? min($h['mape'], 99999) : null, 'status' => $h['status'], 'hasil' => $h]);
+    }
+
+    /** Deret tanpa lubang: periode tanpa transaksi bernilai nol, periode berjalan yang belum lengkap tidak ikut. */
+    private function deret($q, string $kol, string $agg, string $freq): array
+    {
+        $fmt = ['D' => '%Y-%m-%d', 'W' => '%x-%v', 'M' => '%Y-%m'][$freq];
+        $batas = ['D' => now()->startOfDay(), 'W' => now()->startOfWeek(), 'M' => now()->startOfMonth()][$freq];
+        $r = $q->where($kol, '<', $batas)->toBase()->selectRaw("date_format($kol, '$fmt') b, $agg v, min($kol) awal")->groupBy('b')->orderBy('awal')->get();
+        if ($r->isEmpty()) {
+            return [[], '-', []];
+        }
+        $peta = $r->pluck('v', 'b');
+        $c = now()->parse($r[0]->awal)->startOf(['D' => 'day', 'W' => 'week', 'M' => 'month'][$freq]);
+        $mulai = $c->copy();
+        $n = $l = [];
+        while ($c < $batas) {
+            $k = $c->format(['D' => 'Y-m-d', 'W' => 'o-W', 'M' => 'Y-m'][$freq]);
+            $n[] = (float) ($peta[$k] ?? 0);
+            $l[] = $c->copy()->locale('id')->translatedFormat($freq === 'M' ? 'M y' : 'j M y');
+            $c = ['D' => $c->copy()->addDay(), 'W' => $c->copy()->addWeek(), 'M' => $c->copy()->addMonth()][$freq];
+        }
+
+        return [$n, Format::tanggal($mulai).' s.d. '.Format::tanggal($batas->copy()->subDay()), $l];
+    }
+
+    private function labelDepan(string $j, int $h): array
+    {
+        $f = ['panen' => 'M', 'umkm' => 'M', 'stok' => 'W'][$j] ?? 'D';
+        $c = ['D' => now()->startOfDay(), 'W' => now()->startOfWeek(), 'M' => now()->startOfMonth()][$f];
+
+        return array_map(fn ($i) => ['D' => $c->copy()->addDays($i), 'W' => $c->copy()->addWeeks($i), 'M' => $c->copy()->addMonths($i)][$f]->locale('id')->translatedFormat($f === 'M' ? 'M y' : 'j M y'), range(0, $h - 1));
+    }
+
+    private function panen(): array { return $this->deret(Panen::query(), 'tanggal', 'sum(jumlah_kg)', 'M'); }
+    private function stok(): array { return $this->deret(MutasiStok::where('jenis', 'keluar'), 'tanggal', 'sum(-jumlah)', 'W'); }
+    private function penjualan(): array { return $this->deret(Penjualan::where('status', '!=', 'dibatalkan'), 'tanggal', 'sum(total)', 'D'); }
+    private function umkm(): array { return $this->deret(PenjualanUmkm::where('status', '!=', 'dibatalkan'), 'tanggal', 'sum(jumlah)', 'M'); }
+
+    /** Hari libur sekolah tidak ada produksi, jadi deret memakai hari operasional saja. */
+    private function mbg(): array
+    {
+        $r = Produksi::where('tanggal', '<', now()->toDateString())->toBase()->selectRaw('tanggal, sum(jumlah_porsi) v')->groupBy('tanggal')->orderBy('tanggal')->get();
+
+        return [$r->pluck('v')->map(fn ($v) => (float) $v)->all(), $r->isEmpty() ? '-' : Format::tanggal($r[0]->tanggal).' s.d. '.Format::tanggal($r->last()->tanggal).' (hari operasional)', $r->map(fn ($x) => now()->parse($x->tanggal)->locale('id')->translatedFormat('j M y'))->all()];
+    }
+
+    private function produktivitas(): array
+    {
+        $hasil = Panen::selectRaw('tanam_id, sum(jumlah_kg) kg')->groupBy('tanam_id')->pluck('kg', 'tanam_id');
+        $input = Saprodi::whereIn('jenis', ['pupuk', 'benih', 'pestisida'])->selectRaw('tanam_id, jenis, sum(biaya) b')->groupBy('tanam_id', 'jenis')->get()->groupBy('tanam_id');
+        $t = Tanam::whereIn('id', $hasil->keys())->where('luas_tanam_ha', '>', 0)->get();
+        // Hanya musim tanam dengan catatan sarana produksi, agar "tidak dicatat" tidak terbaca sebagai nol.
+        $b = $t->filter(fn ($x) => isset($input[$x->id]))->map(function ($x) use ($hasil, $input) {
+            $i = $input[$x->id]->pluck('b', 'jenis');
+
+            return ['luas_ha' => $x->luas_tanam_ha, 'biaya_pupuk_per_ha' => ($i['pupuk'] ?? 0) / $x->luas_tanam_ha, 'biaya_benih_per_ha' => ($i['benih'] ?? 0) / $x->luas_tanam_ha, 'biaya_pestisida_per_ha' => ($i['pestisida'] ?? 0) / $x->luas_tanam_ha, 'umur_hari' => $x->tanggal_tanam->diffInDays($x->estimasi_panen), 'hasil_kg_per_ha' => $hasil[$x->id] / $x->luas_tanam_ha];
+        })->values()->all();
+
+        return [$b, $t->isEmpty() ? '-' : Format::tanggal($t->min('tanggal_tanam')).' s.d. '.Format::tanggal($t->max('tanggal_tanam')), []];
+    }
+
+    private function anomali_stok(): array
+    {
+        $r = MutasiStok::with('komoditas', 'gudang')->where('tanggal', '>=', now()->subYear())->whereIn('jenis', ['masuk', 'keluar', 'opname'])->latest('id')->limit(5000)->get();
+        $med = $r->groupBy('komoditas_id')->map(fn ($g) => max(1, $g->map(fn ($m) => abs($m->jumlah))->median()));
+
+        return [$r->map(fn ($m) => ['id' => $m->id, 'nomor' => $m->nomor, 'tanggal' => $m->tanggal->toDateString(), 'uraian' => "{$m->komoditas->nama}, {$m->jenis}, {$m->gudang->nama}", 'jumlah' => abs($m->jumlah), 'rasio' => abs($m->jumlah) / $med[$m->komoditas_id]])->all(), '12 bulan terakhir', []];
+    }
+
+    private function anomali_pos(): array
+    {
+        $r = Penjualan::withCount('daftarPenjualanItem as n')->where('tanggal', '>=', now()->subMonths(6))->latest('id')->limit(10000)->get();
+
+        return [$r->map(fn ($p) => ['id' => $p->id, 'nomor' => $p->nomor, 'tanggal' => $p->tanggal->format('Y-m-d H:i'), 'uraian' => 'Total '.Format::rupiah($p->total).', diskon '.Format::rupiah($p->diskon).", {$p->status}", 'total' => $p->total, 'diskon_persen' => $p->subtotal > 0 ? $p->diskon / $p->subtotal * 100 : 0, 'item' => $p->n, 'jam' => (int) $p->tanggal->format('G')])->all(), '6 bulan terakhir', []];
+    }
+
+    private function klaster_petani(): array
+    {
+        $r = Panen::join('tanam as t', 't.id', 'panen.tanam_id')->join('lahan as l', 'l.id', 't.lahan_id')->join('petani as p', 'p.id', 'l.petani_id')->selectRaw('p.id, max(p.nama) nama, avg(t.luas_tanam_ha) luas_ha, sum(jumlah_kg)/sum(t.luas_tanam_ha) produktivitas')->groupBy('p.id')->toBase()->get();
+
+        return [$r->map(fn ($x) => ['nama' => $x->nama, 'luas_ha' => (float) $x->luas_ha, 'produktivitas' => (float) $x->produktivitas])->all(), 'Seluruh riwayat panen', []];
+    }
+
+    private function keranjang(): array
+    {
+        $r = PenjualanItem::whereHas('penjualan', fn ($q) => $q->where('status', 'selesai')->where('tanggal', '>=', now()->subMonths(6)))->get(['penjualan_id', 'nama_produk'])->groupBy('penjualan_id')->map(fn ($g) => $g->pluck('nama_produk')->all())->values()->take(20000)->all();
+
+        return [$r, '6 bulan terakhir', []];
+    }
+
+    /** Rekomendasi berbasis aturan yang dapat ditelusuri ke angkanya. Tidak memerlukan layanan Python. */
+    public function rekomendasi(): array
+    {
+        $u = auth()->user();
+        $o = [];
+        if ($u->punyaIzin('food-storage.batch_stok.lihat')) {
+            $pakai = MutasiStok::where('jenis', 'keluar')->where('tanggal', '>=', now()->subDays(60))->selectRaw('komoditas_id, sum(-jumlah)/60 r')->groupBy('komoditas_id')->pluck('r', 'komoditas_id');
+            foreach (BatchStok::with('komoditas')->selectRaw('komoditas_id, sum(sisa) s')->where('sisa', '>', 0)->where(fn ($q) => $q->whereNull('kedaluwarsa')->orWhere('kedaluwarsa', '>=', now()->toDateString()))->groupBy('komoditas_id')->get() as $b) {
+                $r = (float) ($pakai[$b->komoditas_id] ?? 0);
+                if ($r > 0 && $b->s / $r < 21) {
+                    $o[] = ['tingkat' => $b->s / $r < 7 ? 'bahaya' : 'peringatan', 'judul' => "Stok {$b->komoditas->nama} cukup sekitar ".floor($b->s / $r).' hari', 'dasar' => 'Sisa '.Format::angka($b->s).' kg, rata-rata keluar '.Format::angka($r).' kg per hari selama 60 hari terakhir. Untuk cadangan 30 hari perlu tambahan sekitar '.Format::angka(max(0, $r * 30 - $b->s), 0).' kg.'];
+                }
+            }
+        }
+        if ($u->punyaIzin('bumdes.produk.lihat')) {
+            $laku = PenjualanItem::whereHas('penjualan', fn ($q) => $q->where('status', '!=', 'dibatalkan')->where('tanggal', '>=', now()->subDays(30)))->selectRaw('produk_id, sum(jumlah-jumlah_retur)/30 r')->groupBy('produk_id')->pluck('r', 'produk_id');
+            foreach (Produk::get() as $p) {
+                $r = (float) ($laku[$p->id] ?? 0);
+                if ($r > 0 && $p->stok < $r * 10) {
+                    $o[] = ['tingkat' => $p->stok < $r * 3 ? 'bahaya' : 'peringatan', 'judul' => "Beli {$p->nama} sekitar ".ceil($r * 21 - $p->stok)." {$p->satuan}", 'dasar' => 'Stok '.Format::angka($p->stok).', terjual rata-rata '.Format::angka($r).' per hari dalam 30 hari terakhir. Saran ini menutup 21 hari penjualan.'];
+                } elseif ($r == 0 && $p->stok > 0 && $p->created_at < now()->subDays(30)) {
+                    $o[] = ['tingkat' => 'info', 'judul' => "{$p->nama} tidak terjual selama 30 hari", 'dasar' => 'Stok mengendap '.Format::angka($p->stok).' senilai '.Format::rupiah($p->stok * $p->harga_beli).'.'];
+                }
+            }
+        }
+        if ($u->punyaIzin('infrastructure.proyek.lihat')) {
+            foreach (Proyek::where('status', 'berjalan')->get() as $p) {
+                $serap = $p->anggaran > 0 ? $p->realisasi / $p->anggaran * 100 : 0;
+                if ($p->target_selesai && $p->target_selesai < now()->startOfDay()) {
+                    $o[] = ['tingkat' => 'bahaya', 'judul' => "Proyek {$p->nama} melewati target", 'dasar' => 'Target '.Format::tanggal($p->target_selesai).', progres fisik '.Format::angka($p->progres_fisik).'%.'];
+                } elseif ($serap - $p->progres_fisik > 20) {
+                    $o[] = ['tingkat' => 'peringatan', 'judul' => "Realisasi dana {$p->nama} mendahului fisik", 'dasar' => 'Dana '.Format::angka($serap).'%, fisik '.Format::angka($p->progres_fisik).'%. Perlu pemeriksaan pengawas.'];
+                }
+            }
+        }
+        usort($o, fn ($a, $b) => array_search($a['tingkat'], ['bahaya', 'peringatan', 'info']) <=> array_search($b['tingkat'], ['bahaya', 'peringatan', 'info']));
+
+        return array_slice($o, 0, 40);
+    }
+
+    /** Neraca pangan setahun: produksi, stok, dan kebutuhan. */
+    public function neracaPangan(): array
+    {
+        $th = now()->year;
+        $prod = Panen::join('tanam as t', 't.id', 'panen.tanam_id')->where('panen.tanggal', '>=', now()->subYear())->selectRaw('t.komoditas_id k, sum(jumlah_kg) v')->groupBy('k')->pluck('v', 'k');
+        $stok = BatchStok::selectRaw('komoditas_id k, sum(sisa) v')->groupBy('k')->pluck('v', 'k');
+        $arus = DB::connection('operations')->table('distribusi_pangan')->whereNull('deleted_at')->whereIn('village_id', app(Tenancy::class)->ids())->where('tanggal', '>=', now()->subYear())->selectRaw("komoditas_id k, sum(case arah when 'masuk_desa' then jumlah_kg when 'keluar_desa' then -jumlah_kg else 0 end) v")->groupBy('k')->pluck('v', 'k');
+
+        return KebutuhanPangan::with('komoditas')->where('tahun', $th)->get()->groupBy('komoditas_id')->map(function ($g, $k) use ($prod, $stok, $arus) {
+            $butuh = $g->sum(fn ($b) => $b->jumlah_penduduk * $b->konsumsi_kg_kapita_tahun);
+            $sedia = ($prod[$k] ?? 0) + ($stok[$k] ?? 0) + ($arus[$k] ?? 0);
+
+            return ['nama' => $g[0]->komoditas->nama, 'butuh' => $butuh, 'produksi' => (float) ($prod[$k] ?? 0), 'stok' => (float) ($stok[$k] ?? 0), 'arus' => (float) ($arus[$k] ?? 0), 'selisih' => $sedia - $butuh, 'rasio' => $butuh > 0 ? $sedia / $butuh * 100 : null, 'sumber' => $g->pluck('sumber')->unique()->implode('; ')];
+        })->values()->all();
+    }
+}

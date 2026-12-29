@@ -1,0 +1,94 @@
+<?php
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\InstallController;
+use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\PortalController as P;
+use App\Http\Controllers\ResourceController as R;
+use App\Http\Controllers\Sistem\BackupController;
+use App\Http\Controllers\Sistem\PenggunaController;
+use App\Http\Controllers\Sistem\PengaturanController;
+use App\Http\Controllers\Sistem\PeranController;
+use App\Http\Controllers\Sistem\WilayahController;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
+
+Route::get('install/{n?}', [InstallController::class, 'tampil'])->whereNumber('n')->name('install');
+Route::post('install/{n}', [InstallController::class, 'simpan'])->whereNumber('n')->name('install.simpan');
+
+// Logo dan favicon dilayani lewat rute agar tidak memerlukan tautan simbolik di Windows.
+Route::get('media/{p}', fn (string $p) => Storage::disk('public')->exists($p) ? Storage::disk('public')->response($p, null, ['Cache-Control' => 'public, max-age=86400']) : abort(404))->where('p', '(aplikasi|logo)/[A-Za-z0-9]+\.(png|jpg|jpeg|webp)')->name('media');
+
+// Portal publik
+Route::get('/', [P::class, 'pilih'])->name('beranda');
+Route::prefix('desa/{slug}')->middleware('portal')->group(function () {
+    Route::get('/', [P::class, 'beranda'])->name('portal');
+    Route::get('berita/{id}', [P::class, 'baca'])->whereNumber('id')->name('portal.baca');
+    Route::get('peta/data', [P::class, 'petaData'])->name('portal.peta-data');
+    Route::get('gambar/{jenis}/{id}', [P::class, 'gambar'])->whereNumber('id')->name('portal.gambar');
+    Route::get('berkas/{id}', [P::class, 'berkas'])->whereNumber('id')->name('portal.berkas');
+    Route::post('pesan/{jenis}/{id}', [P::class, 'pesan'])->whereIn('jenis', ['bumdes', 'umkm'])->whereNumber('id')->middleware('throttle:publik')->name('portal.pesan');
+    Route::post('pengaduan', [P::class, 'adukan'])->middleware('throttle:publik')->name('portal.adukan');
+    Route::post('lacak', [P::class, 'lacak'])->middleware('throttle:publik')->name('portal.lacak');
+    Route::post('tanya', [P::class, 'tanya'])->middleware('throttle:publik')->name('portal.tanya');
+    Route::get('{hal}', [P::class, 'halaman'])->whereIn('hal', ['profil', 'berita', 'agenda', 'galeri', 'layanan', 'statistik', 'transparansi', 'pasar', 'peta', 'pengaduan', 'tanya'])->name('portal.halaman');
+});
+
+Route::middleware('guest')->group(function () {
+    Route::get('masuk', [AuthController::class, 'form'])->name('login');
+    Route::post('masuk', [AuthController::class, 'login'])->name('login.kirim');
+});
+
+Route::middleware(['auth', 'aktif'])->group(function () {
+    Route::post('keluar', [AuthController::class, 'logout'])->name('logout');
+    Route::get('dasbor', DashboardController::class)->name('dashboard');
+    Route::get('profil', [AuthController::class, 'profil'])->name('profil');
+    Route::post('profil', [AuthController::class, 'simpanProfil'])->name('profil.simpan');
+    Route::post('profil/sandi', [AuthController::class, 'sandi'])->name('profil.sandi');
+    Route::post('pilih-desa', [AuthController::class, 'pilihDesa'])->name('pilih-desa');
+
+    Route::prefix('modul/{modul}/{res}')->middleware('modul')->group(function () {
+        Route::get('/', [R::class, 'index'])->name('resource.index');
+        Route::get('data', [R::class, 'data'])->name('resource.data');
+        Route::get('tambah', [R::class, 'create'])->name('resource.create');
+        Route::post('/', [R::class, 'store'])->name('resource.store');
+        Route::get('{id}', [R::class, 'show'])->whereNumber('id')->name('resource.show');
+        Route::get('{id}/ubah', [R::class, 'edit'])->whereNumber('id')->name('resource.edit');
+        Route::put('{id}', [R::class, 'update'])->whereNumber('id')->name('resource.update');
+        Route::delete('{id}', [R::class, 'destroy'])->whereNumber('id')->name('resource.destroy');
+        Route::get('{id}/berkas/{kolom}', [R::class, 'berkas'])->whereNumber('id')->name('resource.berkas');
+    });
+    Route::get('laporan', [LaporanController::class, 'index'])->name('laporan.index');
+    Route::get('laporan/{modul}/{res}', [LaporanController::class, 'show'])->middleware('modul')->name('laporan.show');
+
+    Route::get('notifikasi', [PengaturanController::class, 'notifikasi'])->name('sistem.notifikasi');
+    Route::post('notifikasi/{id?}', [PengaturanController::class, 'bacaNotifikasi'])->whereNumber('id')->name('sistem.notifikasi.baca');
+    Route::prefix('sistem')->name('sistem.')->group(function () {
+        Route::get('pengguna', [PenggunaController::class, 'index'])->name('pengguna');
+        Route::get('pengguna/form/{id?}', [PenggunaController::class, 'form'])->whereNumber('id')->name('pengguna.form');
+        Route::post('pengguna/{id?}', [PenggunaController::class, 'simpan'])->whereNumber('id')->name('pengguna.simpan');
+        Route::delete('pengguna/{id}', [PenggunaController::class, 'hapus'])->whereNumber('id')->name('pengguna.hapus');
+        Route::get('peran', [PeranController::class, 'index'])->name('peran');
+        Route::post('peran', [PeranController::class, 'simpanBaru'])->name('peran.baru');
+        Route::get('peran/{role}', [PeranController::class, 'form'])->name('peran.izin');
+        Route::post('peran/{role}', [PeranController::class, 'simpan'])->name('peran.simpan');
+        Route::delete('peran/{role}', [PeranController::class, 'hapus'])->name('peran.hapus');
+        Route::get('wilayah', [WilayahController::class, 'index'])->name('wilayah');
+        Route::post('wilayah', [WilayahController::class, 'simpan'])->name('wilayah.simpan');
+        Route::put('wilayah/{region}', [WilayahController::class, 'ubah'])->name('wilayah.ubah');
+        Route::delete('wilayah/{region}', [WilayahController::class, 'hapus'])->name('wilayah.hapus');
+        Route::get('desa/{id?}', [WilayahController::class, 'desa'])->whereNumber('id')->name('desa');
+        Route::post('desa/{id}', [WilayahController::class, 'simpanDesa'])->whereNumber('id')->name('desa.simpan');
+        Route::get('pengaturan', [PengaturanController::class, 'index'])->name('pengaturan');
+        Route::post('pengaturan', [PengaturanController::class, 'simpan'])->name('pengaturan.simpan');
+        Route::get('modul', [PengaturanController::class, 'modul'])->name('modul');
+        Route::post('modul', [PengaturanController::class, 'simpanModul'])->name('modul.simpan');
+        Route::get('audit', [PengaturanController::class, 'audit'])->name('audit');
+        Route::get('backup', [BackupController::class, 'index'])->name('backup');
+        Route::post('backup', [BackupController::class, 'buat'])->name('backup.buat');
+        Route::post('backup/{backup}/verifikasi', [BackupController::class, 'verifikasi'])->name('backup.verifikasi');
+        Route::get('backup/{backup}/unduh', [BackupController::class, 'unduh'])->name('backup.unduh');
+        Route::post('backup/{backup}/pulihkan', [BackupController::class, 'pulihkan'])->name('backup.pulihkan');
+    });
+});
