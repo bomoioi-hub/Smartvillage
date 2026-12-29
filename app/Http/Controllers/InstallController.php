@@ -2,12 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Role;
-use App\Models\User;
 use App\Modules\ModuleManager;
 use App\Support\Installer;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
@@ -59,7 +56,7 @@ class InstallController extends Controller
             }
             $h = Installer::ujiBasis($d);
         } catch (\Throwable $e) {
-            $this->tolak('host', $e->getMessage());
+            $this->tolak('host', Installer::pesanBasis($e));
         }
         Installer::env(['DB_HOST' => $d['host'], 'DB_PORT' => $d['port'], 'DB_DATABASE' => $d['database'], 'DB_OPERATIONS_DATABASE' => $d['operations'], 'DB_USERNAME' => $d['username'], 'DB_PASSWORD' => $d['password']]);
         $r->session()->put('pasang.db', ['versi' => $h['versi'], 'isi' => $h['isi']]);
@@ -74,10 +71,7 @@ class InstallController extends Controller
             $this->tolak('mysql_bin', 'Folder tidak ditemukan.');
         }
         $env = ['APP_NAME' => $d['nama'], 'APP_URL' => rtrim($d['url'], '/'), 'APP_ENV' => $d['mode'], 'APP_DEBUG' => 'false', 'SESSION_SECURE_COOKIE' => str_starts_with($d['url'], 'https') ? 'true' : 'false', 'MYSQL_BIN_PATH' => str_replace('\\', '/', $d['mysql_bin'] ?? '')];
-        // Rahasia dibuat acak untuk setiap pemasangan dan tidak ditimpa bila sudah ada.
-        config('smartvillage.ai_token') ?: $env['AI_SERVICE_TOKEN'] = Str::random(48);
-        config('smartvillage.backup_password') ?: $env['BACKUP_PASSWORD'] = Str::random(32);
-        Installer::env($env);
+        Installer::env($env + Installer::rahasia());
         $r->session()->put('pasang.app', ['nama_aplikasi' => $d['nama']]);
 
         return $this->maju($r, 4);
@@ -114,25 +108,7 @@ class InstallController extends Controller
     {
         $aktif = (array) $r->input('modul', []);
         $s = $r->session()->get('pasang');
-        Artisan::call('migrate', ['--force' => true]);
-        Artisan::call('db:seed', ['--force' => true]);
-        foreach ($mm->all() as $k => $m) {
-            \App\Models\Modul::updateOrCreate(['kunci' => $k], ['nama' => $m['nama'], 'aktif' => ($m['inti'] ?? false) || in_array($k, $aktif, true)]);
-        }
-        Installer::atur($s['app'] + ['alamat' => $s['desa']['alamat'] ?? '', 'kontak' => $s['desa']['telepon'] ?? '']);
-        $v = Installer::buatDesa($s['desa']);
-        $u = User::withTrashed()->firstOrNew(['username' => $s['admin']['username']]);
-        if ($u->exists && ! $u->isSuperadmin()) {
-            $this->tolak('modul', 'Nama pengguna superadmin sudah dipakai akun lain. Kembali ke langkah 6.');
-        }
-        $u->fill(collect($s['admin'])->only('name', 'username', 'email')->all());
-        // Kata sandi sudah di-hash pada langkah 6; cast "hashed" mengenali dan tidak meng-hash ulang.
-        $u->forceFill(['password' => $s['admin']['password'], 'role_id' => Role::where('key', 'superadmin')->value('id'), 'active' => true, 'deleted_at' => null])->save();
-        if (($s['opensid']['metode'] ?? 'lewati') !== 'lewati') {
-            $o = $s['opensid'];
-            $o['db_password'] = $o['db_password'] ? decrypt($o['db_password']) : null;
-            \App\Models\OpensidKoneksi::updateOrCreate(['village_id' => $v->id], $o + ['aktif' => true]);
-        }
+        Installer::pasang($s, $aktif, $mm);
         $r->session()->forget(['pasang.admin', 'pasang.opensid']);
 
         return $this->maju($r, 8)->with('sukses', 'Basis data dan modul terpasang.');

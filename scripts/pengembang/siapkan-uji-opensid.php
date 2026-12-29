@@ -4,7 +4,7 @@
  * Menyiapkan basis data OpenSID tiruan untuk pengujian integrasi, memakai definisi tabel asli dari kode sumber OpenSID.
  * Isinya data rekaan. Skrip menolak berjalan bila nama basis data tidak berakhiran _uji.
  *
- *   php scripts/siapkan-uji-opensid.php C:\sumber\OpenSID
+ *   php scripts/pengembang/siapkan-uji-opensid.php C:\sumber\OpenSID
  *
  * Variabel lingkungan: OPENSID_UJI_HOST, OPENSID_UJI_PORT, OPENSID_UJI_DB, OPENSID_UJI_ADMIN, OPENSID_UJI_ADMIN_SANDI, OPENSID_UJI_SANDI (kata sandi akun baca).
  */
@@ -14,8 +14,8 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-require __DIR__.'/../vendor/autoload.php';
-$app = require __DIR__.'/../bootstrap/app.php';
+require __DIR__.'/../../vendor/autoload.php';
+$app = require __DIR__.'/../../bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
 $sumber = rtrim($argv[1] ?? '', '/\\').'/donjo-app/models/migrations';

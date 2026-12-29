@@ -4,7 +4,11 @@ namespace App\Support;
 
 use App\Models\Pengaturan;
 use App\Models\Region;
+use App\Models\Role;
+use App\Models\User;
 use App\Models\Village;
+use App\Modules\ModuleManager;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PDO;
@@ -35,11 +39,25 @@ class Installer
         foreach (['storage', 'bootstrap/cache', '.env'] as $d) {
             $o[] = ["$d dapat ditulis", is_writable(base_path($d)), $d === '.env' ? 'berkas konfigurasi' : 'folder', true];
         }
+        $bocor = self::envTerbuka();
+        $o[] = ['Berkas .env tidak dapat dibuka dari peramban', $bocor !== true, match ($bocor) { true => 'atur AllowOverride All untuk folder ini di httpd.conf lalu mulai ulang Apache', false => 'terlindungi', default => 'tidak dapat diperiksa otomatis' }, true];
         $mem = ini_get('memory_limit');
         $o[] = ['Memori PHP 256 MB atau lebih', $mem === '-1' || ini_parse_quantity($mem) >= 256 << 20, $mem, false];
         $o[] = ['mysqldump untuk pencadangan', self::cariMysqlBin() !== null, self::cariMysqlBin() ?? 'isi lokasi bin MySQL 8 pada langkah 3', false];
 
         return $o;
+    }
+
+    /** Tanpa AllowOverride All, Apache mengabaikan .htaccess dan akan mengirim .env apa adanya. Null berarti tidak dapat diperiksa. */
+    public static function envTerbuka(): ?bool
+    {
+        try {
+            $r = \Illuminate\Support\Facades\Http::timeout(4)->connectTimeout(2)->withOptions(['allow_redirects' => false])->get(asset('.env'));
+
+            return $r->ok() && (bool) preg_match('/^(APP_KEY|DB_PASSWORD)=/m', $r->body());
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     public static function cariMysqlBin(): ?string
@@ -152,6 +170,50 @@ class Installer
         });
     }
 
+    /** Tabel, modul, identitas, desa, dan superadmin. Dipakai wizard dan install.bat. Aman diulang. */
+    public static function pasang(array $s, array $aktif, ModuleManager $mm): void
+    {
+        Artisan::call('migrate', ['--force' => true]);
+        Artisan::call('db:seed', ['--force' => true]);
+        DemoSql::enkripsi();
+        foreach ($mm->all() as $k => $m) {
+            \App\Models\Modul::updateOrCreate(['kunci' => $k], ['nama' => $m['nama'], 'aktif' => ($m['inti'] ?? false) || in_array($k, $aktif, true)]);
+        }
+        self::atur($s['app'] + ['alamat' => $s['desa']['alamat'] ?? '', 'kontak' => $s['desa']['telepon'] ?? '']);
+        $v = self::buatDesa($s['desa']);
+        $u = User::withTrashed()->firstOrNew(['username' => $s['admin']['username']]);
+        if ($u->exists && ! $u->isSuperadmin()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['modul' => 'Nama pengguna superadmin sudah dipakai akun lain. Pakai nama lain.']);
+        }
+        $u->fill(collect($s['admin'])->only('name', 'username', 'email')->all());
+        // Kata sandi sudah di-hash pada langkah 6; cast "hashed" mengenali dan tidak meng-hash ulang.
+        $u->forceFill(['password' => $s['admin']['password'], 'role_id' => Role::where('key', 'superadmin')->value('id'), 'active' => true, 'deleted_at' => null])->save();
+        if (($s['opensid']['metode'] ?? 'lewati') !== 'lewati') {
+            $o = $s['opensid'];
+            $o['db_password'] = $o['db_password'] ? decrypt($o['db_password']) : null;
+            \App\Models\OpensidKoneksi::updateOrCreate(['village_id' => $v->id], $o + ['aktif' => true]);
+        }
+    }
+
+    /** Rahasia dibuat acak untuk setiap pemasangan dan tidak ditimpa bila sudah ada. */
+    public static function rahasia(): array
+    {
+        return array_filter(['AI_SERVICE_TOKEN' => config('smartvillage.ai_token') ? null : Str::random(48), 'BACKUP_PASSWORD' => config('smartvillage.backup_password') ? null : Str::random(32)]);
+    }
+
+    public static function pesanBasis(\Throwable $e): string
+    {
+        $p = $e->getMessage();
+
+        return match (true) {
+            str_contains($p, '[1045]') => 'Nama akun atau kata sandi MySQL ditolak. Bila akun aplikasi belum ada, isi juga akun admin MySQL agar akunnya dibuatkan. Bila sudah ada, pakai kata sandinya yang lama.',
+            str_contains($p, '[2002]') => 'Tidak ada server MySQL pada host dan porta itu. Pastikan layanan MySQL 8 berjalan dan portanya benar.',
+            str_contains($p, '1044') || str_contains($p, '1142') || str_contains($p, '1227') => 'Akun MySQL itu tidak berhak atas basis data tersebut.',
+            str_contains($p, '1049') => 'Basis data belum ada. Buat lebih dahulu atau buka bagian Buatkan basis data dan akunnya sekarang.',
+            default => $p,
+        };
+    }
+
     public static function atur(array $d): void
     {
         foreach ($d as $k => $v) {
@@ -189,6 +251,7 @@ class Installer
 
             return 'dapat ditulis';
         });
+        $t('Berkas .env terlindungi', fn () => match (self::envTerbuka()) { true => $gagal('Berkas .env dapat dibuka dari peramban. Atur AllowOverride All di httpd.conf.'), false => 'tidak dapat dibuka dari peramban', default => 'tidak dapat diperiksa otomatis' });
         $t('Enkripsi aplikasi', fn () => decrypt(encrypt('uji')) === 'uji' ? 'kunci aplikasi sah' : $gagal('Kunci aplikasi bermasalah.'));
         $t('Peran dan izin', fn () => \App\Models\Role::count() >= 24 ? \App\Models\Role::count().' peran, '.\App\Models\Permission::count().' izin' : $gagal('Data peran belum lengkap.'));
         $t('Superadmin', fn () => \App\Models\User::whereHas('role', fn ($q) => $q->where('key', 'superadmin'))->exists() ? 'tersedia' : $gagal('Belum ada superadmin.'));

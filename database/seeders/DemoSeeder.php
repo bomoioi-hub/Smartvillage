@@ -61,6 +61,9 @@ class DemoSeeder extends Seeder
     public function jalankan(string $sandi): void
     {
         if (self::terpasang()) {
+            // Data demo dari demo.sql tidak membawa kata sandi yang dapat dipakai, jadi kata sandinya dipasang di sini.
+            User::where('username', 'like', 'demo.%')->update(['password' => Hash::make($sandi)]);
+
             return;
         }
         set_time_limit(900);

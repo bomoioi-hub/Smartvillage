@@ -15,7 +15,7 @@ class PastikanTerpasang
             // Sesi dan cache memakai berkas karena basis data belum tentu tersedia.
             config(['session.driver' => 'file', 'cache.default' => 'file']);
 
-            return $install ? $next($r) : redirect($r->getBaseUrl().'/install');
+            return $install ? $next($r) : redirect()->to('install');
         }
 
         return $install ? abort(404) : $next($r);

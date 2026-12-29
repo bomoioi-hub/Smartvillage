@@ -13,7 +13,7 @@ use Modules\Opensid\Services\SinkronService;
 use PDO;
 use Tests\TestCase;
 
-/** Memerlukan basis data dari scripts/siapkan-uji-opensid.php; tanpa itu seluruh kelas dilewati, bukan dianggap lolos. */
+/** Memerlukan basis data dari scripts/pengembang/siapkan-uji-opensid.php; tanpa itu seluruh kelas dilewati, bukan dianggap lolos. */
 class OpensidTest extends TestCase
 {
     private PDO $sumber;
