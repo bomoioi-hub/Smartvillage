@@ -1,0 +1,15 @@
+name: Usulan fitur
+description: Gagasan untuk menambah atau memperbaiki kemampuan aplikasi
+labels: [usulan]
+body:
+  - type: textarea
+    id: kebutuhan
+    attributes: {label: "Masalah yang ingin diselesaikan, dan siapa yang mengalaminya"}
+    validations: {required: true}
+  - type: textarea
+    id: usulan
+    attributes: {label: Usulan}
+  - type: dropdown
+    id: opensid
+    attributes: {label: Apakah OpenSID sudah memiliki fitur ini, options: ["Belum", "Sudah sebagian", "Tidak tahu"]}
+    validations: {required: true}

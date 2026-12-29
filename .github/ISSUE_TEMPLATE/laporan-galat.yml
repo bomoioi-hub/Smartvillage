@@ -1,0 +1,21 @@
+name: Laporan galat
+description: Sesuatu tidak bekerja sebagaimana mestinya
+labels: [galat]
+body:
+  - type: markdown
+    attributes:
+      value: Jangan menyertakan data penduduk, data kesehatan, kata sandi, atau isi .env.
+  - type: textarea
+    id: langkah
+    attributes: {label: Langkah untuk mengulangi, placeholder: "1. Masuk sebagai kasir\n2. Buka ..."}
+    validations: {required: true}
+  - type: textarea
+    id: hasil
+    attributes: {label: Yang terjadi dan yang diharapkan}
+    validations: {required: true}
+  - type: textarea
+    id: periksa
+    attributes: {label: Keluaran check-system.bat, render: text}
+  - type: input
+    id: versi
+    attributes: {label: "Versi Windows, XAMPP, dan MySQL"}

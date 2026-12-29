@@ -1,0 +1,592 @@
+{
+ "portal": {
+  "akun": null,
+  "halaman": [
+   [
+    "01-pilih-desa",
+    "/",
+    "Halaman depan portal publik untuk memilih desa"
+   ],
+   [
+    "02-beranda-desa",
+    "/desa/mekar-sari",
+    "Beranda desa"
+   ],
+   [
+    "03-statistik",
+    "/desa/mekar-sari/statistik",
+    "Statistik agregat penduduk"
+   ],
+   [
+    "04-transparansi",
+    "/desa/mekar-sari/transparansi",
+    "Transparansi anggaran dan pembangunan"
+   ],
+   [
+    "05-pasar",
+    "/desa/mekar-sari/pasar",
+    "Pasar desa untuk produk BUMDes dan UMKM"
+   ],
+   [
+    "06-pengaduan",
+    "/desa/mekar-sari/pengaduan",
+    "Formulir pengaduan dan pelacakan tiket"
+   ],
+   [
+    "07-peta",
+    "/desa/mekar-sari/peta",
+    "Peta publik desa"
+   ],
+   [
+    "08-tanya",
+    "/desa/mekar-sari/tanya",
+    "Asisten informasi untuk warga"
+   ],
+   [
+    "09-masuk",
+    "/masuk",
+    "Halaman masuk"
+   ]
+  ]
+ },
+ "ponsel": {
+  "akun": "demo.warga",
+  "lebar": 390,
+  "tinggi": 800,
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor warga pada layar ponsel"
+   ],
+   [
+    "02-portal",
+    "/desa/mekar-sari",
+    "Portal desa pada layar ponsel"
+   ]
+  ]
+ },
+ "superadmin": {
+  "akun": "admin",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor superadmin dengan angka gabungan semua desa"
+   ],
+   [
+    "02-pengguna",
+    "/sistem/pengguna",
+    "Daftar pengguna"
+   ],
+   [
+    "03-peran",
+    "/sistem/peran",
+    "Peran dan jumlah izinnya"
+   ],
+   [
+    "04-izin-peran",
+    "/sistem/peran/14",
+    "Matriks izin satu peran"
+   ],
+   [
+    "05-modul",
+    "/sistem/modul",
+    "Pengaktifan modul"
+   ],
+   [
+    "06-pengaturan",
+    "/sistem/pengaturan",
+    "Pengaturan aplikasi"
+   ],
+   [
+    "07-cadangan",
+    "/sistem/backup",
+    "Pencadangan dan pemulihan"
+   ],
+   [
+    "08-audit",
+    "/sistem/audit",
+    "Audit log"
+   ],
+   [
+    "09-wilayah",
+    "/sistem/wilayah",
+    "Wilayah administrasi"
+   ]
+  ]
+ },
+ "admin_provinsi": {
+  "akun": "demo.provinsi",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor provinsi"
+   ],
+   [
+    "02-laporan",
+    "/laporan",
+    "Daftar laporan"
+   ],
+   [
+    "03-neraca-pangan",
+    "/ai",
+    "Analitik dan neraca pangan antardesa"
+   ]
+  ]
+ },
+ "admin_kabupaten": {
+  "akun": "demo.kabupaten",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor kabupaten"
+   ],
+   [
+    "02-desa",
+    "/sistem/wilayah",
+    "Wilayah kabupaten"
+   ],
+   [
+    "03-panen",
+    "/laporan/farming/panen",
+    "Laporan panen gabungan"
+   ]
+  ]
+ },
+ "admin_kecamatan": {
+  "akun": "demo.kecamatan",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor kecamatan"
+   ],
+   [
+    "02-pengaduan",
+    "/modul/complaints/pengaduan",
+    "Pemantauan pengaduan desa"
+   ]
+  ]
+ },
+ "kepala_desa": {
+  "akun": "demo.kades1",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor kepala desa"
+   ],
+   [
+    "02-proyek",
+    "/modul/infrastructure/proyek",
+    "Proyek yang menunggu persetujuan"
+   ],
+   [
+    "03-keuangan-bumdes",
+    "/bumdes/keuangan",
+    "Laporan keuangan BUMDes"
+   ]
+  ]
+ },
+ "sekretaris_desa": {
+  "akun": "demo.sekdes",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor sekretaris desa"
+   ],
+   [
+    "02-berita",
+    "/modul/governance/berita",
+    "Pengelolaan berita"
+   ],
+   [
+    "03-tambah-agenda",
+    "/modul/governance/agenda/tambah",
+    "Formulir agenda"
+   ]
+  ]
+ },
+ "kaur_pemerintahan": {
+  "akun": "demo.pemerintahan",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor kaur pemerintahan"
+   ],
+   [
+    "02-aparatur",
+    "/modul/governance/aparatur",
+    "Data aparatur"
+   ]
+  ]
+ },
+ "kaur_keuangan": {
+  "akun": "demo.keuangan",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor kaur keuangan"
+   ],
+   [
+    "02-anggaran",
+    "/modul/governance/anggaran",
+    "Anggaran dan realisasi"
+   ]
+  ]
+ },
+ "kaur_perencanaan": {
+  "akun": "demo.perencanaan",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor kaur perencanaan"
+   ],
+   [
+    "02-proyek",
+    "/modul/infrastructure/proyek",
+    "Daftar proyek"
+   ]
+  ]
+ },
+ "kasi_pelayanan": {
+  "akun": "demo.pelayanan",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor kasi pelayanan"
+   ],
+   [
+    "02-pengaduan",
+    "/modul/complaints/pengaduan",
+    "Tindak lanjut pengaduan"
+   ]
+  ]
+ },
+ "operator_desa": {
+  "akun": "demo.operator1",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor operator desa"
+   ],
+   [
+    "02-daftar-petani",
+    "/modul/farming/petani",
+    "Contoh halaman daftar"
+   ],
+   [
+    "03-tambah-lahan",
+    "/modul/farming/lahan/tambah",
+    "Contoh formulir dengan peta"
+   ],
+   [
+    "04-peta",
+    "/gis/peta",
+    "Peta digital desa"
+   ],
+   [
+    "05-opensid",
+    "/sistem/opensid",
+    "Integrasi OpenSID"
+   ],
+   [
+    "06-iot",
+    "/iot/pantau",
+    "Pemantauan sensor"
+   ],
+   [
+    "07-laporan",
+    "/laporan/farming/panen",
+    "Laporan dengan saringan tanggal"
+   ],
+   [
+    "08-asisten",
+    "/ai/asisten",
+    "Asisten AI"
+   ],
+   [
+    "09-notifikasi",
+    "/notifikasi",
+    "Notifikasi"
+   ]
+  ]
+ },
+ "pengelola_bumdes": {
+  "akun": "demo.bumdes",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor pengelola BUMDes"
+   ],
+   [
+    "02-pembelian",
+    "/bumdes/pembelian",
+    "Pembelian persediaan"
+   ],
+   [
+    "03-produk",
+    "/modul/bumdes/produk",
+    "Produk dan stok"
+   ],
+   [
+    "04-unit-usaha",
+    "/modul/bumdes/unit_usaha",
+    "Unit usaha BUMDes"
+   ]
+  ]
+ },
+ "bendahara_bumdes": {
+  "akun": "demo.bendahara",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor bendahara"
+   ],
+   [
+    "02-keuangan",
+    "/bumdes/keuangan",
+    "Laba rugi, neraca, dan arus kas"
+   ],
+   [
+    "03-kas",
+    "/bumdes/kas",
+    "Kas masuk, kas keluar, dan pelunasan"
+   ]
+  ]
+ },
+ "kasir_bumdes": {
+  "akun": "demo.kasir",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor kasir"
+   ],
+   [
+    "02-kasir",
+    "/pos/kasir",
+    "Keranjang belanja pada layar kasir",
+    [
+     [
+      "tunggu",
+      "1200"
+     ],
+     [
+      "klik",
+      "#rak button >> nth=0"
+     ],
+     [
+      "klik",
+      "#rak button >> nth=0"
+     ],
+     [
+      "klik",
+      "#rak button >> nth=2"
+     ],
+     [
+      "isi",
+      "#bayar",
+      "200000"
+     ]
+    ]
+   ],
+   [
+    "03-laporan",
+    "/pos/laporan",
+    "Laporan penjualan"
+   ],
+   [
+    "04-struk",
+    "/pos/struk/828",
+    "Struk penjualan"
+   ]
+  ]
+ },
+ "pengelola_lumbung": {
+  "akun": "demo.lumbung",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor pengelola lumbung"
+   ],
+   [
+    "02-lumbung",
+    "/lumbung",
+    "Penerimaan, pengeluaran, dan pemindahan stok"
+   ],
+   [
+    "03-batch",
+    "/modul/food-storage/batch_stok",
+    "Batch stok dan kedaluwarsa"
+   ]
+  ]
+ },
+ "petugas_pertanian": {
+  "akun": "demo.pertanian",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor petugas pertanian"
+   ],
+   [
+    "02-tanam",
+    "/modul/farming/tanam",
+    "Musim tanam"
+   ],
+   [
+    "03-rincian-tanam",
+    "/modul/farming/tanam/48",
+    "Rincian tanam"
+   ]
+  ]
+ },
+ "ketua_kelompok_tani": {
+  "akun": "demo.poktan",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor ketua kelompok tani"
+   ],
+   [
+    "02-panen",
+    "/modul/farming/panen",
+    "Catatan panen"
+   ]
+  ]
+ },
+ "petugas_posyandu": {
+  "akun": "demo.posyandu",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor petugas Posyandu"
+   ],
+   [
+    "02-periksa",
+    "/modul/posyandu/pemeriksaan_balita/tambah",
+    "Formulir penimbangan"
+   ],
+   [
+    "03-anak",
+    "/posyandu/anak/1",
+    "Grafik pertumbuhan anak"
+   ]
+  ]
+ },
+ "tenaga_kesehatan": {
+  "akun": "demo.nakes",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor tenaga kesehatan"
+   ],
+   [
+    "02-pantauan",
+    "/posyandu/pantauan",
+    "Hasil ukur yang perlu ditinjau"
+   ]
+  ]
+ },
+ "pengelola_dapur": {
+  "akun": "demo.dapur",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor pengelola dapur MBG"
+   ],
+   [
+    "02-papan",
+    "/mbg/papan",
+    "Papan produksi dan batas waktu konsumsi"
+   ],
+   [
+    "03-menu",
+    "/modul/mbg/menu_mbg/2",
+    "Rincian menu dan komposisinya"
+   ]
+  ]
+ },
+ "petugas_distribusi": {
+  "akun": "demo.distribusi",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor petugas distribusi"
+   ],
+   [
+    "02-surat-jalan",
+    "/modul/mbg/surat_jalan",
+    "Surat jalan"
+   ],
+   [
+    "03-cetak",
+    "/mbg/surat/44/cetak",
+    "Cetakan surat jalan"
+   ]
+  ]
+ },
+ "admin_sekolah": {
+  "akun": "demo.sekolah",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor administrator sekolah"
+   ],
+   [
+    "02-penerimaan",
+    "/modul/mbg/surat_jalan",
+    "Penerimaan makanan di sekolah"
+   ]
+  ]
+ },
+ "pelaku_umkm": {
+  "akun": "demo.umkm",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor pelaku UMKM"
+   ],
+   [
+    "02-produk",
+    "/modul/umkm/produk_umkm",
+    "Produk UMKM"
+   ]
+  ]
+ },
+ "masyarakat": {
+  "akun": "demo.warga",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor warga"
+   ],
+   [
+    "02-pengaduan",
+    "/modul/complaints/pengaduan/tambah",
+    "Formulir pengaduan"
+   ]
+  ]
+ }
+}

@@ -10,7 +10,7 @@ class AuditService
     public function catat(string $aksi, string $objek, $id = null, ?array $perubahan = null, ?int $villageId = null): void
     {
         AuditLog::insert([
-            'user_id' => auth()->id(), 'village_id' => $villageId, 'aksi' => $aksi, 'objek' => $objek, 'objek_id' => $id,
+            'user_id' => auth()->id() ?? (str_starts_with($aksi, 'masuk') && $objek === 'sesi' ? $id : null), 'village_id' => $villageId, 'aksi' => $aksi, 'objek' => $objek, 'objek_id' => $id,
             'perubahan' => $perubahan ? json_encode($perubahan, JSON_UNESCAPED_UNICODE) : null,
             'ip' => request()->ip(), 'agen' => mb_substr((string) request()->userAgent(), 0, 250), 'created_at' => now(),
         ]);

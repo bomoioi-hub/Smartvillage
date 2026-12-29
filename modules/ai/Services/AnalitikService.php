@@ -67,7 +67,7 @@ class AnalitikService
             };
         } catch (\Throwable $e) {
             \Log::warning('Layanan AI: '.$e->getMessage());
-            $h = ['status' => 'gagal', 'pesan' => 'Layanan AI lokal tidak menjawab. Jalankan start-ai.bat lalu coba lagi.', 'jumlah_data' => count($data)];
+            $h = ['status' => 'gagal', 'pesan' => 'Layanan AI lokal tidak menjawab. Jalankan start.bat lalu coba lagi.', 'jumlah_data' => count($data)];
         }
         if (isset($h['prediksi'])) {
             $h += ['riwayat' => array_map(null, array_slice($label, -36), array_slice($data, -36)), 'label_prediksi' => $this->labelDepan($jenis, $horizon)];

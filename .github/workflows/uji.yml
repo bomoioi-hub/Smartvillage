@@ -1,0 +1,53 @@
+name: Uji
+on:
+  push:
+    branches: [main, pembangunan]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  php:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        mysql: ['8.0', '8.4']
+    services:
+      mysql:
+        image: mysql:${{ matrix.mysql }}
+        env:
+          MYSQL_ROOT_PASSWORD: hanya-untuk-uji
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -phanya-untuk-uji" --health-interval=5s --health-retries=20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USERNAME: uji
+      DB_PASSWORD: hanya-untuk-uji
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, mbstring, zip, gd, intl
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist
+      - name: Siapkan basis data uji
+        run: |
+          mysql -h127.0.0.1 -uroot -phanya-untuk-uji -e "
+            create user 'uji'@'%' identified by 'hanya-untuk-uji';
+            create database smart_village_master_test character set utf8mb4 collate utf8mb4_unicode_ci;
+            create database smart_village_operations_test character set utf8mb4 collate utf8mb4_unicode_ci;
+            grant all on smart_village_master_test.* to 'uji'@'%';
+            grant all on smart_village_operations_test.* to 'uji'@'%';"
+          cp .env.example .env && php artisan key:generate
+      - run: php vendor/bin/phpunit
+      - run: composer audit
+  python:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -r ai-services/requirements.txt pytest httpx
+      - run: python -m pytest ai-services/tests

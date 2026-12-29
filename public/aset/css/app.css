@@ -57,3 +57,4 @@ canvas.paraf{border:1px dashed var(--redup);border-radius:.5rem;background:#fff;
 .isian-jebakan{position:absolute;left:-9999px}
 @media print{.sisi,.atas,.tanpa-cetak,footer{display:none!important}.isi-utama{margin:0}body{background:#fff}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.tab-content>.row.active{display:flex}.nav-pills{--bs-nav-pills-link-active-bg:var(--sv);--bs-nav-link-color:var(--teks-aksen);--bs-nav-link-hover-color:var(--teks-aksen)}

@@ -2,7 +2,7 @@
 
 namespace Modules\Opensid\Adapters;
 
-/** Pemetaan nilai OpenSID ke kolom Smart Village. Dokumentasinya ada di docs/INTEGRASI_OPENSID.md. */
+/** Pemetaan nilai OpenSID ke kolom Smart Village. Dokumentasinya ada di docs/KONFIGURASI_OPENSID.md. */
 class Peta
 {
     /** app/Models/PermohonanSurat.php pada OpenSID 2607.0.1 */
