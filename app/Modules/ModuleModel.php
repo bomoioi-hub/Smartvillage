@@ -55,6 +55,9 @@ abstract class ModuleModel extends Model
     public function resource(): Resource { return app(ModuleManager::class)->forModel($this); }
 
     /** Nama yang mudah dibaca untuk pilihan dan relasi. */
+    /** judul() adalah nama baris, bukan relasi, walaupun beberapa tabel juga punya kolom "judul". */
+    public function isRelation($key) { return $key !== 'judul' && parent::isRelation($key); }
+
     public function judul(): string
     {
         $r = $this->resource();

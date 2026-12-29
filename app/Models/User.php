@@ -36,6 +36,6 @@ class User extends Authenticatable
 
     public function cakupan(): string
     {
-        return $this->village?->name ? 'Desa '.$this->village->name : ($this->region ? ucfirst($this->region->level).' '.$this->region->name : 'Nasional');
+        return $this->village?->name ? 'Desa '.$this->village->name : ($this->region ? Region::lengkap($this->region->level, $this->region->name) : 'Nasional');
     }
 }

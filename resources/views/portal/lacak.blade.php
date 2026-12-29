@@ -1,0 +1,8 @@
+@extends('portal.halaman')
+@section('judul', 'Tiket '.$p->nomor_tiket)
+@section('ket', $p->judul)
+@section('isi')
+<div class="row g-4"><div class="col-lg-7"><div class="panel"><header><h2 class="mb-0">Penanganan</h2><x-lencana :nilai="$p->status" /></header><div class="isi"><ul class="linimasa">@foreach ($riwayat as $r)<li><strong>{{ App\Modules\Field::optionLabel($r->status) }}</strong><div>{{ $r->catatan }}</div><div class="small text-redup">{{ App\Support\Format::waktu($r->created_at) }}</div></li>@endforeach</ul>@if ($p->tenggat && ! $p->selesai_pada)<p class="mb-0 small text-redup">Target penyelesaian {{ App\Support\Format::tanggal($p->tenggat) }}.</p>@endif</div></div></div>
+@if ($p->status === 'selesai')<div class="col-lg-5"><div class="panel"><header><h2 class="mb-0">Penilaian</h2></header><div class="isi">@if ($p->nilai)<p class="mb-0">Anda memberi nilai {{ $p->nilai }} dari 5. Terima kasih.</p>@else<form method="post" action="{{ route('portal.lacak', $d->slug) }}" class="vstack gap-3">@csrf<input type="hidden" name="nomor" value="{{ $p->nomor_tiket }}"><input type="hidden" name="kode" value="{{ $kode }}"><select class="form-select" name="nilai" aria-label="Nilai">@foreach ([5 => 'Sangat puas', 4 => 'Puas', 3 => 'Cukup', 2 => 'Kurang', 1 => 'Tidak puas'] as $n => $l)<option value="{{ $n }}">{{ $l }}</option>@endforeach</select><input class="form-control" name="ulasan" placeholder="Ulasan" aria-label="Ulasan" maxlength="190"><button class="btn btn-primary">Kirim</button></form>@endif</div></div></div>@endif</div>
+<p class="mt-3"><a href="{{ route('portal.halaman', [$d->slug, 'pengaduan']) }}">Kembali ke pengaduan</a></p>
+@endsection

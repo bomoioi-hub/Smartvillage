@@ -1,0 +1,39 @@
+@extends('layouts.app')
+@section('judul', 'Kasir')
+@section('jejak')<li class="breadcrumb-item">Smart POS</li><li class="breadcrumb-item active" aria-current="page">Kasir</li>@endsection
+@section('isi')
+@if (! $shift)
+<form class="panel" method="post" action="{{ route('pos.buka') }}" style="max-width:460px">@csrf<header><h2>Buka shift</h2></header><div class="isi vstack gap-3"><div><label class="form-label" for="u">Unit usaha</label><select class="form-select" id="u" name="unit_usaha_id" required>@foreach ($unit as $x)<option value="{{ $x->id }}">{{ $x->nama }}</option>@endforeach</select></div><div><label class="form-label" for="k">Kas awal di laci (Rp)</label><input class="form-control" type="number" min="0" id="k" name="kas_awal" value="{{ old('kas_awal', 0) }}" required></div><button class="btn btn-primary">Buka shift</button></div></form>
+@else
+@section('ket', 'Shift dibuka '.App\Support\Format::waktu($shift->dibuka_pada))
+@section('tombol')<button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#tutup">Tutup shift</button>@endsection
+<div class="row g-3">
+<div class="col-lg-7"><input class="form-control form-control-lg mb-3" id="cari" placeholder="Pindai barcode atau ketik nama barang" aria-label="Cari barang" autocomplete="off" autofocus><div class="produk-kasir" id="rak" aria-live="polite"></div></div>
+<div class="col-lg-5"><div class="panel"><header><h2>Keranjang</h2><button class="btn btn-sm" id="kosongkan">Kosongkan</button></header>
+<div class="table-responsive"><table class="table"><tbody id="isi-krj"><tr><td><x-kosong ikon="basket">Pilih barang di sebelah kiri.</x-kosong></td></tr></tbody></table></div>
+<div class="isi border-top vstack gap-2">
+<div class="d-flex justify-content-between"><span>Subtotal</span><span id="sub">Rp0</span></div>
+<div class="d-flex justify-content-between align-items-center"><label for="disk">Diskon (Rp)</label><input class="form-control form-control-sm angka" style="width:140px" type="number" min="0" id="disk" value="0"></div>
+<div class="d-flex justify-content-between fs-4 fw-semibold"><span>Total</span><span id="tot">Rp0</span></div>
+<div class="row g-2"><div class="col-6"><label class="form-label small" for="metode">Pembayaran</label><select class="form-select" id="metode"><option value="tunai">Tunai</option><option value="transfer">Transfer bank</option><option value="digital_manual">QRIS atau dompet digital</option><option value="piutang">Piutang</option></select></div>
+<div class="col-6" id="w-bayar"><label class="form-label small" for="bayar">Uang diterima</label><input class="form-control angka" type="number" min="0" id="bayar"></div><div class="col-6 d-none" id="w-ref"><label class="form-label small" for="ref">Nomor referensi</label><input class="form-control" id="ref"></div>
+<div class="col-12"><label class="form-label small" for="plg">Pelanggan</label><select class="form-select" id="plg"><option value="">Umum</option>@foreach ($pelanggan as $x)<option value="{{ $x->id }}">{{ $x->nama }}</option>@endforeach</select></div></div>
+<div class="small text-redup d-none" id="w-manual">Pembayaran nontunai dicatat manual. Periksa uang masuk sebelum menyerahkan barang.</div>
+<div class="d-flex justify-content-between"><span>Kembali</span><span id="kbl">Rp0</span></div>
+<button class="btn btn-primary btn-lg" id="proses" disabled>Selesaikan transaksi</button></div></div></div></div>
+<div class="modal fade" id="tutup" tabindex="-1" aria-label="Tutup shift"><div class="modal-dialog"><form class="modal-content" method="post" action="{{ route('pos.tutup') }}">@csrf<div class="modal-header"><h2>Tutup shift</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div><div class="modal-body"><label class="form-label" for="kf">Uang tunai di laci (Rp)</label><input class="form-control" type="number" min="0" id="kf" name="kas_fisik" required><div class="form-text">Hitung uang fisik lebih dahulu. Selisih dengan catatan sistem tampil setelah shift ditutup.</div></div><div class="modal-footer"><button class="btn btn-primary">Tutup shift</button></div></form></div></div>
+@push('skrip')<script nonce="{{ app('csp.nonce') }}">
+{const $=i=>document.getElementById(i),K=new Map(),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};let w,urut=0;
+const total=()=>{let s=0;K.forEach(i=>s+=i.p.harga_jual*i.n);const d=Math.min(+$('disk').value||0,s);return{s,t:s-d}};
+const gambar=()=>{const b=$('isi-krj');b.replaceChildren();if(!K.size){const r=b.insertRow();r.insertCell().append(el('div','kosong','Pilih barang di sebelah kiri.'))}K.forEach((i,id)=>{const r=b.insertRow(),a=r.insertCell();a.append(el('div','',i.p.nama),el('small','text-redup',SV.rupiah(i.p.harga_jual)+' per '+i.p.satuan));const q=el('input','form-control form-control-sm angka');q.type='number';q.min=0;q.step='any';q.max=i.p.stok;q.value=i.n;q.style.width='80px';q.setAttribute('aria-label','Jumlah '+i.p.nama);q.addEventListener('change',()=>{const n=+q.value;n>0?i.n=Math.min(n,i.p.stok):K.delete(id);gambar()});r.insertCell().append(q);r.insertCell().append(el('div','angka',SV.rupiah(i.p.harga_jual*i.n)));const h=el('button','btn btn-sm','×');h.setAttribute('aria-label','Hapus '+i.p.nama);h.addEventListener('click',()=>{K.delete(id);gambar()});r.insertCell().append(h)});hitung()};
+const hitung=()=>{const{s,t}=total(),m=$('metode').value;$('sub').textContent=SV.rupiah(s);$('tot').textContent=SV.rupiah(t);$('kbl').textContent=SV.rupiah(m==='tunai'?Math.max(0,(+$('bayar').value||0)-t):0);$('proses').disabled=!K.size||(m==='tunai'&&(+$('bayar').value||0)<t)};
+const tambah=p=>{const i=K.get(p.id)||{p,n:0};if(i.n+1>p.stok)return SV.pesan('warning','Stok '+p.nama+' tidak cukup.');i.n++;K.set(p.id,i);gambar()};
+const cari=async(q,pindai)=>{const u=++urut;try{const d=await SV.ambil('{{ route('pos.produk') }}?q='+encodeURIComponent(q));if(u!==urut)return;if(pindai&&d.length===1){tambah(d[0]);$('cari').value='';return cari('')}const r=$('rak');r.replaceChildren(...d.map(p=>{const b=el('button');b.type='button';b.disabled=p.stok<=0;b.append(el('div','fw-semibold',p.nama),el('div','',SV.rupiah(p.harga_jual)),el('small','text-redup',p.stok>0?'Stok '+SV.angka(p.stok)+' '+p.satuan:'Stok habis'));b.addEventListener('click',()=>tambah(p));return b}));if(!d.length)r.append(el('div','kosong','Barang tidak ditemukan.'))}catch(e){SV.pesan('error',e.message)}};
+$('cari').addEventListener('input',e=>{clearTimeout(w);w=setTimeout(()=>cari(e.target.value.trim()),220)});$('cari').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(w);cari(e.target.value.trim(),true)}});
+['disk','bayar'].forEach(i=>$(i).addEventListener('input',hitung));$('kosongkan').addEventListener('click',()=>{K.clear();gambar()});
+$('metode').addEventListener('change',e=>{const m=e.target.value,n=m==='transfer'||m==='digital_manual';$('w-bayar').classList.toggle('d-none',m!=='tunai');$('w-ref').classList.toggle('d-none',!n);$('w-manual').classList.toggle('d-none',!n);hitung()});
+$('proses').addEventListener('click',async()=>{const m=$('metode').value;$('proses').disabled=true;try{const r=await SV.kirim('{{ route('pos.jual') }}',{item:[...K].map(([id,i])=>({produk_id:id,jumlah:i.n})),diskon:+$('disk').value||0,metode:m,dibayar:m==='tunai'?+$('bayar').value:null,pelanggan_id:$('plg').value||null,referensi_bayar:$('ref').value||null});K.clear();$('disk').value=0;$('bayar').value='';$('ref').value='';gambar();cari('');const a=await Swal.fire({icon:'success',title:'Transaksi '+r.nomor,text:'Kembali '+SV.rupiah(r.kembali),showCancelButton:true,confirmButtonText:'Cetak struk',cancelButtonText:'Transaksi baru'});if(a.isConfirmed)window.open(r.struk,'_blank','noopener');$('cari').focus()}catch(e){SV.pesan('error',e.message);hitung()}});
+cari('')}
+</script>@endpush
+@endif
+@endsection

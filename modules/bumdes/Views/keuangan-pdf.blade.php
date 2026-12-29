@@ -1,0 +1,4 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><style>@page{margin:15mm}body{font-family:DejaVu Sans;font-size:9pt}h1{font-size:13pt;text-align:center;margin:0}h2{font-size:10.5pt;margin:12px 0 4px}.t{text-align:center;margin:2px 0 8px}table{width:100%;border-collapse:collapse}td,th{padding:3px;text-align:left}.angka{text-align:right}.jml th{border-top:1px solid #111}.kolom{page-break-inside:avoid}</style></head><body>
+<h1>{{ Str::upper($bumdes?->nama ?? 'BUMDes') }}</h1><p class="t">{{ $desa ? 'Desa '.$desa->name : 'Konsolidasi' }}<br>Laporan keuangan {{ $pilih ? 'unit '.$unit->firstWhere('id', $pilih)?->nama : 'seluruh unit' }}<br>Periode {{ App\Support\Format::tanggal($dari) }} s.d. {{ App\Support\Format::tanggal($sampai) }}</p>
+@include('bumdes::lembar')
+<p>Dicetak {{ App\Support\Format::waktu(now()) }} oleh {{ auth()->user()->name }}. Sumber data: jurnal Smart Village AI, modul BUMDes.</p></body></html>

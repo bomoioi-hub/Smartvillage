@@ -54,7 +54,9 @@ class ResourceController extends Controller
             app(AuditService::class)->catat('lihat_daftar', $r->id, null, ['jumlah' => $baris->count()], $this->tenancy->activeId());
         }
 
-        return response()->json(['draw' => (int) $req->input('draw'), 'recordsTotal' => $total, 'recordsFiltered' => $jumlah, 'data' => $baris->map(function ($m) use ($kolom, $r, $lintas) {
+        $judul = max(0, (int) array_search($r->title(), array_map(fn ($f) => $f->name, $kolom), true));
+
+        return response()->json(['draw' => (int) $req->input('draw'), 'recordsTotal' => $total, 'recordsFiltered' => $jumlah, 'data' => $baris->map(function ($m) use ($kolom, $r, $lintas, $judul) {
             $out = $lintas ? [e($m->village?->name)] : [];
             foreach ($kolom as $k => $f) {
                 $v = $f->is('fk') ? ($m->{$f->relation()}?->judul() ?? '-') : $f->display($m->{$f->name});
@@ -62,7 +64,7 @@ class ResourceController extends Controller
                 if ($f->is('enum') || $f->is('bool')) {
                     $v = view('components.lencana', ['nilai' => $m->{$f->name}, 'teks' => $v])->render();
                 }
-                $out[] = $k === 0 ? '<a class="fw-semibold" href="'.route('resource.show', [$r->module, $r->key, $m->id]).'">'.$v.'</a>' : $v;
+                $out[] = $k === $judul ? '<a class="fw-semibold" href="'.route('resource.show', [$r->module, $r->key, $m->id]).'">'.$v.'</a>' : $v;
             }
 
             return $out;

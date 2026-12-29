@@ -1,0 +1,9 @@
+@extends('layouts.app')
+@section('judul', 'Peran dan izin')
+@section('jejak')<li class="breadcrumb-item">Sistem</li><li class="breadcrumb-item active" aria-current="page">Peran</li>@endsection
+@section('isi')
+@if (auth()->user()->isSuperadmin())<form class="panel mb-3" method="post" action="{{ route('sistem.peran.baru') }}">@csrf<div class="isi row g-2 align-items-end"><div class="col-md-5"><label class="form-label" for="pn">Nama peran baru</label><input class="form-control" id="pn" name="name" value="{{ old('name') }}" required></div><div class="col-md-4"><label class="form-label" for="ps">Tingkat cakupan</label><select class="form-select" id="ps" name="scope">@foreach (['desa', 'kecamatan', 'kabupaten', 'provinsi', 'nasional'] as $s)<option value="{{ $s }}">{{ ucfirst($s) }}</option>@endforeach</select></div><div class="col-auto"><button class="btn btn-primary">Buat peran</button></div></div></form>@endif
+<div class="panel table-responsive"><table class="table table-hover"><thead><tr><th>Peran</th><th>Tingkat</th><th class="angka">Pengguna</th><th class="angka">Izin</th><th></th></tr></thead><tbody>
+@foreach ($daftar as $x)<tr><td class="fw-semibold">{{ $x->name }}</td><td>{{ ucfirst($x->scope) }}</td><td class="angka">{{ $x->users_count }}</td><td class="angka">{{ $x->key === 'superadmin' ? 'Semua' : $x->permissions_count }}</td><td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{ route('sistem.peran.izin', $x->id) }}">Atur izin</a>@if (! $x->is_system && auth()->user()->isSuperadmin()) <form class="d-inline" method="post" action="{{ route('sistem.peran.hapus', $x->id) }}" data-konfirmasi="Peran {{ $x->name }} akan dihapus." data-ya="Hapus">@csrf @method('delete')<button class="btn btn-sm btn-outline-danger" aria-label="Hapus"><i class="bi bi-trash"></i></button></form>@endif</td></tr>@endforeach
+</tbody></table></div>
+@endsection
