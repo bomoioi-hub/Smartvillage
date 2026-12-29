@@ -118,9 +118,7 @@ MariaDB bawaan XAMPP tidak dapat dipakai untuk aplikasi ini. OpenSID 2607.0.1 ju
 
 ## Status
 
-Aplikasi sudah lolos pengujian otomatis di Linux. Pemasangan penuh di Windows sungguhan dan sambungan ke OpenSID yang sedang dipakai desa belum diuji. Rinciannya ada di [PROJECT_STATUS.md](PROJECT_STATUS.md).
-
-Data demo seluruhnya rekaan. Nama, nomor, dan angka di dalamnya tidak menggambarkan orang atau desa sungguhan. Hasil AI adalah bahan pertimbangan dan tidak menggantikan keputusan petugas maupun diagnosis tenaga kesehatan.
+Data demo seluruhnya rekaan. Nama, nomor, dan angka di dalamnya tidak menggambarkan orang atau desa sungguhan. Hasil ini adalah bahan pertimbangan dan tidak menggantikan keputusan petugas maupun diagnosis tenaga kesehatan.
 
 ## Lisensi
 
