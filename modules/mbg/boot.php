@@ -5,7 +5,7 @@ use Illuminate\Validation\ValidationException;
 use Modules\Mbg\Models\EvaluasiMbg;
 use Modules\Mbg\Models\Produksi;
 
-Produksi::creating(fn (Produksi $p) => $p->nomor_batch ??= Nomor::buat('MBG', Produksi::class, 'nomor_batch'));
+Produksi::creating(function (Produksi $p) { $p->nomor_batch ??= Nomor::buat('MBG', Produksi::class, 'nomor_batch'); });
 Produksi::saving(function (Produksi $p) {
     if ($p->jam_mulai && $p->jam_siap && $p->jam_siap < $p->jam_mulai) {
         throw ValidationException::withMessages(['jam_siap' => 'Jam siap mendahului jam mulai masak.']);

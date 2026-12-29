@@ -20,7 +20,7 @@ $geser = function (int $produk, float $n) {
 };
 $aktif = fn ($m, $lama = false) => ($lama ? $m->getOriginal('status') : $m->status) === 'dibatalkan' ? 0 : (float) ($lama ? $m->getOriginal('jumlah') : $m->jumlah);
 
-PenjualanUmkm::creating(fn (PenjualanUmkm $p) => $p->nomor ??= Nomor::buat('UM', PenjualanUmkm::class));
+PenjualanUmkm::creating(function (PenjualanUmkm $p) { $p->nomor ??= Nomor::buat('UM', PenjualanUmkm::class); });
 PenjualanUmkm::saving(function (PenjualanUmkm $p) use ($geser, $aktif) {
     if ($p->exists && $p->isDirty('produk_umkm_id')) {
         throw ValidationException::withMessages(['produk_umkm_id' => 'Produk pada transaksi tidak dapat diganti. Batalkan lalu buat transaksi baru.']);
@@ -33,4 +33,4 @@ PenjualanUmkm::saving(function (PenjualanUmkm $p) use ($geser, $aktif) {
     $p->total = round($p->harga * $p->jumlah, 2);
     $geser($p->produk_umkm_id, ($p->exists ? $aktif($p, true) : 0) - $aktif($p));
 });
-PenjualanUmkm::deleting(fn (PenjualanUmkm $p) => $geser($p->produk_umkm_id, $aktif($p)));
+PenjualanUmkm::deleting(function (PenjualanUmkm $p) use ($geser, $aktif) { $geser($p->produk_umkm_id, $aktif($p)); });

@@ -3,7 +3,7 @@
 use Modules\Farming\Models\Panen;
 use Modules\Farming\Models\Tanam;
 
-Panen::saving(fn (Panen $p) => $p->pendapatan = round($p->jumlah_kg * $p->harga_kg, 2));
+Panen::saving(function (Panen $p) { $p->pendapatan = round($p->jumlah_kg * $p->harga_kg, 2); });
 Tanam::saving(function (Tanam $t) {
     if ($t->estimasi_panen < $t->tanggal_tanam) {
         throw Illuminate\Validation\ValidationException::withMessages(['estimasi_panen' => 'Estimasi panen mendahului tanggal tanam.']);
