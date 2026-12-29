@@ -10,6 +10,7 @@ Dijalankan 29 Desember 2026 di Ubuntu Linux dengan PHP 8.3.6, Apache 2.4.58, dan
 | Unit dan Fitur | MySQL 8.4.2 | 99 tes, 6.312 pemeriksaan, lolos |
 | Cadangan dan transaksi serentak | MySQL 8.4.2 | 6 tes, lolos |
 | Layanan AI (pytest) | Python 3.13 | 6 tes, lolos |
+| GitHub Actions | Ubuntu 24.04 dengan MySQL 8.0 dan 8.4 | 117 tes pada masing-masing versi: 105 lolos dan 12 dilewati karena memerlukan OpenSID atau layanan AI. Enam tes Python lolos |
 
 Tes mencakup autentikasi, izin 24 peran, isolasi antardesa, seluruh formulir modul, kasir dan jurnal, lumbung FIFO dan FEFO, MBG, pengaduan, portal, laporan, REST API, IoT, wizard, dan keamanan. Tes memakai basis data tersendiri.
 

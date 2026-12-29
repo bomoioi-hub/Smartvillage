@@ -6,7 +6,7 @@ Pemasangan di Windows 10 atau 11 dengan XAMPP belum pernah dijalankan utuh. Berk
 
 Sinkronisasi OpenSID diuji terhadap 243 tabel yang dibuat oleh migrasi OpenSID 2607.0.1 dan berisi data rekaan. Versi OpenSID lain mungkin memiliki kolom yang berbeda. Jalur API internal hanya diuji dengan balasan tiruan.
 
-Sketsa ESP32 belum dicoba pada alat. Certbot, firewall, dan layanan systemd pada panduan server belum dijalankan. Alur GitHub Actions dan pencetak struk fisik juga belum dicoba. Uji beban dengan puluhan pengguna bersamaan belum dilakukan.
+Sketsa ESP32 belum dicoba pada alat. Certbot, firewall, dan layanan systemd pada panduan server belum dijalankan. Pencetak struk fisik juga belum dicoba. Uji beban dengan puluhan pengguna bersamaan belum dilakukan.
 
 ## Keterbatasan
 
