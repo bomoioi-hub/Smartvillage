@@ -112,15 +112,14 @@ class JurnalService
         $beban = $periode->where('jenis', 'beban')->sum('saldo');
         $labaKumulatif = $neraca->where('jenis', 'pendapatan')->sum('saldo') - $neraca->where('jenis', 'beban')->sum('saldo');
         // Arus kas langsung: setiap mutasi kas dikelompokkan menurut akun lawan pada jurnal yang sama.
-        $kas = Jurnal::whereBetween('tanggal', [$dari, $sampai])->when($unit, fn ($q) => $q->where('unit_usaha_id', $unit))->with('daftarJurnalDetail.akun')->get();
+        $kas = Akun::whereIn('kode', [self::KAS, self::BANK])->pluck('id');
         $arus = ['operasi' => 0, 'investasi' => 0, 'pendanaan' => 0];
-        foreach ($kas as $j) {
-            $isKas = fn ($d) => in_array($d->akun->kode, [self::KAS, self::BANK]);
-            if ($j->daftarJurnalDetail->contains($isKas)) {
-                foreach ($j->daftarJurnalDetail->reject($isKas) as $d) {
-                    $arus[$d->akun->arus_kas] += $d->kredit - $d->debit;
-                }
-            }
+        $lawan = Jurnal::join('jurnal_detail as d', 'd.jurnal_id', 'jurnal.id')->join('akun as a', 'a.id', 'd.akun_id')->whereNull('d.deleted_at')
+            ->whereBetween('jurnal.tanggal', [$dari, $sampai])->when($unit, fn ($q) => $q->where('jurnal.unit_usaha_id', $unit))->whereNotIn('d.akun_id', $kas)
+            ->whereExists(fn ($q) => $q->from('jurnal_detail as k')->whereColumn('k.jurnal_id', 'jurnal.id')->whereNull('k.deleted_at')->whereIn('k.akun_id', $kas))
+            ->selectRaw('a.arus_kas k, sum(d.kredit - d.debit) v')->groupBy('a.arus_kas')->pluck('v', 'k');
+        foreach ($lawan as $k => $v) {
+            $arus[$k] += (float) $v;
         }
         $awal = $this->saldo(null, now()->parse($dari)->subDay()->toDateString(), $unit)->whereIn('kode', [self::KAS, self::BANK])->sum('saldo');
 
@@ -130,6 +129,14 @@ class JurnalService
             'total_aset' => $neraca->where('jenis', 'aset')->sum('saldo'), 'total_pasiva' => $neraca->whereIn('jenis', ['kewajiban', 'modal'])->sum('saldo') + $labaKumulatif,
             'arus' => $arus, 'kas_awal' => $awal, 'kas_akhir' => $neraca->whereIn('kode', [self::KAS, self::BANK])->sum('saldo'),
         ];
+    }
+
+    /** Pendapatan, beban, dan laba tiap unit pada satu periode, dengan satu kueri. */
+    public function perUnit(string $dari, string $sampai): \Illuminate\Support\Collection
+    {
+        return Jurnal::join('jurnal_detail as d', 'd.jurnal_id', 'jurnal.id')->join('akun as a', 'a.id', 'd.akun_id')->whereNull('d.deleted_at')->whereBetween('jurnal.tanggal', [$dari, $sampai])->whereNotNull('jurnal.unit_usaha_id')
+            ->selectRaw("jurnal.unit_usaha_id u, sum(case a.jenis when 'pendapatan' then d.kredit-d.debit else 0 end) p, sum(case a.jenis when 'beban' then d.debit-d.kredit else 0 end) b")->groupBy('u')->get()->keyBy('u')
+            ->map(fn ($r) => ['total_pendapatan' => (float) $r->p, 'total_beban' => (float) $r->b, 'laba' => $r->p - $r->b]);
     }
 
     public static function akunBayar(string $metode): string

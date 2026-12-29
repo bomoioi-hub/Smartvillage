@@ -103,7 +103,8 @@ class BumdesController extends Controller
         if ($akun = $d['akun'] ?? null) {
             $buku = JurnalDetail::join('jurnal as j', 'j.id', 'jurnal_detail.jurnal_id')->join('akun as a', 'a.id', 'jurnal_detail.akun_id')->whereNull('j.deleted_at')->where('a.kode', $akun)->whereBetween('j.tanggal', [$dari, $sampai])->when($unit, fn ($q) => $q->where('j.unit_usaha_id', $unit))->orderBy('j.tanggal')->orderBy('j.id')->limit(2000)->get(['j.tanggal', 'j.nomor', 'j.keterangan', 'debit', 'kredit']);
         }
-        $per = $this->unit()->map(fn ($u) => ['nama' => $u->nama] + collect($this->jurnal->laporan($dari, $sampai, $u->id))->only('total_pendapatan', 'total_beban', 'laba')->all());
+        $hasil = $this->jurnal->perUnit($dari, $sampai);
+        $per = $this->unit()->map(fn ($u) => ['nama' => $u->nama] + ($hasil[$u->id] ?? ['total_pendapatan' => 0, 'total_beban' => 0, 'laba' => 0]));
         $v = ['l' => $lap, 'dari' => $dari, 'sampai' => $sampai, 'unit' => $this->unit(), 'pilih' => $unit, 'akun' => Akun::orderBy('kode')->get()->unique('kode'), 'buku' => $buku, 'kodeAkun' => $akun, 'per' => $per, 'bumdes' => Bumdes::first(), 'desa' => $this->t->active()];
         if ($r->input('format') === 'pdf') {
             $this->izin('bumdes.jurnal.ekspor');

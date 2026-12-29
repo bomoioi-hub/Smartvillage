@@ -18,6 +18,9 @@ return new class extends Migration
             $t->string('satuan', 190)->default('kg');
             $t->enum('metode_keluar', ['FIFO', 'FEFO'])->default('FEFO');
             $t->integer('umur_simpan_hari')->nullable();
+            $t->foreignId('olahan_id')->nullable()->constrained('komoditas', 'id', 'komoditas_olahan_id_fk')->restrictOnDelete();
+            $t->decimal('rendemen_persen', 14, 2)->nullable();
+            $t->string('sumber_rendemen', 190)->nullable();
             $t->decimal('energi_kkal', 14, 2)->nullable();
             $t->decimal('protein_g', 14, 2)->nullable();
             $t->decimal('lemak_g', 14, 2)->nullable();

@@ -2,6 +2,7 @@
 
 namespace Modules\Ai\Services;
 
+use App\Models\Village;
 use App\Support\Format;
 use App\Support\Tenancy;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +19,7 @@ use Modules\Infrastructure\Models\Proyek;
 use Modules\Mbg\Models\Produksi;
 use Modules\Pos\Models\Penjualan;
 use Modules\Pos\Models\PenjualanItem;
+use Modules\Referensi\Models\Komoditas;
 use Modules\Umkm\Models\PenjualanUmkm;
 
 /** Menyiapkan data dari MySQL, memanggil layanan AI lokal, dan menyimpan hasil beserta sumber dan galatnya. */
@@ -167,12 +169,16 @@ class AnalitikService
     {
         $u = auth()->user();
         $o = [];
+        // Pada cakupan beberapa desa, setiap saran menyebut desanya karena stok antardesa tidak saling menutup.
+        $ids = app(Tenancy::class)->ids();
+        $nama = count($ids) > 1 ? Village::whereIn('id', $ids)->pluck('name', 'id') : collect();
+        $di = fn ($id) => isset($nama[$id]) ? "Desa {$nama[$id]}. " : '';
         if ($u->punyaIzin('food-storage.batch_stok.lihat')) {
-            $pakai = MutasiStok::where('jenis', 'keluar')->where('tanggal', '>=', now()->subDays(60))->selectRaw('komoditas_id, sum(-jumlah)/60 r')->groupBy('komoditas_id')->pluck('r', 'komoditas_id');
-            foreach (BatchStok::with('komoditas')->selectRaw('komoditas_id, sum(sisa) s')->where('sisa', '>', 0)->where(fn ($q) => $q->whereNull('kedaluwarsa')->orWhere('kedaluwarsa', '>=', now()->toDateString()))->groupBy('komoditas_id')->get() as $b) {
-                $r = (float) ($pakai[$b->komoditas_id] ?? 0);
+            $pakai = MutasiStok::where('jenis', 'keluar')->where('tanggal', '>=', now()->subDays(60))->selectRaw("concat(village_id, '-', komoditas_id) k, sum(-jumlah)/60 r")->groupBy('k')->pluck('r', 'k');
+            foreach (BatchStok::with('komoditas')->selectRaw('village_id, komoditas_id, sum(sisa) s')->where('sisa', '>', 0)->where(fn ($q) => $q->whereNull('kedaluwarsa')->orWhere('kedaluwarsa', '>=', now()->toDateString()))->groupBy('village_id', 'komoditas_id')->get() as $b) {
+                $r = (float) ($pakai["{$b->village_id}-{$b->komoditas_id}"] ?? 0);
                 if ($r > 0 && $b->s / $r < 21) {
-                    $o[] = ['tingkat' => $b->s / $r < 7 ? 'bahaya' : 'peringatan', 'judul' => "Stok {$b->komoditas->nama} cukup sekitar ".floor($b->s / $r).' hari', 'dasar' => 'Sisa '.Format::angka($b->s).' kg, rata-rata keluar '.Format::angka($r).' kg per hari selama 60 hari terakhir. Untuk cadangan 30 hari perlu tambahan sekitar '.Format::angka(max(0, $r * 30 - $b->s), 0).' kg.'];
+                    $o[] = ['tingkat' => $b->s / $r < 7 ? 'bahaya' : 'peringatan', 'judul' => "Stok {$b->komoditas->nama} cukup sekitar ".floor($b->s / $r).' hari', 'dasar' => $di($b->village_id).'Sisa '.Format::angka($b->s).' kg, rata-rata keluar '.Format::angka($r).' kg per hari selama 60 hari terakhir. Untuk cadangan 30 hari perlu tambahan sekitar '.Format::angka(max(0, $r * 30 - $b->s), 0).' kg.'];
                 }
             }
         }
@@ -181,9 +187,9 @@ class AnalitikService
             foreach (Produk::get() as $p) {
                 $r = (float) ($laku[$p->id] ?? 0);
                 if ($r > 0 && $p->stok < $r * 10) {
-                    $o[] = ['tingkat' => $p->stok < $r * 3 ? 'bahaya' : 'peringatan', 'judul' => "Beli {$p->nama} sekitar ".ceil($r * 21 - $p->stok)." {$p->satuan}", 'dasar' => 'Stok '.Format::angka($p->stok).', terjual rata-rata '.Format::angka($r).' per hari dalam 30 hari terakhir. Saran ini menutup 21 hari penjualan.'];
+                    $o[] = ['tingkat' => $p->stok < $r * 3 ? 'bahaya' : 'peringatan', 'judul' => "Beli {$p->nama} sekitar ".ceil($r * 21 - $p->stok)." {$p->satuan}", 'dasar' => $di($p->village_id).'Stok '.Format::angka($p->stok).', terjual rata-rata '.Format::angka($r).' per hari dalam 30 hari terakhir. Saran ini menutup 21 hari penjualan.'];
                 } elseif ($r == 0 && $p->stok > 0 && $p->created_at < now()->subDays(30)) {
-                    $o[] = ['tingkat' => 'info', 'judul' => "{$p->nama} tidak terjual selama 30 hari", 'dasar' => 'Stok mengendap '.Format::angka($p->stok).' senilai '.Format::rupiah($p->stok * $p->harga_beli).'.'];
+                    $o[] = ['tingkat' => 'info', 'judul' => "{$p->nama} tidak terjual selama 30 hari", 'dasar' => $di($p->village_id).'Stok mengendap '.Format::angka($p->stok).' senilai '.Format::rupiah($p->stok * $p->harga_beli).'.'];
                 }
             }
         }
@@ -191,9 +197,9 @@ class AnalitikService
             foreach (Proyek::where('status', 'berjalan')->get() as $p) {
                 $serap = $p->anggaran > 0 ? $p->realisasi / $p->anggaran * 100 : 0;
                 if ($p->target_selesai && $p->target_selesai < now()->startOfDay()) {
-                    $o[] = ['tingkat' => 'bahaya', 'judul' => "Proyek {$p->nama} melewati target", 'dasar' => 'Target '.Format::tanggal($p->target_selesai).', progres fisik '.Format::angka($p->progres_fisik).'%.'];
+                    $o[] = ['tingkat' => 'bahaya', 'judul' => "Proyek {$p->nama} melewati target", 'dasar' => $di($p->village_id).'Target '.Format::tanggal($p->target_selesai).', progres fisik '.Format::angka($p->progres_fisik).'%.'];
                 } elseif ($serap - $p->progres_fisik > 20) {
-                    $o[] = ['tingkat' => 'peringatan', 'judul' => "Realisasi dana {$p->nama} mendahului fisik", 'dasar' => 'Dana '.Format::angka($serap).'%, fisik '.Format::angka($p->progres_fisik).'%. Perlu pemeriksaan pengawas.'];
+                    $o[] = ['tingkat' => 'peringatan', 'judul' => "Realisasi dana {$p->nama} mendahului fisik", 'dasar' => $di($p->village_id).'Dana '.Format::angka($serap).'%, fisik '.Format::angka($p->progres_fisik).'%. Perlu pemeriksaan pengawas.'];
                 }
             }
         }
@@ -206,15 +212,25 @@ class AnalitikService
     public function neracaPangan(): array
     {
         $th = now()->year;
-        $prod = Panen::join('tanam as t', 't.id', 'panen.tanam_id')->where('panen.tanggal', '>=', now()->subYear())->selectRaw('t.komoditas_id k, sum(jumlah_kg) v')->groupBy('k')->pluck('v', 'k');
-        $stok = BatchStok::selectRaw('komoditas_id k, sum(sisa) v')->groupBy('k')->pluck('v', 'k');
-        $arus = DB::connection('operations')->table('distribusi_pangan')->whereNull('deleted_at')->whereIn('village_id', app(Tenancy::class)->ids())->where('tanggal', '>=', now()->subYear())->selectRaw("komoditas_id k, sum(case arah when 'masuk_desa' then jumlah_kg when 'keluar_desa' then -jumlah_kg else 0 end) v")->groupBy('k')->pluck('v', 'k');
+        $mulai = now()->subYear()->toDateString();
+        $prod = Panen::join('tanam as t', 't.id', 'panen.tanam_id')->where('panen.tanggal', '>=', $mulai)->selectRaw('t.komoditas_id k, sum(jumlah_kg) v')->groupBy('k')->pluck('v', 'k')->all();
+        // Stok awal, bukan stok kini: stok kini sebagian berasal dari panen yang sudah terhitung sebagai produksi.
+        $kini = BatchStok::selectRaw('komoditas_id k, sum(sisa) v')->groupBy('k')->pluck('v', 'k')->all();
+        $ubah = MutasiStok::where('tanggal', '>=', $mulai)->selectRaw('komoditas_id k, sum(jumlah) v')->groupBy('k')->pluck('v', 'k')->all();
+        $awal = collect($kini)->map(fn ($v, $k) => max(0, $v - ($ubah[$k] ?? 0)))->all();
+        $arus = DB::connection('operations')->table('distribusi_pangan')->whereNull('deleted_at')->whereIn('village_id', app(Tenancy::class)->ids())->where('tanggal', '>=', $mulai)->selectRaw("komoditas_id k, sum(case arah when 'masuk_desa' then jumlah_kg when 'keluar_desa' then -jumlah_kg else 0 end) v")->groupBy('k')->pluck('v', 'k')->all();
+        $olah = Komoditas::whereNotNull('olahan_id')->where('rendemen_persen', '>', 0)->get();
 
-        return KebutuhanPangan::with('komoditas')->where('tahun', $th)->get()->groupBy('komoditas_id')->map(function ($g, $k) use ($prod, $stok, $arus) {
+        return KebutuhanPangan::with('komoditas')->where('tahun', $th)->get()->groupBy('komoditas_id')->map(function ($g, $k) use ($prod, $kini, $awal, $arus, $olah) {
+            // Bahan asal (misalnya gabah) dihitung setara hasil olahannya (beras) menurut rendemen.
+            $asal = $olah->where('olahan_id', $k);
+            $setara = fn (array $a) => (float) ($a[$k] ?? 0) + $asal->sum(fn ($o) => ($a[$o->id] ?? 0) * $o->rendemen_persen / 100);
             $butuh = $g->sum(fn ($b) => $b->jumlah_penduduk * $b->konsumsi_kg_kapita_tahun);
-            $sedia = ($prod[$k] ?? 0) + ($stok[$k] ?? 0) + ($arus[$k] ?? 0);
+            [$p, $s, $f] = [$setara($prod), $setara($awal), $setara($arus)];
+            $sedia = $p + $s + $f;
 
-            return ['nama' => $g[0]->komoditas->nama, 'butuh' => $butuh, 'produksi' => (float) ($prod[$k] ?? 0), 'stok' => (float) ($stok[$k] ?? 0), 'arus' => (float) ($arus[$k] ?? 0), 'selisih' => $sedia - $butuh, 'rasio' => $butuh > 0 ? $sedia / $butuh * 100 : null, 'sumber' => $g->pluck('sumber')->unique()->implode('; ')];
+            return ['nama' => $g[0]->komoditas->nama, 'butuh' => $butuh, 'produksi' => $p, 'stok_awal' => $s, 'stok' => $setara($kini), 'arus' => $f, 'selisih' => $sedia - $butuh, 'rasio' => $butuh > 0 ? $sedia / $butuh * 100 : null, 'sumber' => $g->pluck('sumber')->unique()->implode('; '),
+                'konversi' => $asal->map(fn ($o) => $o->nama.' '.Format::angka($o->rendemen_persen, 2).'%'.($o->sumber_rendemen ? " ({$o->sumber_rendemen})" : ''))->implode('; ')];
         })->values()->all();
     }
 }

@@ -29,6 +29,7 @@ class ReferensiSeeder extends Seeder
         ] as $k) {
             Komoditas::withTrashed()->firstOrCreate(['kode' => $k[0]], ['nama' => $k[1], 'kategori' => $k[2], 'satuan' => 'kg', 'metode_keluar' => $k[3], 'umur_simpan_hari' => $k[4], 'energi_kkal' => $k[5] ?? null, 'protein_g' => $k[6] ?? null, 'lemak_g' => $k[7] ?? null, 'karbohidrat_g' => $k[8] ?? null, 'sumber_data' => $k[9] ?? null]);
         }
+        Komoditas::where('kode', 'GKG')->whereNull('rendemen_persen')->first()?->update(['olahan_id' => Komoditas::where('kode', 'BRS')->value('id'), 'rendemen_persen' => 64.02, 'sumber_rendemen' => 'BPS, Konversi Gabah ke Beras (SKGB) 2018, angka nasional']);
         $bgn = 'SE Kepala BGN No. 16/2026: konsumsi maksimal 4 jam sejak matang';
         $who = 'WHO Five Keys to Safer Food: suhu bahaya 5-60 °C, maksimal 2 jam di suhu ruang';
         foreach ([
