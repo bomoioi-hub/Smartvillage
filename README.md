@@ -106,7 +106,7 @@ Setiap desa memiliki halaman publik berisi profil, berita, agenda, layanan, stat
 
 ## Portal Berita Desa
 
-Halaman `/berita` menggabungkan berita dan pengumuman terbit dari semua desa aktif, dengan kategori, pencarian, saringan desa, dan RSS. Halaman ini dapat dibaca tanpa akun. Lihat [docs/PORTAL_BERITA.md](docs/PORTAL_BERITA.md).
+Halaman `/berita` menggabungkan berita dan pengumuman terbit dari semua desa aktif, dengan kategori, pencarian, saringan desa, dan RSS. Halaman ini dapat dibaca tanpa akun dan menjadi halaman utama (`/`) bila aplikasi melayani lebih dari satu desa. Daftar desa tersedia di `/desa`. Bila hanya ada satu desa aktif, halaman utama langsung menuju beranda desa itu. Lihat [docs/PORTAL_BERITA.md](docs/PORTAL_BERITA.md).
 
 ![Portal Berita Desa](docs/screenshots/28-portal-berita.png)
 
@@ -305,7 +305,7 @@ Lihat [docs/DATABASE.md](docs/DATABASE.md), [skema lengkap](DATABASE_SCHEMA.md),
 
 ## Pengujian
 
-Seluruh 171 tes PHPUnit dan 6 tes Python lolos di Linux. Rincian dan hal yang belum diuji ada di [docs/TESTING_V1.2.0.md](docs/TESTING_V1.2.0.md) dan [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+Seluruh 173 tes PHPUnit dan 6 tes Python lolos di Linux. Rincian dan hal yang belum diuji ada di [docs/TESTING_V1.2.0.md](docs/TESTING_V1.2.0.md) dan [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 ## Troubleshooting
 

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Village;
 use Modules\Governance\Models\Berita;
 use Tests\TestCase;
 
@@ -24,6 +25,23 @@ class BeritaTest extends TestCase
             $this->get($u)->assertOk()->assertSee('Kabar Alfa Satu')->assertSee('Kabar Beta Satu')->assertDontSee('Masih Draf')->assertDontSee('Terbit Besok')->assertDontSee('Potensi Sawah')->assertDontSee('Sudah Dihapus');
         }
         $this->get("/desa/b/berita/{$b->id}")->assertOk()->assertSee(route('berita'));
+    }
+
+    public function test_portal_berita_menjadi_halaman_utama_bila_desa_lebih_dari_satu(): void
+    {
+        $this->buat('a', 'Kabar Halaman Utama', ['utama' => true]);
+        foreach (range(1, 16) as $i) {
+            $this->buat('b', "Kabar $i");
+        }
+        $this->get('/')->assertOk()->assertSee('Portal Berita Desa')->assertSee('Kabar Halaman Utama')->assertSee('href="'.route('desa').'"', false)->assertSee('action="'.route('berita').'"', false)->assertSee(route('berita').'?page=2', false);
+    }
+
+    public function test_halaman_utama_menuju_beranda_desa_bila_hanya_satu_desa(): void
+    {
+        Village::where('slug', '!=', 'a')->update(['active' => false]);
+        $this->get('/')->assertRedirect(route('portal', 'a'));
+        $this->get('/desa')->assertRedirect(route('portal', 'a'));
+        $this->get('/berita')->assertOk();
     }
 
     public function test_desa_nonaktif_tidak_ikut(): void

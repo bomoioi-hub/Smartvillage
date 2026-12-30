@@ -19,6 +19,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan no
 
 ### Improved
 
+- Portal Berita Desa menjadi halaman utama pembaca bila ada lebih dari satu desa aktif. Daftar desa pindah ke `/desa`.
 - Tampilan dasbor, portal, dan halaman masuk: satu warna aksen, satu grafik utama per bagian, serta diagram donat diganti daftar batang.
 - Laporan memuat kode Kemendagri, sumber, metodologi, dan status verifikasi.
 - Pilihan kecamatan pada formulir pengguna dibatasi pada wilayah yang memiliki desa terdaftar.

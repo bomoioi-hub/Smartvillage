@@ -19,6 +19,14 @@ class BeritaController extends Controller
             ->whereIn('jenis', self::JENIS)->where('status', 'terbit')->whereDate('terbit_pada', '<=', now());
     }
 
+    /** Halaman utama pembaca. Instalasi satu desa langsung menuju portal desa itu. */
+    public function beranda(Request $r)
+    {
+        $desa = Village::where('active', true)->limit(2)->pluck('slug');
+
+        return $desa->count() === 1 ? redirect()->route('portal', $desa[0]) : $this->index($r);
+    }
+
     public function index(Request $r)
     {
         $kategori = app(ModuleManager::class)->resource('governance.berita')->fields['kategori']->options;
@@ -37,7 +45,7 @@ class BeritaController extends Controller
 
         return view('berita.index', [
             's' => $s, 'kategori' => $kategori, 'tersaring' => $tersaring, 'utama' => $utama,
-            'daftar' => $q->whereNotIn('id', $utama->pluck('id'))->orderByDesc('terbit_pada')->orderByDesc('id')->paginate(12)->withQueryString(),
+            'daftar' => $q->whereNotIn('id', $utama->pluck('id'))->orderByDesc('terbit_pada')->orderByDesc('id')->paginate(12)->withPath(route('berita'))->withQueryString(),
             'desa' => Village::where('active', true)->whereIn('id', $this->terbit()->distinct()->pluck('village_id'))->orderBy('name')->get(['slug', 'name']),
         ]);
     }

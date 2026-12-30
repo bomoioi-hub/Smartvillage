@@ -2,6 +2,8 @@
 
 Portal di alamat `/berita` menggabungkan berita dan pengumuman dari semua desa aktif. Setiap desa tetap memiliki halaman beritanya sendiri di `/desa/{nama-desa}/berita`.
 
+Bila aplikasi melayani lebih dari satu desa, portal ini juga menjadi halaman utama di alamat `/`, sedangkan daftar desa berada di `/desa`. Bila hanya ada satu desa aktif, `/` langsung menuju beranda desa itu.
+
 ## Menerbitkan berita
 
 Buka Smart Governance, Berita dan Pengumuman, lalu tambah data. Isi kategori, judul, ringkasan, isi, gambar, dan nama penulis. Berita berstatus draf tidak terlihat oleh umum. Setelah statusnya diubah menjadi terbit dan tanggal terbitnya tiba, berita tampil di portal desa dan Portal Berita Desa.

@@ -31,7 +31,8 @@ Route::get('berita', [BeritaController::class, 'index'])->name('berita');
 Route::get('berita/rss', [BeritaController::class, 'rss'])->name('berita.rss');
 
 // Portal publik
-Route::get('/', [P::class, 'pilih'])->name('beranda');
+Route::get('/', [BeritaController::class, 'beranda'])->name('beranda');
+Route::get('desa', [P::class, 'pilih'])->name('desa');
 Route::prefix('desa/{slug}')->middleware('portal')->group(function () {
     Route::get('/', [P::class, 'beranda'])->name('portal');
     Route::get('berita/{id}', [P::class, 'baca'])->whereNumber('id')->name('portal.baca');

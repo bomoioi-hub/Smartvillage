@@ -11,7 +11,8 @@ class PortalTest extends TestCase
 {
     public function test_semua_halaman_terbuka_tanpa_akun(): void
     {
-        $this->get('/')->assertOk()->assertSee('Alfa');
+        $this->get('/desa')->assertOk()->assertSee('Alfa');
+        $this->get('/desa?cari=Bet')->assertOk()->assertSee('Beta')->assertDontSee('Alfa');
         $this->get('/desa/a')->assertOk();
         foreach (['profil', 'berita', 'agenda', 'galeri', 'layanan', 'statistik', 'transparansi', 'pasar', 'peta', 'pengaduan', 'tanya', 'peta/data'] as $h) {
             $this->assertSame(200, $this->get("/desa/a/$h")->status(), $h);
