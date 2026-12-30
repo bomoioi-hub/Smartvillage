@@ -1,6 +1,6 @@
 # Skema Basis Data
 
-Dokumen ini dibuat otomatis oleh `scripts/pengembang/buat-dok-skema.php` dari basis data yang berjalan. Seluruhnya ada 113 tabel InnoDB berkarakter utf8mb4 dengan 187 relasi foreign key. `smart_village_master` menyimpan wilayah, akun, peran, dan pengaturan bersama, sedangkan `smart_village_operations` menyimpan data operasional desa. Kolom `village_id` pada tabel operasional menunjuk ke `smart_village_master.villages`, sehingga kedua basis data harus berada pada satu server MySQL 8.
+Dokumen ini dibuat otomatis oleh `scripts/pengembang/buat-dok-skema.php` dari basis data yang berjalan. Seluruhnya ada 163 tabel InnoDB berkarakter utf8mb4 dengan 267 relasi foreign key. `smart_village_master` menyimpan wilayah, akun, peran, dan pengaturan bersama, sedangkan `smart_village_operations` menyimpan data operasional desa. Kolom `village_id` pada tabel operasional menunjuk ke `smart_village_master.villages`, sehingga kedua basis data harus berada pada satu server MySQL 8.
 
 Kolom bertipe text yang diberi tanda enkripsi berisi teks AES-256 dan tidak dapat dibaca langsung lewat phpMyAdmin. Diagram relasinya ada di [docs/ERD.md](docs/ERD.md).
 
@@ -76,6 +76,27 @@ Indeks: INDEX (expiration), PRIMARY (key).
 | failed_at | timestamp | tidak |  |
 
 Indeks: UNIQUE (uuid), PRIMARY (id).
+
+### initiators
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| urutan | tinyint unsigned | tidak |  |
+| gelar_depan | varchar(60) | ya |  |
+| nama | varchar(120) | tidak |  |
+| gelar_belakang | varchar(80) | ya |  |
+| foto | varchar(255) | ya |  |
+| institusi | varchar(160) | tidak |  |
+| keahlian | varchar(190) | ya |  |
+| biografi | text | ya |  |
+| publikasi | text | ya |  |
+| tautan | json | ya |  |
+| aktif | tinyint(1) | tidak |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id).
 
 ### jobs
 
@@ -166,6 +187,9 @@ Indeks: INDEX (user_id, dibaca_pada), UNIQUE (user_id, kunci), INDEX (village_id
 | terakhir_berhasil | timestamp | ya |  |
 | created_at | timestamp | ya |  |
 | updated_at | timestamp | ya |  |
+| izin_individu | tinyint(1) | tidak |  |
+| dasar_individu | varchar(190) | ya |  |
+| kode_desa | varchar(20) | ya |  |
 
 Indeks: UNIQUE (village_id), PRIMARY (id).
 
@@ -266,6 +290,79 @@ Indeks: UNIQUE (name), PRIMARY (id).
 
 Indeks: INDEX (expires_at), UNIQUE (token), INDEX (tokenable_type, tokenable_id), PRIMARY (id).
 
+### region_changes
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| region_id | bigint unsigned | tidak | regions.id |
+| jenis | enum('baru','ganti_nama','ganti_kode','pemekaran','penggabungan','nonaktif','aktif','kode_bps') | tidak |  |
+| dari | varchar(190) | ya |  |
+| ke | varchar(190) | ya |  |
+| terkait_id | bigint unsigned | ya | regions.id |
+| version_id | bigint unsigned | ya | region_versions.id |
+| dasar | varchar(190) | ya |  |
+| tanggal | date | tidak |  |
+| user_id | bigint unsigned | ya | users.id |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), INDEX (jenis, tanggal), INDEX (region_id), INDEX (terkait_id), INDEX (user_id), INDEX (version_id).
+
+### region_import_batches
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| version_id | bigint unsigned | tidak | region_versions.id |
+| lingkup | enum('penuh','sebagian') | tidak |  |
+| status | enum('pratinjau','diterapkan','ditolak') | tidak |  |
+| ringkasan | json | ya |  |
+| user_id | bigint unsigned | ya | users.id |
+| diputuskan_oleh | bigint unsigned | ya | users.id |
+| diputuskan_pada | timestamp | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), INDEX (diputuskan_oleh), INDEX (user_id), INDEX (version_id).
+
+### region_import_rows
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| batch_id | bigint unsigned | tidak | region_import_batches.id |
+| code | varchar(30) | tidak |  |
+| name | varchar(120) | tidak |  |
+| kind | varchar(20) | ya |  |
+| bps_code | varchar(20) | ya |  |
+| tindakan | enum('baru','ubah_nama','ubah_kode','nonaktif','tetap','tidak_valid','duplikat') | tidak |  |
+| region_id | bigint unsigned | ya |  |
+| lama | varchar(190) | ya |  |
+| pesan | varchar(190) | ya |  |
+
+Indeks: PRIMARY (id), INDEX (batch_id, tindakan).
+
+### region_versions
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| kode | varchar(60) | tidak |  |
+| nama | varchar(190) | tidak |  |
+| regulasi | varchar(190) | tidak |  |
+| sumber_url | varchar(255) | ya |  |
+| checksum | varchar(64) | ya |  |
+| jumlah | int unsigned | tidak |  |
+| rincian | json | ya |  |
+| catatan | varchar(500) | ya |  |
+| disetujui_oleh | bigint unsigned | ya | users.id |
+| diterapkan_pada | timestamp | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), INDEX (disetujui_oleh), UNIQUE (kode).
+
 ### regions
 
 | Kolom | Tipe | Kosong | Relasi |
@@ -273,13 +370,17 @@ Indeks: INDEX (expires_at), UNIQUE (token), INDEX (tokenable_type, tokenable_id)
 | id | bigint unsigned | tidak |  |
 | parent_id | bigint unsigned | ya | regions.id |
 | level | enum('provinsi','kabupaten','kecamatan','desa','dusun','rw','rt') | tidak |  |
+| kind | enum('provinsi','kabupaten','kota','kecamatan','desa','kelurahan','desa_adat','dusun','rw','rt') | ya |  |
 | code | varchar(30) | tidak |  |
+| bps_code | varchar(20) | ya |  |
 | name | varchar(120) | tidak |  |
+| active | tinyint(1) | tidak |  |
+| version_id | bigint unsigned | ya | region_versions.id |
 | path | varchar(190) | tidak |  |
 | created_at | timestamp | ya |  |
 | updated_at | timestamp | ya |  |
 
-Indeks: PRIMARY (id), UNIQUE (code), INDEX (level, name), INDEX (parent_id), INDEX (path).
+Indeks: PRIMARY (id), INDEX (bps_code), UNIQUE (code), INDEX (level, name), INDEX (name), INDEX (parent_id), INDEX (path), INDEX (version_id).
 
 ### roles
 
@@ -335,6 +436,44 @@ Indeks: PRIMARY (id), INDEX (last_activity), INDEX (user_id).
 
 Indeks: PRIMARY (id), UNIQUE (email), INDEX (region_id), INDEX (role_id), UNIQUE (username), INDEX (village_id, role_id).
 
+### village_registration_logs
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| registration_id | bigint unsigned | tidak | village_registrations.id |
+| dari | varchar(30) | ya |  |
+| ke | varchar(30) | tidak |  |
+| catatan | varchar(500) | ya |  |
+| user_id | bigint unsigned | ya | users.id |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), INDEX (registration_id), INDEX (user_id).
+
+### village_registrations
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| nomor | varchar(30) | tidak |  |
+| region_id | bigint unsigned | tidak | regions.id |
+| bps_code | varchar(20) | ya |  |
+| head_name | varchar(120) | ya |  |
+| address | varchar(255) | ya |  |
+| email | varchar(120) | ya |  |
+| phone | varchar(40) | ya |  |
+| dokumen | varchar(255) | ya |  |
+| status | enum('draft','menunggu_verifikasi','perlu_perbaikan','disetujui','ditolak','nonaktif') | tidak |  |
+| catatan | varchar(500) | ya |  |
+| kunci_aktif | bigint unsigned | ya |  |
+| village_id | bigint unsigned | ya | villages.id |
+| user_id | bigint unsigned | ya | users.id |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), UNIQUE (kunci_aktif), UNIQUE (nomor), INDEX (region_id), INDEX (status), INDEX (user_id), INDEX (village_id).
+
 ### villages
 
 | Kolom | Tipe | Kosong | Relasi |
@@ -361,6 +500,299 @@ Indeks: PRIMARY (id), UNIQUE (email), INDEX (region_id), INDEX (role_id), UNIQUE
 | updated_at | timestamp | ya |  |
 
 Indeks: PRIMARY (id), UNIQUE (region_id), UNIQUE (slug).
+
+## Data Penduduk
+
+Basis data `smart_village_operations`.
+
+### keluarga
+
+Keluarga.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| village_id | bigint unsigned | tidak | smart_village_master.villages.id |
+| no_kk | text, terenkripsi | tidak |  |
+| no_kk_hash | varchar(64) | ya |  |
+| kepala_keluarga | varchar(190) | tidak |  |
+| alamat | text | ya |  |
+| dusun | varchar(190) | ya |  |
+| rw | varchar(190) | ya |  |
+| rt | varchar(190) | ya |  |
+| kode_pos | varchar(190) | ya |  |
+| status | enum('aktif','pindah','bubar') | tidak |  |
+| status_kesejahteraan | enum('miskin','rentan','tidak_miskin','belum_didata') | tidak |  |
+| sumber_kesejahteraan | varchar(190) | ya |  |
+| penerima_bansos | enum('ya','tidak','belum_didata') | tidak |  |
+| air_minum_layak | enum('ya','tidak','belum_didata') | tidak |  |
+| sanitasi_layak | enum('ya','tidak','belum_didata') | tidak |  |
+| listrik | enum('ya','tidak','belum_didata') | tidak |  |
+| external_id | varchar(190) | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: INDEX (created_by), UNIQUE (village_id, external_id), UNIQUE (village_id, no_kk_hash), INDEX (village_id, status), PRIMARY (id).
+
+### penduduk
+
+Penduduk.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| village_id | bigint unsigned | tidak | smart_village_master.villages.id |
+| nik | text, terenkripsi | ya |  |
+| nik_hash | varchar(64) | ya |  |
+| nama | varchar(190) | tidak |  |
+| jenis_kelamin | enum('L','P') | tidak |  |
+| tempat_lahir | varchar(190) | ya |  |
+| tanggal_lahir | date | ya |  |
+| agama | enum('islam','kristen','katolik','hindu','buddha','khonghucu','kepercayaan') | ya |  |
+| status_perkawinan | enum('belum_kawin','kawin','cerai_hidup','cerai_mati') | ya |  |
+| kewarganegaraan | enum('WNI','WNA') | tidak |  |
+| golongan_darah | enum('A','B','AB','O','tidak_tahu') | ya |  |
+| foto | varchar(190) | ya |  |
+| keluarga_id | bigint unsigned | ya | keluarga.id |
+| hubungan_keluarga | enum('kepala_keluarga','suami','istri','anak','menantu','cucu','orang_tua','mertua','famili_lain','pembantu','lainnya') | ya |  |
+| nama_ayah | varchar(190) | ya |  |
+| nama_ibu | varchar(190) | ya |  |
+| nama_pasangan | varchar(190) | ya |  |
+| dusun | varchar(190) | ya |  |
+| lingkungan | varchar(190) | ya |  |
+| rw | varchar(190) | ya |  |
+| rt | varchar(190) | ya |  |
+| alamat | text | ya |  |
+| kode_pos | varchar(190) | ya |  |
+| status_domisili | enum('sesuai_kk','berbeda_dengan_kk','merantau') | ya |  |
+| pendidikan_terakhir | enum('tidak_sekolah','belum_tamat_sd','sd_sederajat','smp_sederajat','sma_sederajat','diploma_1_2','diploma_3','sarjana','magister','doktor') | ya |  |
+| pendidikan_sedang | enum('tidak_sedang_sekolah','paud','sd','smp','sma','pendidikan_tinggi') | ya |  |
+| pekerjaan | varchar(190) | ya |  |
+| status_pekerjaan | enum('bekerja','mencari_kerja','sekolah','mengurus_rumah_tangga','pensiun','tidak_bekerja') | ya |  |
+| bidang_pekerjaan | enum('pertanian','perikanan','perdagangan','industri','jasa','pemerintahan','konstruksi','lainnya') | ya |  |
+| status_usaha | enum('tidak_ada','milik_sendiri','usaha_keluarga','kelompok') | ya |  |
+| jenis_usaha | varchar(190) | ya |  |
+| keterampilan | varchar(190) | ya |  |
+| jaminan_kesehatan | enum('bpjs_kesehatan','asuransi_lain','tidak_ada') | ya |  |
+| status_penduduk | enum('tetap','sementara','datang','pindah','meninggal') | tidak |  |
+| tanggal_perubahan | date | ya |  |
+| dasar_perubahan | varchar(190) | ya |  |
+| status_verifikasi | enum('belum','terverifikasi_dokumen','terverifikasi_sumber','perlu_perbaikan') | tidak |  |
+| diverifikasi_pada | datetime | ya |  |
+| telepon | varchar(190) | ya |  |
+| whatsapp | varchar(190) | ya |  |
+| email | varchar(190) | ya |  |
+| external_id | varchar(190) | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: INDEX (created_by), UNIQUE (village_id, external_id), INDEX (keluarga_id), INDEX (nik_hash), UNIQUE (village_id, nik_hash), PRIMARY (id).
+
+### dokumen_penduduk
+
+Dokumen Penduduk.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| village_id | bigint unsigned | tidak | smart_village_master.villages.id |
+| penduduk_id | bigint unsigned | tidak | penduduk.id |
+| jenis | enum('ktp','kk','akta_kelahiran','akta_perkawinan','akta_kematian','surat_pindah','pendukung') | tidak |  |
+| nomor | text, terenkripsi | ya |  |
+| tanggal_terbit | date | ya |  |
+| berkas | varchar(190) | ya |  |
+| simpan_sampai | date | ya |  |
+| status_verifikasi | enum('belum','sesuai','tidak_sesuai') | tidak |  |
+| catatan | text | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: INDEX (created_by), INDEX (village_id), INDEX (penduduk_id), PRIMARY (id).
+
+### riwayat_penduduk
+
+Riwayat Kependudukan.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| village_id | bigint unsigned | tidak | smart_village_master.villages.id |
+| penduduk_id | bigint unsigned | tidak | penduduk.id |
+| tanggal | date | tidak |  |
+| jenis | enum('tetap','sementara','datang','pindah','meninggal','verifikasi','koreksi') | tidak |  |
+| dasar | varchar(190) | ya |  |
+| keterangan | varchar(190) | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), INDEX (created_by), INDEX (penduduk_id), INDEX (village_id, tanggal).
+
+## Community Data Quality
+
+Basis data `smart_village_operations`.
+
+### nilai_mutu
+
+Nilai Kualitas Data.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| village_id | bigint unsigned | tidak | smart_village_master.villages.id |
+| cakupan | enum('individu','keluarga','rt','rw','dusun','desa') | tidak |  |
+| kunci | varchar(190) | tidak |  |
+| penduduk_id | bigint unsigned | ya | penduduk.id |
+| periode | varchar(190) | tidak |  |
+| completeness | decimal(14,2) | ya |  |
+| accuracy | decimal(14,2) | ya |  |
+| consistency | decimal(14,2) | ya |  |
+| uniqueness | decimal(14,2) | ya |  |
+| validity | decimal(14,2) | ya |  |
+| timeliness | decimal(14,2) | ya |  |
+| skor | decimal(14,2) | ya |  |
+| bobot_terukur | decimal(14,2) | ya |  |
+| kelas | enum('sangat_baik','baik','cukup','kurang','kritis','belum_terverifikasi') | tidak |  |
+| jumlah_data | int | tidak |  |
+| dihitung_pada | datetime | tidak |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: UNIQUE (village_id, cakupan, kunci, periode), INDEX (penduduk_id), INDEX (village_id, dihitung_pada), PRIMARY (id).
+
+### temuan_mutu
+
+Temuan Validasi.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| village_id | bigint unsigned | tidak | smart_village_master.villages.id |
+| penduduk_id | bigint unsigned | ya | penduduk.id |
+| keluarga_id | bigint unsigned | ya | keluarga.id |
+| aturan | varchar(190) | tidak |  |
+| jenis_kasus | varchar(190) | tidak |  |
+| dimensi | enum('completeness','accuracy','consistency','uniqueness','validity','timeliness') | tidak |  |
+| tingkat | enum('tinggi','sedang','rendah') | tidak |  |
+| pesan | varchar(190) | tidak |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), INDEX (village_id, aturan), INDEX (keluarga_id), INDEX (penduduk_id).
+
+### dugaan_duplikat
+
+Dugaan Duplikat.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| village_id | bigint unsigned | tidak | smart_village_master.villages.id |
+| penduduk_a_id | bigint unsigned | tidak | penduduk.id |
+| penduduk_b_id | bigint unsigned | tidak | penduduk.id |
+| skor | decimal(14,2) | tidak |  |
+| kategori | enum('identik','tinggi','sedang','rendah') | tidak |  |
+| rincian | json | ya |  |
+| status | enum('baru','diperiksa','bukan_duplikat','koreksi_diajukan','disetujui') | tidak |  |
+| catatan | text | ya |  |
+| diperiksa_oleh | varchar(190) | ya |  |
+| diperiksa_pada | datetime | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: INDEX (created_by), UNIQUE (penduduk_a_id, penduduk_b_id), INDEX (penduduk_b_id), INDEX (village_id, status), PRIMARY (id).
+
+### kasus_data
+
+Kasus Kualitas Data.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| village_id | bigint unsigned | tidak | smart_village_master.villages.id |
+| nomor | varchar(190) | tidak |  |
+| jenis | enum('nik_tidak_valid','nik_duplikat','kk_bermasalah','data_tidak_lengkap','data_tidak_konsisten','kode_wilayah_tidak_valid','konflik_opensid','dokumen_tidak_lengkap','data_tidak_mutakhir','belum_diverifikasi','anomali_tanggal') | tidak |  |
+| prioritas | enum('rendah','sedang','tinggi','mendesak') | tidak |  |
+| status | enum('open','assigned','in_review','waiting_for_evidence','proposed_correction','approved','rejected','resolved','closed') | tidak |  |
+| uraian | text | tidak |  |
+| penduduk_id | bigint unsigned | ya | penduduk.id |
+| duplikat_id | bigint unsigned | ya | dugaan_duplikat.id |
+| petugas_id | int | ya |  |
+| petugas | varchar(190) | ya |  |
+| tenggat | date | ya |  |
+| kolom_koreksi | varchar(190) | ya |  |
+| nilai_usulan | text, terenkripsi | ya |  |
+| dasar_usulan | varchar(190) | ya |  |
+| jalur_koreksi | enum('lokal','opensid','dukcapil') | ya |  |
+| selesai_pada | datetime | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: INDEX (created_by), INDEX (duplikat_id), UNIQUE (village_id, nomor), INDEX (penduduk_id), INDEX (village_id, status), PRIMARY (id).
+
+### riwayat_kasus
+
+Jejak Kasus.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| village_id | bigint unsigned | tidak | smart_village_master.villages.id |
+| kasus_id | bigint unsigned | tidak | kasus_data.id |
+| waktu | datetime | tidak |  |
+| dari | varchar(190) | ya |  |
+| ke | varchar(190) | tidak |  |
+| oleh | varchar(190) | ya |  |
+| catatan | varchar(190) | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), INDEX (created_by), INDEX (village_id), INDEX (kasus_id).
+
+### bukti_kasus
+
+Bukti Kasus.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| village_id | bigint unsigned | tidak | smart_village_master.villages.id |
+| kasus_id | bigint unsigned | tidak | kasus_data.id |
+| nama | varchar(190) | tidak |  |
+| berkas | varchar(190) | tidak |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: INDEX (created_by), INDEX (village_id), INDEX (kasus_id), PRIMARY (id).
 
 ## Data Referensi
 
@@ -394,6 +826,554 @@ Komoditas Pangan.
 | deleted_at | timestamp | ya |  |
 
 Indeks: INDEX (created_by), UNIQUE (kode), INDEX (olahan_id), PRIMARY (id).
+
+## SDGs Desa
+
+Basis data `smart_village_operations`.
+
+### sdgs_indicator_versions
+
+Versi Instrumen SDGs.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| kode | varchar(190) | tidak |  |
+| nama | varchar(190) | tidak |  |
+| regulasi | varchar(190) | tidak |  |
+| sumber_url | varchar(190) | ya |  |
+| tahun_mulai | int | tidak |  |
+| tahun_akhir | int | ya |  |
+| metode | text | tidak |  |
+| catatan | text | ya |  |
+| terkunci | tinyint(1) | tidak |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), INDEX (created_by), UNIQUE (kode).
+
+### sdgs_goals
+
+Tujuan SDGs Desa.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| versi_id | bigint unsigned | tidak | sdgs_indicator_versions.id |
+| nomor | int | tidak |  |
+| kode | varchar(190) | tidak |  |
+| nama | varchar(190) | tidak |  |
+| pilar | varchar(190) | ya |  |
+| ikon | varchar(190) | tidak |  |
+| deskripsi | text | ya |  |
+| bobot | decimal(14,4) | tidak |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), INDEX (created_by), UNIQUE (versi_id, nomor).
+
+### sdgs_indicators
+
+Indikator SDGs Desa.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| goal_id | bigint unsigned | tidak | sdgs_goals.id |
+| kode | varchar(190) | tidak |  |
+| nama | varchar(190) | tidak |  |
+| subindikator | varchar(190) | ya |  |
+| satuan | varchar(190) | tidak |  |
+| arah | enum('naik','turun','ada') | tidak |  |
+| target | decimal(14,4) | tidak |  |
+| batas_terburuk | decimal(14,4) | ya |  |
+| bobot | decimal(14,4) | tidak |  |
+| rumus | text | ya |  |
+| sumber_data | varchar(190) | ya |  |
+| sumber_target | varchar(190) | ya |  |
+| pemetaan | varchar(190) | ya |  |
+| aktif | tinyint(1) | tidak |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), INDEX (created_by), UNIQUE (goal_id, kode).
+
+### sdgs_assessments
+
+Riwayat Penilaian SDGs.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| village_id | bigint unsigned | tidak | smart_village_master.villages.id |
+| versi_id | bigint unsigned | tidak | sdgs_indicator_versions.id |
+| tahun | int | tidak |  |
+| jenis | enum('resmi','internal','simulasi') | tidak |  |
+| status | enum('draf','menunggu_verifikasi','perlu_perbaikan','terverifikasi','ditolak') | tidak |  |
+| skor | decimal(14,4) | ya |  |
+| cakupan | decimal(14,2) | tidak |  |
+| final | tinyint(1) | tidak |  |
+| sumber | varchar(190) | tidak |  |
+| dihitung_pada | datetime | ya |  |
+| catatan | text | ya |  |
+| kunci_impor | varchar(190) | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), INDEX (created_by), UNIQUE (village_id, versi_id, tahun, jenis), INDEX (village_id, status), INDEX (versi_id).
+
+### sdgs_assessment_details
+
+Rincian Indikator SDGs.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| village_id | bigint unsigned | tidak | smart_village_master.villages.id |
+| assessment_id | bigint unsigned | tidak | sdgs_assessments.id |
+| indicator_id | bigint unsigned | tidak | sdgs_indicators.id |
+| nilai | decimal(14,4) | ya |  |
+| target | decimal(14,4) | tidak |  |
+| skor | decimal(14,4) | ya |  |
+| tidak_berlaku | tinyint(1) | tidak |  |
+| sumber | varchar(190) | ya |  |
+| periode_data | varchar(190) | ya |  |
+| metode | enum('manual','impor','otomatis') | tidak |  |
+| catatan | varchar(190) | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), INDEX (village_id), INDEX (indicator_id), UNIQUE (assessment_id, indicator_id).
+
+### sdgs_scores
+
+Skor per Tujuan SDGs.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| village_id | bigint unsigned | tidak | smart_village_master.villages.id |
+| assessment_id | bigint unsigned | tidak | sdgs_assessments.id |
+| goal_id | bigint unsigned | tidak | sdgs_goals.id |
+| skor | decimal(14,4) | ya |  |
+| cakupan | decimal(14,2) | tidak |  |
+| terisi | int | tidak |  |
+| total | int | tidak |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), INDEX (village_id), INDEX (goal_id), UNIQUE (assessment_id, goal_id).
+
+### sdgs_targets
+
+Target Desa.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| village_id | bigint unsigned | tidak | smart_village_master.villages.id |
+| indicator_id | bigint unsigned | tidak | sdgs_indicators.id |
+| tahun | int | tidak |  |
+| target | decimal(14,4) | tidak |  |
+| dasar | varchar(190) | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), INDEX (created_by), INDEX (indicator_id), UNIQUE (village_id, indicator_id, tahun).
+
+### sdgs_evidence
+
+Bukti SDGs.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| village_id | bigint unsigned | tidak | smart_village_master.villages.id |
+| assessment_id | bigint unsigned | tidak | sdgs_assessments.id |
+| indicator_id | bigint unsigned | tidak | sdgs_indicators.id |
+| nama | varchar(190) | tidak |  |
+| berkas | varchar(190) | tidak |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), INDEX (assessment_id), INDEX (created_by), INDEX (village_id), INDEX (indicator_id).
+
+### sdgs_verifications
+
+Verifikasi SDGs.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| village_id | bigint unsigned | tidak | smart_village_master.villages.id |
+| assessment_id | bigint unsigned | tidak | sdgs_assessments.id |
+| waktu | datetime | tidak |  |
+| keputusan | enum('draf','menunggu_verifikasi','perlu_perbaikan','terverifikasi','ditolak') | tidak |  |
+| skor | decimal(14,4) | ya |  |
+| oleh | varchar(190) | ya |  |
+| catatan | varchar(190) | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), INDEX (assessment_id), INDEX (created_by), INDEX (village_id).
+
+## IDM dan Indeks Desa
+
+Basis data `smart_village_operations`.
+
+### village_index_types
+
+Jenis Indeks.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| kode | varchar(190) | tidak |  |
+| nama | varchar(190) | tidak |  |
+| keterangan | text | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), INDEX (created_by), UNIQUE (kode).
+
+### village_index_versions
+
+Versi Metodologi.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| type_id | bigint unsigned | tidak | village_index_types.id |
+| kode | varchar(190) | tidak |  |
+| nama | varchar(190) | tidak |  |
+| regulasi | varchar(190) | tidak |  |
+| sumber_url | varchar(190) | ya |  |
+| tahun_mulai | int | tidak |  |
+| tahun_akhir | int | ya |  |
+| rumus | text | tidak |  |
+| skala_maks | decimal(14,4) | tidak |  |
+| ambang | json | ya |  |
+| terkunci | tinyint(1) | tidak |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), INDEX (created_by), UNIQUE (kode), INDEX (type_id).
+
+### village_index_dimensions
+
+Dimensi Indeks.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| version_id | bigint unsigned | tidak | village_index_versions.id |
+| urutan | int | tidak |  |
+| kode | varchar(190) | tidak |  |
+| nama | varchar(190) | tidak |  |
+| skor_maks | decimal(14,4) | tidak |  |
+| bobot | decimal(14,4) | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: UNIQUE (version_id, kode), PRIMARY (id), INDEX (created_by).
+
+### village_index_indicators
+
+Pertanyaan dan Indikator.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| dimension_id | bigint unsigned | tidak | village_index_dimensions.id |
+| urutan | int | tidak |  |
+| subdimensi | varchar(190) | ya |  |
+| indikator | varchar(190) | tidak |  |
+| pertanyaan | text | tidak |  |
+| opsi | json | ya |  |
+| skor_maks | decimal(14,4) | tidak |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: UNIQUE (dimension_id, urutan), PRIMARY (id), INDEX (created_by).
+
+### village_index_assessments
+
+Riwayat Penilaian Indeks.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| village_id | bigint unsigned | tidak | smart_village_master.villages.id |
+| version_id | bigint unsigned | tidak | village_index_versions.id |
+| tahun | int | tidak |  |
+| jenis | enum('resmi','internal','simulasi') | tidak |  |
+| nilai | decimal(14,4) | ya |  |
+| status_desa | enum('mandiri','maju','berkembang','tertinggal','sangat_tertinggal','belum_dihitung') | tidak |  |
+| status | enum('draf','menunggu_verifikasi','perlu_perbaikan','terverifikasi','ditolak') | tidak |  |
+| cakupan | decimal(14,2) | tidak |  |
+| sumber | varchar(190) | tidak |  |
+| salinan_metode | json | ya |  |
+| dihitung_pada | datetime | ya |  |
+| catatan | text | ya |  |
+| kunci_impor | varchar(190) | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: UNIQUE (village_id, version_id, tahun, jenis), PRIMARY (id), INDEX (created_by), INDEX (village_id, status), INDEX (version_id).
+
+### village_index_scores
+
+Skor Rincian Indeks.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| village_id | bigint unsigned | tidak | smart_village_master.villages.id |
+| assessment_id | bigint unsigned | tidak | village_index_assessments.id |
+| dimension_id | bigint unsigned | tidak | village_index_dimensions.id |
+| indicator_id | bigint unsigned | ya | village_index_indicators.id |
+| skor | decimal(14,4) | ya |  |
+| nilai | decimal(14,4) | ya |  |
+| sumber | varchar(190) | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: UNIQUE (assessment_id, dimension_id, indicator_id), PRIMARY (id), INDEX (village_id), INDEX (dimension_id), INDEX (indicator_id).
+
+### village_index_history
+
+Jejak Penilaian Indeks.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| village_id | bigint unsigned | tidak | smart_village_master.villages.id |
+| assessment_id | bigint unsigned | tidak | village_index_assessments.id |
+| waktu | datetime | tidak |  |
+| keputusan | varchar(190) | tidak |  |
+| nilai | decimal(14,4) | ya |  |
+| status_desa | enum('mandiri','maju','berkembang','tertinggal','sangat_tertinggal','belum_dihitung') | ya |  |
+| oleh | varchar(190) | ya |  |
+| catatan | varchar(190) | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), INDEX (assessment_id), INDEX (created_by), INDEX (village_id).
+
+## Pemeringkatan Desa
+
+Basis data `smart_village_operations`.
+
+### village_ranking_scopes
+
+Kawasan dan Kelompok Pembanding.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| nama | varchar(190) | tidak |  |
+| jenis | enum('kawasan','kelompok') | tidak |  |
+| dasar | varchar(190) | ya |  |
+| anggota | text | tidak |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), INDEX (created_by).
+
+### village_ranking_snapshots
+
+Hasil Pemeringkatan.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| nama | varchar(190) | tidak |  |
+| metrik | varchar(190) | tidak |  |
+| jenis_skor | enum('resmi','internal') | tidak |  |
+| metodologi | varchar(190) | tidak |  |
+| tahun | int | tidak |  |
+| tingkat | enum('nasional','provinsi','kabupaten','kecamatan','kawasan','kelompok') | tidak |  |
+| wilayah_kode | varchar(190) | ya |  |
+| wilayah_nama | varchar(190) | ya |  |
+| populasi | int | tidak |  |
+| terdaftar | int | ya |  |
+| rata_rata | decimal(14,4) | ya |  |
+| diterbitkan | tinyint(1) | tidak |  |
+| dihitung_pada | datetime | tidak |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), INDEX (metrik, tahun, tingkat, wilayah_kode), INDEX (created_by).
+
+### village_rankings
+
+Peringkat Desa.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| village_id | bigint unsigned | tidak | smart_village_master.villages.id |
+| snapshot_id | bigint unsigned | tidak | village_ranking_snapshots.id |
+| peringkat | int | tidak |  |
+| skor | decimal(14,4) | tidak |  |
+| status_desa | varchar(190) | ya |  |
+| skor_sebelumnya | decimal(14,4) | ya |  |
+| perubahan_skor | decimal(14,4) | ya |  |
+| perubahan_persen | decimal(14,4) | ya |  |
+| perubahan_peringkat | int | ya |  |
+| sumber | varchar(190) | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), UNIQUE (snapshot_id, village_id), INDEX (village_id).
+
+## AI Village Advisor
+
+Basis data `smart_village_operations`.
+
+### village_recommendations
+
+Daftar Rekomendasi.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| village_id | bigint unsigned | tidak | smart_village_master.villages.id |
+| tahun | int | tidak |  |
+| asal | enum('sdgs','indeks_desa','idm','kualitas_data','peringkat') | tidak |  |
+| masalah | varchar(190) | tidak |  |
+| indikator | varchar(190) | tidak |  |
+| nilai_kini | varchar(190) | tidak |  |
+| target | varchar(190) | tidak |  |
+| sumber | varchar(190) | tidak |  |
+| alasan | text | tidak |  |
+| prioritas | enum('tinggi','sedang','rendah') | tidak |  |
+| program | text | tidak |  |
+| target_tahunan | varchar(190) | ya |  |
+| anggaran | varchar(190) | ya |  |
+| keyakinan | enum('tinggi','sedang','rendah') | tidak |  |
+| perlu_verifikasi | varchar(190) | tidak |  |
+| metode | varchar(190) | tidak |  |
+| status | enum('usulan','diterima','ditunda','ditolak') | tidak |  |
+| tanggapan | text | ya |  |
+| ditanggapi_oleh | varchar(190) | ya |  |
+| sidik | varchar(190) | tidak |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), UNIQUE (village_id, sidik), INDEX (created_by), INDEX (village_id, status).
+
+### village_scenarios
+
+Skenario Tersimpan.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| village_id | bigint unsigned | tidak | smart_village_master.villages.id |
+| nama | varchar(190) | tidak |  |
+| metode | enum('indeks_desa','idm','sdgs') | tidak |  |
+| acuan_id | int | tidak |  |
+| tahun_dasar | int | tidak |  |
+| jangka_tahun | int | tidak |  |
+| nilai_awal | decimal(14,4) | ya |  |
+| nilai_akhir | decimal(14,4) | ya |  |
+| status_awal | varchar(190) | ya |  |
+| status_akhir | varchar(190) | ya |  |
+| status_target | varchar(190) | ya |  |
+| anggaran | decimal(18,2) | tidak |  |
+| catatan | text | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), INDEX (created_by), INDEX (village_id).
+
+### village_scenario_details
+
+Rincian Skenario.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| village_id | bigint unsigned | tidak | smart_village_master.villages.id |
+| scenario_id | bigint unsigned | tidak | village_scenarios.id |
+| indikator_id | int | tidak |  |
+| nama | varchar(190) | tidak |  |
+| nilai_awal | decimal(14,4) | ya |  |
+| nilai_target | decimal(14,4) | tidak |  |
+| dampak | decimal(14,4) | ya |  |
+| program | varchar(190) | ya |  |
+| anggaran | decimal(18,2) | tidak |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: PRIMARY (id), INDEX (village_id), INDEX (scenario_id).
 
 ## Smart Governance
 
@@ -2233,6 +3213,278 @@ Objek Peta.
 | deleted_at | timestamp | ya |  |
 
 Indeks: INDEX (created_by), INDEX (village_id), PRIMARY (id).
+
+## API Integration Hub
+
+Basis data `smart_village_operations`.
+
+### data_source_references
+
+Rujukan Sumber Data.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| nama | varchar(190) | tidak |  |
+| pemilik | varchar(190) | tidak |  |
+| regulasi | varchar(190) | ya |  |
+| url | varchar(190) | tidak |  |
+| diperiksa_pada | date | tidak |  |
+| catatan | text | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: INDEX (created_by), PRIMARY (id).
+
+### api_providers
+
+Penyedia Layanan.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| kode | varchar(190) | tidak |  |
+| nama | varchar(190) | tidak |  |
+| pemilik | varchar(190) | tidak |  |
+| adapter | enum('bmkg','bps','json','berkas') | tidak |  |
+| base_url | varchar(190) | ya |  |
+| dokumentasi_url | varchar(190) | ya |  |
+| ketersediaan | enum('api_resmi_terverifikasi','memerlukan_api_key','memerlukan_kerja_sama','memerlukan_otorisasi','data_publik_tersedia','import_file','belum_tersedia','tidak_aktif') | tidak |  |
+| autentikasi | enum('tanpa','bearer','header','query','path') | tidak |  |
+| nama_parameter_kunci | varchar(190) | ya |  |
+| timeout_detik | int | tidak |  |
+| batas_per_menit | int | tidak |  |
+| percobaan | int | tidak |  |
+| cache_menit | int | tidak |  |
+| versi_data | varchar(190) | ya |  |
+| aktif | tinyint(1) | tidak |  |
+| status_layanan | enum('belum_diuji','terhubung','gagal','diputus_sementara') | tidak |  |
+| terakhir_diuji | datetime | ya |  |
+| pesan | varchar(190) | ya |  |
+| catatan | text | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: INDEX (created_by), UNIQUE (kode), PRIMARY (id).
+
+### api_endpoints
+
+Endpoint.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| provider_id | bigint unsigned | tidak | api_providers.id |
+| kode | varchar(190) | tidak |  |
+| nama | varchar(190) | tidak |  |
+| metode_http | enum('GET') | tidak |  |
+| jalur | varchar(190) | tidak |  |
+| dataset | enum('cuaca','statistik_bps','idm','indeks_desa','sdgs') | tidak |  |
+| jalur_data | varchar(190) | ya |  |
+| kolom_wajib | varchar(190) | ya |  |
+| aktif | tinyint(1) | tidak |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: INDEX (created_by), UNIQUE (provider_id, kode), PRIMARY (id).
+
+### api_credentials
+
+Kredensial API.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| provider_id | bigint unsigned | tidak | api_providers.id |
+| kunci | text, terenkripsi | tidak |  |
+| petunjuk | varchar(190) | tidak |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: INDEX (created_by), INDEX (provider_id), PRIMARY (id).
+
+### api_data_mappings
+
+Pemetaan Kolom.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| endpoint_id | bigint unsigned | tidak | api_endpoints.id |
+| kolom_sumber | varchar(190) | tidak |  |
+| kolom_lokal | varchar(190) | tidak |  |
+| transformasi | enum('tanpa','angka','persen_ke_rasio','rasio_ke_persen','tanggal','huruf_kecil') | tidak |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: INDEX (created_by), UNIQUE (endpoint_id, kolom_lokal), PRIMARY (id).
+
+### api_sync_jobs
+
+Jadwal Sinkronisasi.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| endpoint_id | bigint unsigned | tidak | api_endpoints.id |
+| nama | varchar(190) | tidak |  |
+| jadwal | enum('manual','per_12_jam','harian','mingguan','bulanan') | tidak |  |
+| mode | enum('incremental','penuh') | tidak |  |
+| perlu_persetujuan | tinyint(1) | tidak |  |
+| aktif | tinyint(1) | tidak |  |
+| berikutnya | datetime | ya |  |
+| terakhir | datetime | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: INDEX (created_by), INDEX (endpoint_id), PRIMARY (id).
+
+### api_sync_logs
+
+Riwayat Sinkronisasi.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| job_id | bigint unsigned | ya | api_sync_jobs.id |
+| provider_id | bigint unsigned | ya | api_providers.id |
+| mulai | datetime | tidak |  |
+| selesai | datetime | ya |  |
+| pemicu | enum('manual','terjadwal','uji') | tidak |  |
+| status | enum('berjalan','berhasil','sebagian','gagal') | tidak |  |
+| permintaan | int | tidak |  |
+| percobaan | int | tidak |  |
+| baru | int | tidak |  |
+| berubah | int | tidak |  |
+| tetap | int | tidak |  |
+| konflik | int | tidak |  |
+| tidak_valid | int | tidak |  |
+| pesan | text | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: INDEX (job_id), INDEX (provider_id), INDEX (status), INDEX (mulai), PRIMARY (id).
+
+### api_import_batches
+
+Riwayat Impor.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| nama | varchar(190) | tidak |  |
+| dataset | enum('cuaca','statistik_bps','idm','indeks_desa','sdgs') | tidak |  |
+| asal | enum('berkas','api') | tidak |  |
+| log_id | bigint unsigned | ya | api_sync_logs.id |
+| sumber | varchar(190) | tidak |  |
+| tahun | int | ya |  |
+| checksum | varchar(64) | ya |  |
+| status | enum('pratinjau','diterapkan','ditolak') | tidak |  |
+| jumlah | int | tidak |  |
+| ringkasan | json | ya |  |
+| diputuskan_oleh | varchar(190) | ya |  |
+| diputuskan_pada | datetime | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: INDEX (checksum), INDEX (created_by), INDEX (log_id), INDEX (status), PRIMARY (id).
+
+### api_import_rows
+
+Baris Impor.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| batch_id | bigint unsigned | tidak | api_import_batches.id |
+| nomor | int | tidak |  |
+| kode_wilayah | varchar(190) | ya |  |
+| desa_id | int | ya |  |
+| data | json | ya |  |
+| tindakan | enum('baru','berubah','tetap','konflik','tidak_valid') | tidak |  |
+| pesan | varchar(190) | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: INDEX (batch_id, tindakan), PRIMARY (id).
+
+### api_data_conflicts
+
+Konflik Data.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| batch_id | bigint unsigned | tidak | api_import_batches.id |
+| dataset | enum('cuaca','statistik_bps','idm','indeks_desa','sdgs') | tidak |  |
+| kode_wilayah | varchar(190) | tidak |  |
+| desa_id | int | tidak |  |
+| data_lokal | json | ya |  |
+| data_sumber | json | ya |  |
+| status | enum('terbuka','pakai_sumber','pakai_lokal') | tidak |  |
+| diselesaikan_oleh | varchar(190) | ya |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: INDEX (batch_id), INDEX (created_by), INDEX (status), PRIMARY (id).
+
+### data_eksternal
+
+Data dari API.
+
+| Kolom | Tipe | Kosong | Relasi |
+|---|---|---|---|
+| id | bigint unsigned | tidak |  |
+| dataset | enum('cuaca','statistik_bps','idm','indeks_desa','sdgs') | tidak |  |
+| kode_wilayah | varchar(190) | tidak |  |
+| kunci | varchar(190) | tidak |  |
+| periode | varchar(190) | ya |  |
+| nilai | decimal(14,4) | ya |  |
+| satuan | varchar(190) | ya |  |
+| isi | json | ya |  |
+| sumber | varchar(190) | tidak |  |
+| versi_data | varchar(190) | ya |  |
+| diambil_pada | datetime | tidak |  |
+| checksum | varchar(190) | tidak |  |
+| status_validasi | enum('valid','tidak_valid') | tidak |  |
+| status_verifikasi | enum('belum','terverifikasi') | tidak |  |
+| created_by | bigint unsigned | ya |  |
+| updated_by | bigint unsigned | ya |  |
+| created_at | timestamp | ya |  |
+| updated_at | timestamp | ya |  |
+| deleted_at | timestamp | ya |  |
+
+Indeks: UNIQUE (dataset, kode_wilayah, kunci), PRIMARY (id).
 
 ## Smart Infrastructure
 

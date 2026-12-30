@@ -91,10 +91,13 @@ class DemoPembangunanSeeder extends Seeder
         app(KasusService::class)->dariTemuan();
         if ($j === 0 && ($pt = User::where('username', 'demo.pendataan')->first())) {
             foreach (KasusData::where('status', 'open')->orderBy('id')->limit(3)->get() as $n => $x) {
+                auth()->setUser(User::where('username', 'demo.verifikasi')->firstOrFail());
                 app(KasusService::class)->langkah($x, 'assigned', ['petugas_id' => $pt->id], User::where('username', 'demo.verifikasi')->firstOrFail());
+                auth()->setUser($pt);
                 $n && app(KasusService::class)->langkah($x->fresh(), 'in_review', [], $pt);
             }
         }
+        auth()->setUser($o);
         $this->indeks($j, $o, $k);
         $this->sdgs($j, $o, $k);
         app(RekomendasiService::class)->susun($v->id);
@@ -157,7 +160,7 @@ class DemoPembangunanSeeder extends Seeder
     private function indeks(int $j, User $o, User $k): void
     {
         $s = app(IndeksService::class);
-        $bg = [3.5, 3.9, 4.3, 3.1, 2.8, 4.0, 3.3, 2.4, 3.7, 2.0][$j];
+        $bg = [3.0, 3.9, 4.3, 3.1, 2.8, 4.0, 3.3, 2.4, 3.7, 2.0][$j];
         foreach ([['IDM-2016', 2022, -.5], ['IDM-2016', 2023, -.2], ['ID-2024', 2025, -.25], ['ID-2024', 2026, 0]] as [$kode, $th, $geser]) {
             $v = VillageIndexVersions::where('kode', $kode)->first();
             if (! $v) {
@@ -215,8 +218,8 @@ class DemoPembangunanSeeder extends Seeder
         if ($kec && ! VillageRegistration::exists()) {
             foreach (['Harapan Baru' => 'menunggu_verifikasi', 'Mulya Asri' => 'draft', 'Sinar Pagi' => 'perlu_perbaikan'] as $n => $st) {
                 static $x = 7;
-                $r = Region::firstOrCreate(['code' => '99.02.02.200'.(++$x)], ['parent_id' => $kec->id, 'level' => 'desa', 'name' => $n]);
-                $g = VillageRegistration::create(['nomor' => "REG-DEMO-000$x", 'region_id' => $r->id, 'head_name' => 'Nama Rekaan', 'address' => 'Jalan Demo', 'email' => "daftar$x@example.invalid", 'phone' => '0800-0000-000'.$x, 'status' => $st, 'kunci_aktif' => $r->id, 'user_id' => $u->id]);
+                $r = Region::firstOrCreate(['code' => '99.02.02.'.(2000 + ++$x)], ['parent_id' => $kec->id, 'level' => 'desa', 'name' => $n]);
+                $g = VillageRegistration::create(['nomor' => "REG-DEMO-$x", 'region_id' => $r->id, 'head_name' => 'Nama Rekaan', 'address' => 'Jalan Demo', 'email' => "daftar$x@example.invalid", 'phone' => '0800-0000-000'.$x, 'status' => $st, 'kunci_aktif' => $r->id, 'user_id' => $u->id]);
                 $g->logs()->create(['dari' => null, 'ke' => $st, 'user_id' => $u->id, 'catatan' => $st === 'perlu_perbaikan' ? 'Unggah surat permohonan yang sudah ditandatangani.' : null]);
             }
         }

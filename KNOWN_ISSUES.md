@@ -8,7 +8,11 @@ Sinkronisasi OpenSID diuji terhadap 243 tabel yang dibuat oleh migrasi OpenSID 2
 
 Sketsa ESP32 belum dicoba pada alat. Certbot, firewall, dan layanan systemd pada panduan server belum dijalankan. Pencetak struk fisik juga belum dicoba. Uji beban dengan puluhan pengguna bersamaan belum dilakukan.
 
+Konektor BMKG dan BPS hanya diuji dengan balasan tiruan karena jaringan pengembangan tidak dapat membuka alamat `.go.id`. Pembaruan dari v1.0.0 diuji di Linux dengan data demo, belum dengan data desa sungguhan.
+
 ## Keterbatasan
+
+Skor SDGs internal memakai rumus aplikasi karena rumus resmi yang terbuka tidak ditemukan. Target indikatornya berasal dari sumber sekunder, sedangkan indikator kerangka 17 tujuan tahun 2025 belum terisi. Kode wilayah adalah transkripsi komunitas. Bobot deteksi duplikat belum dikalibrasi dengan data sungguhan. Aplikasi tidak terhubung ke Dukcapil dan Kemendesa.
 
 Smart Village AI memerlukan PHP 8.3 dan MySQL 8, sedangkan OpenSID 2607.0.1 memerlukan PHP 8.2 ke bawah dan MariaDB. Keduanya tidak dapat berbagi satu XAMPP. Panduan pemasangan menjelaskan susunan berdampingan.
 

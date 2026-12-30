@@ -10,9 +10,23 @@ erDiagram
   users ||--o{ notifikasi : "user_id"
   permissions ||--o{ permission_role : "permission_id"
   roles ||--o{ permission_role : "role_id"
+  regions ||--o{ region_changes : "region_id"
+  regions ||--o{ region_changes : "terkait_id"
+  region_versions ||--o{ region_changes : "version_id"
+  users ||--o{ region_changes : "user_id"
+  region_versions ||--o{ region_import_batches : "version_id"
+  users ||--o{ region_import_batches : "user_id"
+  users ||--o{ region_import_batches : "diputuskan_oleh"
+  region_import_batches ||--o{ region_import_rows : "batch_id"
+  users ||--o{ region_versions : "disetujui_oleh"
   regions ||--o{ regions : "parent_id"
+  region_versions ||--o{ regions : "version_id"
   roles ||--o{ users : "role_id"
   regions ||--o{ users : "region_id"
+  village_registrations ||--o{ village_registration_logs : "registration_id"
+  users ||--o{ village_registration_logs : "user_id"
+  regions ||--o{ village_registrations : "region_id"
+  users ||--o{ village_registrations : "user_id"
   regions ||--o{ villages : "region_id"
   audit_log {
     bigint id PK
@@ -53,6 +67,20 @@ erDiagram
     longtext payload
     longtext exception
     timestamp failed_at
+  }
+  initiators {
+    bigint id PK
+    tinyint urutan
+    varchar gelar_depan
+    varchar nama
+    varchar gelar_belakang
+    varchar foto
+    varchar institusi
+    varchar keahlian
+    text biografi
+    text publikasi
+    json tautan
+    tinyint aktif
   }
   jobs {
     bigint id PK
@@ -105,6 +133,9 @@ erDiagram
     varchar versi_opensid
     text pesan
     timestamp terakhir_berhasil
+    tinyint izin_individu
+    varchar dasar_individu
+    varchar kode_desa
   }
   opensid_konflik {
     bigint id PK
@@ -157,12 +188,63 @@ erDiagram
     timestamp last_used_at
     timestamp expires_at
   }
+  region_changes {
+    bigint id PK
+    bigint region_id FK
+    enum jenis
+    varchar dari
+    varchar ke
+    bigint terkait_id FK
+    bigint version_id FK
+    varchar dasar
+    date tanggal
+    bigint user_id FK
+  }
+  region_import_batches {
+    bigint id PK
+    bigint version_id FK
+    enum lingkup
+    enum status
+    json ringkasan
+    bigint user_id FK
+    bigint diputuskan_oleh FK
+    timestamp diputuskan_pada
+  }
+  region_import_rows {
+    bigint id PK
+    bigint batch_id FK
+    varchar code
+    varchar name
+    varchar kind
+    varchar bps_code
+    enum tindakan
+    bigint region_id
+    varchar lama
+    varchar pesan
+  }
+  region_versions {
+    bigint id PK
+    varchar kode
+    varchar nama
+    varchar regulasi
+    varchar sumber_url
+    varchar checksum
+    int jumlah
+    json rincian
+    varchar catatan
+    bigint disetujui_oleh FK
+    timestamp diterapkan_pada
+  }
   regions {
     bigint id PK
     bigint parent_id FK
     enum level
+    enum kind
     varchar code
+    varchar bps_code
     varchar name
+    tinyint active
+    bigint version_id FK
     varchar path
   }
   roles {
@@ -196,6 +278,29 @@ erDiagram
     timestamp last_login_at
     varchar remember_token
   }
+  village_registration_logs {
+    bigint id PK
+    bigint registration_id FK
+    varchar dari
+    varchar ke
+    varchar catatan
+    bigint user_id FK
+  }
+  village_registrations {
+    bigint id PK
+    varchar nomor
+    bigint region_id FK
+    varchar bps_code
+    varchar head_name
+    varchar address
+    varchar email
+    varchar phone
+    varchar dokumen
+    enum status
+    varchar catatan
+    bigint kunci_aktif
+    bigint user_id FK
+  }
   villages {
     bigint id PK
     bigint region_id FK
@@ -213,6 +318,185 @@ erDiagram
     text vision
     text mission
     tinyint active
+  }
+```
+
+## Data Penduduk
+
+```mermaid
+erDiagram
+  keluarga ||--o{ penduduk : "keluarga_id"
+  penduduk ||--o{ dokumen_penduduk : "penduduk_id"
+  penduduk ||--o{ riwayat_penduduk : "penduduk_id"
+  keluarga {
+    bigint id PK
+    text no_kk
+    varchar no_kk_hash
+    varchar kepala_keluarga
+    text alamat
+    varchar dusun
+    varchar rw
+    varchar rt
+    varchar kode_pos
+    enum status
+    enum status_kesejahteraan
+    varchar sumber_kesejahteraan
+    enum penerima_bansos
+    enum air_minum_layak
+    enum sanitasi_layak
+    enum listrik
+    varchar external_id
+  }
+  penduduk {
+    bigint id PK
+    text nik
+    varchar nik_hash
+    varchar nama
+    enum jenis_kelamin
+    varchar tempat_lahir
+    date tanggal_lahir
+    enum agama
+    enum status_perkawinan
+    enum kewarganegaraan
+    enum golongan_darah
+    varchar foto
+    bigint keluarga_id FK
+    enum hubungan_keluarga
+    varchar nama_ayah
+    varchar nama_ibu
+    varchar nama_pasangan
+    varchar dusun
+    varchar lingkungan
+    varchar rw
+    varchar rt
+    text alamat
+    varchar kode_pos
+    enum status_domisili
+    enum pendidikan_terakhir
+    enum pendidikan_sedang
+    varchar pekerjaan
+    enum status_pekerjaan
+    enum bidang_pekerjaan
+    enum status_usaha
+    varchar jenis_usaha
+    varchar keterampilan
+    enum jaminan_kesehatan
+    enum status_penduduk
+    date tanggal_perubahan
+    varchar dasar_perubahan
+    enum status_verifikasi
+    datetime diverifikasi_pada
+    varchar telepon
+    varchar whatsapp
+    varchar email
+    varchar external_id
+  }
+  dokumen_penduduk {
+    bigint id PK
+    bigint penduduk_id FK
+    enum jenis
+    text nomor
+    date tanggal_terbit
+    varchar berkas
+    date simpan_sampai
+    enum status_verifikasi
+    text catatan
+  }
+  riwayat_penduduk {
+    bigint id PK
+    bigint penduduk_id FK
+    date tanggal
+    enum jenis
+    varchar dasar
+    varchar keterangan
+  }
+```
+
+## Community Data Quality
+
+```mermaid
+erDiagram
+  penduduk ||--o{ nilai_mutu : "penduduk_id"
+  penduduk ||--o{ temuan_mutu : "penduduk_id"
+  keluarga ||--o{ temuan_mutu : "keluarga_id"
+  penduduk ||--o{ dugaan_duplikat : "penduduk_a_id"
+  penduduk ||--o{ dugaan_duplikat : "penduduk_b_id"
+  penduduk ||--o{ kasus_data : "penduduk_id"
+  dugaan_duplikat ||--o{ kasus_data : "duplikat_id"
+  kasus_data ||--o{ riwayat_kasus : "kasus_id"
+  kasus_data ||--o{ bukti_kasus : "kasus_id"
+  nilai_mutu {
+    bigint id PK
+    enum cakupan
+    varchar kunci
+    bigint penduduk_id FK
+    varchar periode
+    decimal completeness
+    decimal accuracy
+    decimal consistency
+    decimal uniqueness
+    decimal validity
+    decimal timeliness
+    decimal skor
+    decimal bobot_terukur
+    enum kelas
+    int jumlah_data
+    datetime dihitung_pada
+  }
+  temuan_mutu {
+    bigint id PK
+    bigint penduduk_id FK
+    bigint keluarga_id FK
+    varchar aturan
+    varchar jenis_kasus
+    enum dimensi
+    enum tingkat
+    varchar pesan
+  }
+  dugaan_duplikat {
+    bigint id PK
+    bigint penduduk_a_id FK
+    bigint penduduk_b_id FK
+    decimal skor
+    enum kategori
+    json rincian
+    enum status
+    text catatan
+    varchar diperiksa_oleh
+    datetime diperiksa_pada
+  }
+  kasus_data {
+    bigint id PK
+    varchar nomor
+    enum jenis
+    enum prioritas
+    enum status
+    text uraian
+    bigint penduduk_id FK
+    bigint duplikat_id FK
+    int petugas_id
+    varchar petugas
+    date tenggat
+    varchar kolom_koreksi
+    text nilai_usulan
+    varchar dasar_usulan
+    enum jalur_koreksi
+    datetime selesai_pada
+  }
+  riwayat_kasus {
+    bigint id PK
+    bigint kasus_id FK
+    datetime waktu
+    varchar dari
+    varchar ke
+    varchar oleh
+    varchar catatan
+  }
+  bukti_kasus {
+    bigint id PK
+    bigint kasus_id FK
+    varchar nama
+    varchar berkas
   }
 ```
 
@@ -237,6 +521,306 @@ erDiagram
     decimal lemak_g
     decimal karbohidrat_g
     varchar sumber_data
+  }
+```
+
+## SDGs Desa
+
+```mermaid
+erDiagram
+  sdgs_indicator_versions ||--o{ sdgs_goals : "versi_id"
+  sdgs_goals ||--o{ sdgs_indicators : "goal_id"
+  sdgs_indicator_versions ||--o{ sdgs_assessments : "versi_id"
+  sdgs_assessments ||--o{ sdgs_assessment_details : "assessment_id"
+  sdgs_indicators ||--o{ sdgs_assessment_details : "indicator_id"
+  sdgs_assessments ||--o{ sdgs_scores : "assessment_id"
+  sdgs_goals ||--o{ sdgs_scores : "goal_id"
+  sdgs_indicators ||--o{ sdgs_targets : "indicator_id"
+  sdgs_assessments ||--o{ sdgs_evidence : "assessment_id"
+  sdgs_indicators ||--o{ sdgs_evidence : "indicator_id"
+  sdgs_assessments ||--o{ sdgs_verifications : "assessment_id"
+  sdgs_indicator_versions {
+    bigint id PK
+    varchar kode
+    varchar nama
+    varchar regulasi
+    varchar sumber_url
+    int tahun_mulai
+    int tahun_akhir
+    text metode
+    text catatan
+    tinyint terkunci
+  }
+  sdgs_goals {
+    bigint id PK
+    bigint versi_id FK
+    int nomor
+    varchar kode
+    varchar nama
+    varchar pilar
+    varchar ikon
+    text deskripsi
+    decimal bobot
+  }
+  sdgs_indicators {
+    bigint id PK
+    bigint goal_id FK
+    varchar kode
+    varchar nama
+    varchar subindikator
+    varchar satuan
+    enum arah
+    decimal target
+    decimal batas_terburuk
+    decimal bobot
+    text rumus
+    varchar sumber_data
+    varchar sumber_target
+    varchar pemetaan
+    tinyint aktif
+  }
+  sdgs_assessments {
+    bigint id PK
+    bigint versi_id FK
+    int tahun
+    enum jenis
+    enum status
+    decimal skor
+    decimal cakupan
+    tinyint final
+    varchar sumber
+    datetime dihitung_pada
+    text catatan
+    varchar kunci_impor
+  }
+  sdgs_assessment_details {
+    bigint id PK
+    bigint assessment_id FK
+    bigint indicator_id FK
+    decimal nilai
+    decimal target
+    decimal skor
+    tinyint tidak_berlaku
+    varchar sumber
+    varchar periode_data
+    enum metode
+    varchar catatan
+  }
+  sdgs_scores {
+    bigint id PK
+    bigint assessment_id FK
+    bigint goal_id FK
+    decimal skor
+    decimal cakupan
+    int terisi
+    int total
+  }
+  sdgs_targets {
+    bigint id PK
+    bigint indicator_id FK
+    int tahun
+    decimal target
+    varchar dasar
+  }
+  sdgs_evidence {
+    bigint id PK
+    bigint assessment_id FK
+    bigint indicator_id FK
+    varchar nama
+    varchar berkas
+  }
+  sdgs_verifications {
+    bigint id PK
+    bigint assessment_id FK
+    datetime waktu
+    enum keputusan
+    decimal skor
+    varchar oleh
+    varchar catatan
+  }
+```
+
+## IDM dan Indeks Desa
+
+```mermaid
+erDiagram
+  village_index_types ||--o{ village_index_versions : "type_id"
+  village_index_versions ||--o{ village_index_dimensions : "version_id"
+  village_index_dimensions ||--o{ village_index_indicators : "dimension_id"
+  village_index_versions ||--o{ village_index_assessments : "version_id"
+  village_index_assessments ||--o{ village_index_scores : "assessment_id"
+  village_index_dimensions ||--o{ village_index_scores : "dimension_id"
+  village_index_indicators ||--o{ village_index_scores : "indicator_id"
+  village_index_assessments ||--o{ village_index_history : "assessment_id"
+  village_index_types {
+    bigint id PK
+    varchar kode
+    varchar nama
+    text keterangan
+  }
+  village_index_versions {
+    bigint id PK
+    bigint type_id FK
+    varchar kode
+    varchar nama
+    varchar regulasi
+    varchar sumber_url
+    int tahun_mulai
+    int tahun_akhir
+    text rumus
+    decimal skala_maks
+    json ambang
+    tinyint terkunci
+  }
+  village_index_dimensions {
+    bigint id PK
+    bigint version_id FK
+    int urutan
+    varchar kode
+    varchar nama
+    decimal skor_maks
+    decimal bobot
+  }
+  village_index_indicators {
+    bigint id PK
+    bigint dimension_id FK
+    int urutan
+    varchar subdimensi
+    varchar indikator
+    text pertanyaan
+    json opsi
+    decimal skor_maks
+  }
+  village_index_assessments {
+    bigint id PK
+    bigint version_id FK
+    int tahun
+    enum jenis
+    decimal nilai
+    enum status_desa
+    enum status
+    decimal cakupan
+    varchar sumber
+    json salinan_metode
+    datetime dihitung_pada
+    text catatan
+    varchar kunci_impor
+  }
+  village_index_scores {
+    bigint id PK
+    bigint assessment_id FK
+    bigint dimension_id FK
+    bigint indicator_id FK
+    decimal skor
+    decimal nilai
+    varchar sumber
+  }
+  village_index_history {
+    bigint id PK
+    bigint assessment_id FK
+    datetime waktu
+    varchar keputusan
+    decimal nilai
+    enum status_desa
+    varchar oleh
+    varchar catatan
+  }
+```
+
+## Pemeringkatan Desa
+
+```mermaid
+erDiagram
+  village_ranking_snapshots ||--o{ village_rankings : "snapshot_id"
+  village_ranking_scopes {
+    bigint id PK
+    varchar nama
+    enum jenis
+    varchar dasar
+    text anggota
+  }
+  village_ranking_snapshots {
+    bigint id PK
+    varchar nama
+    varchar metrik
+    enum jenis_skor
+    varchar metodologi
+    int tahun
+    enum tingkat
+    varchar wilayah_kode
+    varchar wilayah_nama
+    int populasi
+    int terdaftar
+    decimal rata_rata
+    tinyint diterbitkan
+    datetime dihitung_pada
+  }
+  village_rankings {
+    bigint id PK
+    bigint snapshot_id FK
+    int peringkat
+    decimal skor
+    varchar status_desa
+    decimal skor_sebelumnya
+    decimal perubahan_skor
+    decimal perubahan_persen
+    int perubahan_peringkat
+    varchar sumber
+  }
+```
+
+## AI Village Advisor
+
+```mermaid
+erDiagram
+  village_scenarios ||--o{ village_scenario_details : "scenario_id"
+  village_recommendations {
+    bigint id PK
+    int tahun
+    enum asal
+    varchar masalah
+    varchar indikator
+    varchar nilai_kini
+    varchar target
+    varchar sumber
+    text alasan
+    enum prioritas
+    text program
+    varchar target_tahunan
+    varchar anggaran
+    enum keyakinan
+    varchar perlu_verifikasi
+    varchar metode
+    enum status
+    text tanggapan
+    varchar ditanggapi_oleh
+    varchar sidik
+  }
+  village_scenarios {
+    bigint id PK
+    varchar nama
+    enum metode
+    int acuan_id
+    int tahun_dasar
+    int jangka_tahun
+    decimal nilai_awal
+    decimal nilai_akhir
+    varchar status_awal
+    varchar status_akhir
+    varchar status_target
+    decimal anggaran
+    text catatan
+  }
+  village_scenario_details {
+    bigint id PK
+    bigint scenario_id FK
+    int indikator_id
+    varchar nama
+    decimal nilai_awal
+    decimal nilai_target
+    decimal dampak
+    varchar program
+    decimal anggaran
   }
 ```
 
@@ -1162,6 +1746,157 @@ erDiagram
     varchar warna
     text keterangan
     tinyint publik
+  }
+```
+
+## API Integration Hub
+
+```mermaid
+erDiagram
+  api_providers ||--o{ api_endpoints : "provider_id"
+  api_providers ||--o{ api_credentials : "provider_id"
+  api_endpoints ||--o{ api_data_mappings : "endpoint_id"
+  api_endpoints ||--o{ api_sync_jobs : "endpoint_id"
+  api_sync_jobs ||--o{ api_sync_logs : "job_id"
+  api_providers ||--o{ api_sync_logs : "provider_id"
+  api_sync_logs ||--o{ api_import_batches : "log_id"
+  api_import_batches ||--o{ api_import_rows : "batch_id"
+  api_import_batches ||--o{ api_data_conflicts : "batch_id"
+  data_source_references {
+    bigint id PK
+    varchar nama
+    varchar pemilik
+    varchar regulasi
+    varchar url
+    date diperiksa_pada
+    text catatan
+  }
+  api_providers {
+    bigint id PK
+    varchar kode
+    varchar nama
+    varchar pemilik
+    enum adapter
+    varchar base_url
+    varchar dokumentasi_url
+    enum ketersediaan
+    enum autentikasi
+    varchar nama_parameter_kunci
+    int timeout_detik
+    int batas_per_menit
+    int percobaan
+    int cache_menit
+    varchar versi_data
+    tinyint aktif
+    enum status_layanan
+    datetime terakhir_diuji
+    varchar pesan
+    text catatan
+  }
+  api_endpoints {
+    bigint id PK
+    bigint provider_id FK
+    varchar kode
+    varchar nama
+    enum metode_http
+    varchar jalur
+    enum dataset
+    varchar jalur_data
+    varchar kolom_wajib
+    tinyint aktif
+  }
+  api_credentials {
+    bigint id PK
+    bigint provider_id FK
+    text kunci
+    varchar petunjuk
+  }
+  api_data_mappings {
+    bigint id PK
+    bigint endpoint_id FK
+    varchar kolom_sumber
+    varchar kolom_lokal
+    enum transformasi
+  }
+  api_sync_jobs {
+    bigint id PK
+    bigint endpoint_id FK
+    varchar nama
+    enum jadwal
+    enum mode
+    tinyint perlu_persetujuan
+    tinyint aktif
+    datetime berikutnya
+    datetime terakhir
+  }
+  api_sync_logs {
+    bigint id PK
+    bigint job_id FK
+    bigint provider_id FK
+    datetime mulai
+    datetime selesai
+    enum pemicu
+    enum status
+    int permintaan
+    int percobaan
+    int baru
+    int berubah
+    int tetap
+    int konflik
+    int tidak_valid
+    text pesan
+  }
+  api_import_batches {
+    bigint id PK
+    varchar nama
+    enum dataset
+    enum asal
+    bigint log_id FK
+    varchar sumber
+    int tahun
+    varchar checksum
+    enum status
+    int jumlah
+    json ringkasan
+    varchar diputuskan_oleh
+    datetime diputuskan_pada
+  }
+  api_import_rows {
+    bigint id PK
+    bigint batch_id FK
+    int nomor
+    varchar kode_wilayah
+    int desa_id
+    json data
+    enum tindakan
+    varchar pesan
+  }
+  api_data_conflicts {
+    bigint id PK
+    bigint batch_id FK
+    enum dataset
+    varchar kode_wilayah
+    int desa_id
+    json data_lokal
+    json data_sumber
+    enum status
+    varchar diselesaikan_oleh
+  }
+  data_eksternal {
+    bigint id PK
+    enum dataset
+    varchar kode_wilayah
+    varchar kunci
+    varchar periode
+    decimal nilai
+    varchar satuan
+    json isi
+    varchar sumber
+    varchar versi_data
+    datetime diambil_pada
+    varchar checksum
+    enum status_validasi
+    enum status_verifikasi
   }
 ```
 

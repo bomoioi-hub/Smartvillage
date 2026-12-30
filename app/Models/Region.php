@@ -45,7 +45,7 @@ class Region extends Model
     {
         $j = $this->kind ?? $this->level;
 
-        return $j === 'kota' && preg_match('/^kota\s/i', $this->name) ? $this->name : (self::JENIS[$j] ?? ucfirst($j)).' '.$this->name;
+        return in_array($j, ['kota', 'rt', 'rw', 'dusun'], true) && preg_match("/^$j\s/i", $this->name) ? $this->name : (self::JENIS[$j] ?? ucfirst($j)).' '.$this->name;
     }
 
     /** Terdapat pada referensi resmi yang sudah diterapkan dan masih berlaku. */

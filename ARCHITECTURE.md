@@ -42,7 +42,7 @@ Pilihan satu basis data bersama lebih sederhana dirawat daripada satu basis data
 
 ## Hak akses
 
-Izin berbentuk `modul.resource.aksi` dengan aksi lihat, tambah, edit, hapus, verifikasi, setujui, laporan, dan ekspor. Peran bawaan berjumlah 24 dan dapat ditambah lewat layar. Seorang admin hanya dapat memberikan izin yang ia miliki sendiri. Data kesehatan individu tidak diberikan kepada admin wilayah maupun kepala desa.
+Izin berbentuk `modul.resource.aksi` dengan aksi lihat, tambah, edit, hapus, verifikasi, setujui, laporan, dan ekspor. Peran bawaan berjumlah 32 dan dapat ditambah lewat layar. Seorang admin hanya dapat memberikan izin yang ia miliki sendiri. Data kesehatan individu tidak diberikan kepada admin wilayah maupun kepala desa.
 
 ## Ketepatan stok dan uang
 

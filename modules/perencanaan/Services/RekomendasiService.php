@@ -128,7 +128,7 @@ class RekomendasiService
             $atas = max(array_keys($opsi));
 
             return ['tahun' => $a->tahun, 'asal' => 'indeks_desa', 'masalah' => mb_substr("$x->indikator: $x->pertanyaan", 0, 190), 'indikator' => mb_substr("{$x->dimension->nama}, pertanyaan $x->urutan", 0, 190), 'nilai_kini' => mb_substr((int) $n.': '.($opsi[(int) $n] ?? ''), 0, 190), 'target' => mb_substr($naik.': '.($opsi[$naik] ?? ''), 0, 190), 'sumber' => mb_substr($a->sumber, 0, 190),
-                'alasan' => 'Skor '.(int) $n.' dari 5. Naik ke '.$naik.' menambah nilai Indeks Desa sekitar '.Format::angka(($naik - $n) / $maks * 100).' poin, dan ke '.$atas.' sekitar '.Format::angka(($atas - $n) / $maks * 100).' poin.', 'prioritas' => $n <= 1 ? 'tinggi' : ($n <= 2 ? 'sedang' : 'rendah'), 'program' => self::program("$x->indikator $x->pertanyaan $x->subdimensi"), 'target_tahunan' => ($a->tahun + 1).': skor '.$naik,
+                'alasan' => 'Skor '.(int) $n.' dari 5. Naik ke '.$naik.' menambah nilai Indeks Desa sekitar '.Format::angka(($naik - $n) / $maks * 100).' poin'.($atas > $naik ? ', dan ke '.$atas.' sekitar '.Format::angka(($atas - $n) / $maks * 100).' poin.' : '.'), 'prioritas' => $n <= 1 ? 'tinggi' : ($n <= 2 ? 'sedang' : 'rendah'), 'program' => self::program("$x->indikator $x->pertanyaan $x->subdimensi"), 'target_tahunan' => ($a->tahun + 1).': skor '.$naik,
                 'anggaran' => 'Belum dapat diperkirakan tanpa RAB', 'keyakinan' => $yakin, 'perlu_verifikasi' => $periksa, 'sidik' => hash('sha256', "indeks|$a->id|$id")];
         })->values()->all();
     }

@@ -1,5 +1,7 @@
 # Hasil pengujian
 
+Hasil untuk versi terbaru ada di [docs/TESTING_V1.2.0.md](docs/TESTING_V1.2.0.md). Catatan di bawah ini adalah hasil v1.0.0.
+
 Dijalankan 29 Desember 2026 di Ubuntu Linux dengan PHP 8.3.6, Apache 2.4.58, dan MySQL 8.0.46. Tidak ada pengujian di Windows sungguhan. Cara menjalankannya ada di [docs/PENGUJIAN.md](docs/PENGUJIAN.md).
 
 ## Tes otomatis

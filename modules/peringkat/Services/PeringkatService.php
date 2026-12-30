@@ -222,7 +222,16 @@ class PeringkatService
         $q = DB::table('villages')->join('regions', 'regions.id', '=', 'villages.region_id')->where('villages.active', true);
         $nama = null;
         $jumlah = null;
-        $desa = fn ($p) => Cache::remember('peringkat.jumlah.'.md5($p), 600, fn () => DB::table('regions')->where('path', 'like', $p.'%')->where('level', 'desa')->whereIn('kind', ['desa', 'desa_adat'])->where('active', true)->whereNotNull('version_id')->count()) ?: null;
+        $desa = function ($p) {
+            $k = 'peringkat.jumlah.'.md5($p);
+            // Hasil kosong tidak disimpan, supaya angka langsung muncul setelah referensi wilayah diterapkan.
+            if (! ($n = (int) Cache::get($k))) {
+                $n = DB::table('regions')->where('path', 'like', $p.'%')->where('level', 'desa')->whereIn('kind', ['desa', 'desa_adat'])->where('active', true)->whereNotNull('version_id')->count();
+                $n && Cache::put($k, $n, 600);
+            }
+
+            return $n ?: null;
+        };
         if ($tingkat === 'nasional') {
             $jumlah = $desa('/');
         } elseif (in_array($tingkat, ['kawasan', 'kelompok'], true)) {

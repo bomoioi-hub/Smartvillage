@@ -33,8 +33,8 @@ class DashboardService
         };
         $jml = fn ($id) => fn () => Format::angka($this->q($id)->count(), 0);
         $sp = fn ($k) => fn () => Format::angka($this->q('governance.statistik_penduduk')->where(['kelompok' => 'ringkasan', 'kunci' => $k])->sum('jumlah'), 0);
-        $add('Kependudukan', 'governance.statistik_penduduk', 'Penduduk', 'people', $sp('penduduk'));
-        $add('Kependudukan', 'governance.statistik_penduduk', 'Keluarga', 'house', $sp('keluarga'));
+        $add('Kependudukan', 'governance.statistik_penduduk', 'Penduduk (statistik agregat)', 'people', $sp('penduduk'));
+        $add('Kependudukan', 'governance.statistik_penduduk', 'Keluarga (statistik agregat)', 'house', $sp('keluarga'));
         $add('Kependudukan', 'governance.permohonan_surat', 'Permohonan surat aktif', 'envelope-paper', fn () => Format::angka($this->q('governance.permohonan_surat')->whereNotIn('status', ['sudah_diambil', 'dibatalkan'])->count(), 0));
         $add('Pertanian dan pangan', 'farming.petani', 'Petani', 'person', $jml('farming.petani'));
         $add('Pertanian dan pangan', 'farming.kelompok_tani', 'Kelompok tani', 'people', $jml('farming.kelompok_tani'));

@@ -191,6 +191,11 @@ class ValidasiService
     /** Null bila referensi nasional belum diterapkan, sehingga aturan wilayah belum dapat diperiksa. */
     public static function wilayahSah(int $desa): ?bool
     {
+        // Desa demo memakai kode rekaan 99, sehingga pemeriksaan ini tidak berlaku baginya.
+        if (\Database\Seeders\DemoSeeder::terpasang() && str_starts_with((string) Village::with('region')->find($desa)?->region?->code, '99.')) {
+            return null;
+        }
+
         return \App\Models\RegionVersion::whereNotNull('diterapkan_pada')->exists() ? (bool) Village::with('region')->find($desa)?->region?->tervalidasi() : null;
     }
 }

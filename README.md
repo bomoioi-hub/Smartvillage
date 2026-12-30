@@ -1,11 +1,174 @@
-# Smart Village AI
+<p align="center"><img src="public/aset/ikon.svg" width="96" alt="Logo Smart Village AI"></p>
+<h1 align="center">Smart Village AI</h1>
+<p align="center"><strong>Versi 1.2.0</strong><br>Intelligent and Integrated Village Governance Ecosystem</p>
+<p align="center">Institusi penggagas awal: <strong>UNIVERSITAS SUMATERA UTARA (USU)</strong></p>
 
-**Integrated Smart Village Artificial Intelligence Platform.** Integrasi Data, Pelayanan Cerdas, Desa Berdaya.
+| Inisiator awal | Institusi |
+|---|---|
+| Dr. Fauzan Nur Ahmadi, S.Kom., M.Cs. | Universitas Sumatera Utara |
+| Prof. Dr. Syahril Efendi, S.Si., M.I.T. | Universitas Sumatera Utara |
+| Prof. Dr. Tamrin, M.Sc. | Universitas Sumatera Utara |
 
-Smart Village AI adalah aplikasi multidesa berbasis Laravel, Bootstrap 5, dan MySQL 8 yang memakai [OpenSID](https://github.com/OpenSID/OpenSID) sebagai inti administrasi desa. Aplikasi menambahkan pertanian, ketahanan pangan, lumbung, BUMDes dan kasir, Posyandu, MBG, pendidikan, UMKM, peta, pembangunan, pengaduan, IoT, dan analitik AI. Semuanya berjalan di komputer sendiri tanpa layanan cloud berbayar.
+![Dasbor nasional](docs/screenshots/02-dashboard.png)
 
-![Dasbor operator desa](screenshots/operator_desa/01-dasbor.png)
+## Deskripsi
 
+Smart Village AI merupakan platform ekosistem desa cerdas yang dikembangkan untuk mendukung transformasi digital pemerintahan desa melalui integrasi sistem informasi, kecerdasan buatan, pengendalian kualitas data masyarakat, pengukuran SDGs Desa, Indeks Desa, serta pengambilan keputusan berbasis data. Aplikasi membaca [OpenSID](https://github.com/OpenSID/OpenSID) tanpa mengubah datanya, dan berjalan di komputer sendiri tanpa layanan cloud berbayar.
+
+## Visi
+
+Membangun ekosistem desa cerdas terintegrasi berbasis data, kecerdasan buatan, interoperabilitas, dan pengendalian kualitas data masyarakat.
+
+## Misi
+
+Menyatukan data desa yang sumbernya dapat ditelusuri, menjaga mutunya melalui pemeriksaan berjenjang, mengukur pembangunan dengan metodologi yang berlaku, dan membantu perangkat desa menyusun prioritas tanpa menggantikan keputusan mereka.
+
+## Keunggulan
+
+Setiap skor menyimpan sumber, tahun, dan metodologinya. Skor resmi dan skor internal selalu dipisahkan. Data kosong ditampilkan sebagai belum tersedia, bukan nol. Verifikasi dilakukan oleh orang yang berbeda dari pengaju, dan data ganda tidak pernah digabung otomatis.
+
+## Arsitektur
+
+Aplikasi berupa satu proyek Laravel modular dengan dua basis data MySQL 8 dan layanan Python lokal yang bersifat pilihan. Penjelasannya ada di [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Diagram ekosistem
+
+```mermaid
+flowchart LR
+  WIL[Master wilayah] --> PEN[Penduduk]
+  OS[OpenSID, hanya baca] -.-> PEN
+  PEN --> CDQ[Kualitas data]
+  PEN --> SDG[SDGs Desa]
+  MOD[Modul pelayanan dan ekonomi] --> SDG
+  API[API dan impor resmi] --> IDX[IDM dan Indeks Desa]
+  SDG --> RNK[Peringkat]
+  IDX --> RNK
+  CDQ --> RNK
+  RNK --> ADV[AI Village Advisor]
+  ADV --> SIM[Simulasi]
+  SIM --> LAP[Peta, dasbor, laporan]
+```
+
+## Teknologi
+
+| Bagian | Teknologi |
+|---|---|
+| Aplikasi | Laravel 13, PHP 8.3 |
+| Basis data | MySQL 8 |
+| Tampilan | Bootstrap 5, Chart.js, Leaflet, DataTables |
+| Analitik | FastAPI dan scikit-learn, lokal |
+
+## Master wilayah nasional
+
+Referensi mengikuti Keputusan Menteri Dalam Negeri Nomor 300.2.2-2430 Tahun 2025 melalui transkripsi komunitas. Lihat [docs/MASTER_WILAYAH.md](docs/MASTER_WILAYAH.md).
+
+## Community Data Quality
+
+Enam dimensi mutu, dugaan duplikat, dan kasus perbaikan dijelaskan di [docs/DATA_QUALITY.md](docs/DATA_QUALITY.md).
+
+## SDGs Desa
+
+Tersedia instrumen 18 tujuan tahun 2020 dan kerangka 17 tujuan tahun 2025. Lihat [docs/SDGS_DESA.md](docs/SDGS_DESA.md).
+
+## IDM
+
+Indeks Desa Membangun disimpan sebagai data historis sampai 2024. Lihat [docs/IDM.md](docs/IDM.md).
+
+## Indeks Desa
+
+Perhitungan mengikuti Permendesa PDTT Nomor 9 Tahun 2024. Lihat [docs/INDEKS_DESA.md](docs/INDEKS_DESA.md).
+
+## Automatic Village Ranking
+
+Peringkat hanya membandingkan desa dengan metodologi, tahun, dan jenis skor yang sama. Lihat [docs/VILLAGE_RANKING.md](docs/VILLAGE_RANKING.md).
+
+## AI Village Advisor
+
+Rekomendasi dan simulasi disusun dengan aturan yang dapat ditelusuri. Lihat [docs/AI_RECOMMENDATION.md](docs/AI_RECOMMENDATION.md) dan [docs/AI_ENGINE.md](docs/AI_ENGINE.md).
+
+## API Integration Hub
+
+Konektor BMKG dan BPS serta impor data resmi dijelaskan di [docs/API_INTEGRATION.md](docs/API_INTEGRATION.md). Status setiap sumber ada di [docs/API_CATALOG.md](docs/API_CATALOG.md).
+
+## OpenSID
+
+Integrasinya satu arah dan hanya membaca. Lihat [docs/OPENSID_INTEGRATION.md](docs/OPENSID_INTEGRATION.md).
+
+## GIS
+
+Peta desa dan peta status dijelaskan di [docs/GIS.md](docs/GIS.md).
+
+## Multi-tenant
+
+Satu pemasangan melayani banyak desa. Setiap akun hanya membaca desa dalam kewenangannya.
+
+## Keamanan
+
+NIK, nomor KK, dan kunci API dienkripsi. Lihat [docs/SECURITY.md](docs/SECURITY.md) dan [cara melaporkan kerentanan](SECURITY.md).
+
+## Tangkapan layar
+
+Semua gambar berasal dari aplikasi yang berjalan dengan data rekaan. Angkanya bukan data desa sungguhan.
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/01-login.png"><img src="docs/screenshots/01-login.png" alt="Halaman masuk"></a><br><sub>Halaman masuk</sub></td>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/02-dashboard.png"><img src="docs/screenshots/02-dashboard.png" alt="Dasbor nasional"></a><br><sub>Dasbor nasional</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/03-about-usu.png"><img src="docs/screenshots/03-about-usu.png" alt="Tentang aplikasi dan USU"></a><br><sub>Tentang aplikasi dan USU</sub></td>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/04-master-wilayah.png"><img src="docs/screenshots/04-master-wilayah.png" alt="Master wilayah"></a><br><sub>Master wilayah</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/05-registrasi-desa.png"><img src="docs/screenshots/05-registrasi-desa.png" alt="Registrasi desa"></a><br><sub>Registrasi desa</sub></td>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/06-form-penduduk.png"><img src="docs/screenshots/06-form-penduduk.png" alt="Formulir penduduk"></a><br><sub>Formulir penduduk</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/07-data-keluarga.png"><img src="docs/screenshots/07-data-keluarga.png" alt="Data keluarga"></a><br><sub>Data keluarga</sub></td>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/08-data-quality.png"><img src="docs/screenshots/08-data-quality.png" alt="Kualitas data"></a><br><sub>Kualitas data</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/09-duplicate-detection.png"><img src="docs/screenshots/09-duplicate-detection.png" alt="Dugaan duplikat"></a><br><sub>Dugaan duplikat</sub></td>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/10-quality-case.png"><img src="docs/screenshots/10-quality-case.png" alt="Kasus kualitas data"></a><br><sub>Kasus kualitas data</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/11-opensid-integration.png"><img src="docs/screenshots/11-opensid-integration.png" alt="Integrasi OpenSID"></a><br><sub>Integrasi OpenSID</sub></td>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/12-sdgs-dashboard.png"><img src="docs/screenshots/12-sdgs-dashboard.png" alt="Dasbor SDGs Desa"></a><br><sub>Dasbor SDGs Desa</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/13-sdgs-18-goals.png"><img src="docs/screenshots/13-sdgs-18-goals.png" alt="Penilaian 18 tujuan"></a><br><sub>Penilaian 18 tujuan</sub></td>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/14-idm-dashboard.png"><img src="docs/screenshots/14-idm-dashboard.png" alt="IDM historis"></a><br><sub>IDM historis</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/15-indeks-desa.png"><img src="docs/screenshots/15-indeks-desa.png" alt="Indeks Desa"></a><br><sub>Indeks Desa</sub></td>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/16-ranking-desa.png"><img src="docs/screenshots/16-ranking-desa.png" alt="Posisi satu desa"></a><br><sub>Posisi satu desa</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/17-ranking-nasional.png"><img src="docs/screenshots/17-ranking-nasional.png" alt="Peringkat nasional"></a><br><sub>Peringkat nasional</sub></td>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/18-ranking-provinsi.png"><img src="docs/screenshots/18-ranking-provinsi.png" alt="Peringkat provinsi"></a><br><sub>Peringkat provinsi</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/19-ai-recommendation.png"><img src="docs/screenshots/19-ai-recommendation.png" alt="Rekomendasi"></a><br><sub>Rekomendasi</sub></td>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/20-scenario-simulation.png"><img src="docs/screenshots/20-scenario-simulation.png" alt="Simulasi pembangunan"></a><br><sub>Simulasi pembangunan</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/21-api-management.png"><img src="docs/screenshots/21-api-management.png" alt="Pengelolaan API"></a><br><sub>Pengelolaan API</sub></td>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/22-api-synchronization.png"><img src="docs/screenshots/22-api-synchronization.png" alt="Sinkronisasi API"></a><br><sub>Sinkronisasi API</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/23-gis-map.png"><img src="docs/screenshots/23-gis-map.png" alt="Peta status desa"></a><br><sub>Peta status desa</sub></td>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/24-laporan.png"><img src="docs/screenshots/24-laporan.png" alt="Laporan"></a><br><sub>Laporan</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/25-user-management.png"><img src="docs/screenshots/25-user-management.png" alt="Pengguna"></a><br><sub>Pengguna</sub></td>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/26-audit-log.png"><img src="docs/screenshots/26-audit-log.png" alt="Audit log"></a><br><sub>Audit log</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/27-settings.png"><img src="docs/screenshots/27-settings.png" alt="Pengaturan"></a><br><sub>Pengaturan</sub></td>
+</tr>
+</table>
+
+<details><summary>Modul pelayanan, pangan, ekonomi, dan kesehatan, dari v1.0.0</summary>
 
 ### Portal publik
 
@@ -94,29 +257,60 @@ Smart Village AI adalah aplikasi multidesa berbasis Laravel, Bootstrap 5, dan My
 </tr>
 </table>
 
-Gambar untuk ke-24 peran ada di [buku panduan](docs/panduan/PANDUAN_PENGGUNA.md) dan folder [screenshots](screenshots).
+</details>
 
-## Memasang
+## Persyaratan
 
-Di Windows, pasang XAMPP dengan PHP 8.3 ke atas, MySQL 8, dan Composer. Salin repositori ini ke `C:\xampp\htdocs\smart-village`, jalankan `install.bat`, lalu `start.bat`. Penjelasan setiap langkah ada di [panduan pemasangan](docs/INSTALASI_XAMPP.md). Untuk server Linux, lihat [panduan server](docs/DEPLOYMENT_VPS.md).
+PHP 8.3 ke atas, MySQL 8, Composer, dan Apache atau Nginx. MariaDB bawaan XAMPP tidak dapat dipakai untuk aplikasi ini. Python 3.10 ke atas bersifat pilihan.
 
-MariaDB bawaan XAMPP tidak dapat dipakai untuk aplikasi ini. OpenSID 2607.0.1 juga memerlukan versi PHP yang berbeda. Kedua hal itu dijelaskan pada [panduan OpenSID](docs/KONFIGURASI_OPENSID.md).
+## Instalasi XAMPP
 
-## Dokumentasi
+Salin repositori ke `C:\xampp\htdocs\smart-village`, jalankan `install.bat`, lalu `start.bat`. Ikuti [ringkasan pemasangan](docs/INSTALLATION.md) atau [panduan rinci](docs/INSTALASI_XAMPP.md). Pengguna v1.0.0 membaca [panduan pembaruan](docs/UPGRADE_V1.2.0.md), dan server Linux dibahas pada [panduan server](docs/DEPLOYMENT_VPS.md). Pemasangan utuh di Windows sungguhan belum diuji.
 
-| Dokumen | Isi |
-|---|---|
-| [Buku panduan](docs/panduan/PANDUAN_PENGGUNA.md) | Cara memakai setiap menu untuk 24 peran, tersedia juga dalam DOCX dan PDF |
-| [Arsitektur](ARCHITECTURE.md) | Susunan kode, modul, batas desa, dan alasan rancangannya |
-| [Skema basis data](DATABASE_SCHEMA.md) dan [ERD](docs/ERD.md) | Semua tabel, relasi, dan indeks |
-| [REST API](docs/API.md) | Alamat, contoh, dan kode jawaban |
-| [Hasil pengujian](TEST_RESULTS.md) dan [masalah yang diketahui](KNOWN_ISSUES.md) | Apa yang sudah dan belum dibuktikan |
-| [Pemecahan masalah](docs/TROUBLESHOOTING.md) | Galat yang umum dan penanganannya |
+## Konfigurasi
 
-## Status
+Pemasang membuat `.env` secara otomatis. Simpan salinannya di tempat aman karena `APP_KEY` diperlukan untuk membaca data terenkripsi. Setelah masuk, jalankan `php artisan sv:wilayah --terapkan` untuk memuat referensi wilayah.
 
-Data demo seluruhnya rekaan. Nama, nomor, dan angka di dalamnya tidak menggambarkan orang atau desa sungguhan. Hasil ini adalah bahan pertimbangan dan tidak menggantikan keputusan petugas maupun diagnosis tenaga kesehatan.
+## Penggunaan
+
+Menu baru dijelaskan pada [panduan pengguna](docs/USER_GUIDE.md) dan [panduan administrator](docs/ADMIN_GUIDE.md). Modul lama dibahas lengkap pada [buku panduan](docs/panduan/PANDUAN_PENGGUNA.md).
+
+## Hak akses
+
+Tersedia 32 peran dari tingkat nasional sampai masyarakat, dengan izin per tindakan yang dapat diubah.
+
+## API
+
+REST API memakai token dan batas desa yang sama dengan aplikasi web. Lihat [docs/API.md](docs/API.md).
+
+## Basis data
+
+Lihat [docs/DATABASE.md](docs/DATABASE.md), [skema lengkap](DATABASE_SCHEMA.md), dan [ERD](docs/ERD.md).
+
+## Pengujian
+
+Seluruh 165 tes PHPUnit dan 6 tes Python lolos di Linux. Rincian dan hal yang belum diuji ada di [docs/TESTING_V1.2.0.md](docs/TESTING_V1.2.0.md) dan [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+
+## Troubleshooting
+
+Galat yang umum dan penanganannya ada di [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+
+## Roadmap
+
+Langkah berikutnya adalah uji pemasangan di Windows, uji baca pada salinan OpenSID desa, pengisian indikator SDGs kerangka 2025 dari lampiran resminya, dan kalibrasi deteksi duplikat dengan data berizin.
+
+## Kontribusi
+
+Lihat [CONTRIBUTING.md](CONTRIBUTING.md). Jangan melampirkan data penduduk sungguhan pada issue atau pull request.
 
 ## Lisensi
 
 GPL-3.0, lihat [LICENSE](LICENSE). Pustaka pihak ketiga tercantum di [docs/PUSTAKA.md](docs/PUSTAKA.md). Kode ini dibuat dengan bantuan AI, yaitu Claude dari Anthropic.
+
+## Kredit
+
+Kode wilayah memakai transkripsi [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah) berlisensi MIT. Prakiraan cuaca bersumber dari BMKG, dan latar peta dari kontributor OpenStreetMap. Pustaka lain tercantum pada [docs/PUSTAKA.md](docs/PUSTAKA.md). Kode dan dokumentasi disusun dengan bantuan Claude dari Anthropic.
+
+## Inisiator
+
+Dr. Fauzan Nur Ahmadi, S.Kom., M.Cs., Prof. Dr. Syahril Efendi, S.Si., M.I.T., dan Prof. Dr. Tamrin, M.Sc., Universitas Sumatera Utara. Lihat [docs/INITIATORS.md](docs/INITIATORS.md).

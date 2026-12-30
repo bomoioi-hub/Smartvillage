@@ -62,3 +62,6 @@ canvas.paraf{border:1px dashed var(--redup);border-radius:.5rem;background:#fff;
 .table tr.beda>*{background:color-mix(in srgb,var(--s4) 14%,var(--kartu))}
 .tujuan{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:.6rem}.tujuan>a{display:flex;flex-direction:column;gap:.35rem;background:var(--kartu);border:1px solid var(--garis);border-radius:.6rem;padding:.8rem;color:inherit;text-decoration:none;--n:var(--redup)}.tujuan>a:hover{border-color:var(--sv)}.tujuan strong{font-size:.86rem;font-weight:600;line-height:1.3;flex:1}.tujuan b{font-size:1.15rem}.tujuan small{color:var(--redup)}.tujuan .progress-bar{background:var(--n)}.tujuan .bi{color:var(--n);font-size:1.15rem}.tujuan .baik{--n:var(--s6)}.tujuan .cukup{--n:var(--s4)}.tujuan .kritis{--n:var(--s8)}
 details.panel>summary{cursor:pointer;list-style:none}
+
+.panel .isi{overflow-wrap:anywhere}
+.form-select,.form-control{max-width:100%;min-width:0}
