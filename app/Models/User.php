@@ -24,6 +24,9 @@ class User extends Authenticatable
 
     public function isSuperadmin(): bool { return $this->role?->key === 'superadmin'; }
 
+    /** Cakupan seluruh Indonesia: superadmin dan peran bertingkat nasional. */
+    public function nasional(): bool { return $this->isSuperadmin() || ($this->role?->scope === 'nasional' && ! $this->region_id && ! $this->village_id); }
+
     public function punyaIzin(string $nama): bool
     {
         if ($this->isSuperadmin()) {

@@ -63,6 +63,50 @@
   $$('[data-salin]').forEach(b => b.addEventListener('click', async () => { await navigator.clipboard.writeText(b.dataset.salin); SV.pesan('success', 'Tersalin.'); }));
   $$('[data-centang]').forEach(b => b.addEventListener('change', () => $$(b.dataset.centang).forEach(c => { c.checked = b.checked; })));
 
+  // Pilihan wilayah bertingkat
+  $$('select[data-wilayah="0"]').forEach(async awal => {
+    const s = $$('select[data-wilayah]', awal.form || document), isi = async (i, induk) => {
+      const e = s[i];
+      if (!e) return;
+      s.slice(i).forEach(x => { x.replaceChildren(new Option('Pilih', '')); x.disabled = true; });
+      if (i && !induk) return;
+      e.firstChild.text = 'Memuat';
+      try {
+        const d = await SV.ambil(e.dataset.sumber + (induk ? '?induk=' + induk : ''));
+        e.firstChild.text = d.length ? 'Pilih' : 'Belum ada data';
+        d.forEach(x => { const o = new Option(x.nama, x.id); o.dataset.kode = x.kode; o.dataset.bps = x.bps || ''; e.add(o); });
+        e.disabled = false;
+        if (e.dataset.nilai && [...e.options].some(o => o.value === e.dataset.nilai)) { e.value = e.dataset.nilai; e.dataset.nilai = ''; ganti(i); }
+      } catch (x) { SV.pesan('error', x.message); }
+    }, ganti = i => {
+      const o = s[i].selectedOptions[0], k = document.querySelector('[data-kode-wilayah]');
+      if (k) k.value = i === s.length - 1 ? (o?.dataset.kode || '') : '';
+      const b = document.querySelector('[data-kode-bps]');
+      if (b && i === s.length - 1 && !b.value) b.value = o?.dataset.bps || '';
+      isi(i + 1, s[i].value);
+    };
+    s.forEach((e, i) => e.addEventListener('change', () => ganti(i)));
+    isi(0);
+  });
+
+  // Formulir bertahap: semua bagian tetap berada dalam satu formulir, hanya tampilannya yang bergantian
+  $$('form[data-langkah]').forEach(f => {
+    const t = $$('.langkah [role=tab]', f), b = $$('[role=tabpanel]', f), mundur = f.querySelector('[data-mundur]'), maju = f.querySelector('[data-maju]');
+    let kini = 0;
+    const buka = i => {
+      kini = i;
+      t.forEach((x, n) => { x.setAttribute('aria-selected', n === i); x.tabIndex = n === i ? 0 : -1; });
+      b.forEach((x, n) => { x.hidden = n !== i; });
+      mundur.disabled = i === 0; maju.disabled = i === t.length - 1;
+    };
+    const sah = i => { const x = $$('input,select,textarea', b[i]).find(e => !e.checkValidity()); if (x) { buka(i); x.reportValidity(); } return !x; };
+    t.forEach((x, i) => { x.addEventListener('click', () => buka(i)); x.addEventListener('keydown', e => { const n = { ArrowRight: i + 1, ArrowLeft: i - 1 }[e.key]; if (t[n]) { buka(n); t[n].focus(); } }); });
+    mundur.addEventListener('click', () => buka(kini - 1));
+    maju.addEventListener('click', () => sah(kini) && buka(kini + 1));
+    f.addEventListener('submit', e => { if (!b.every((_, i) => sah(i))) e.preventDefault(); }, true);
+    buka(Math.max(0, t.findIndex(x => x.classList.contains('salah'))));
+  });
+
   // Grafik. Satu seri memakai satu warna; seri banyak memakai urutan tetap yang lolos uji buta warna.
   const grafik = new Map();
   const satuan = (s, v) => v == null ? '-' : s === 'Rp' ? SV.rupiah(v) : SV.angka(v) + (s ? ' ' + s : '');
@@ -72,15 +116,25 @@
     const w = i => css('--s' + (i % 8 + 1)), garis = css('--garis'), redup = css('--redup'), kartu = css('--kartu');
     const donat = d.tipe === 'doughnut';
     const seri = d.seri || [{ nama: d.judul || '', nilai: d.nilai }];
+    const radar = d.tipe === 'radar';
+    if (d.tipe === 'gauge') {
+      const v = Math.max(0, Math.min(100, +d.nilai[0] || 0));
+      grafik.set(el, new Chart(el, { type: 'doughnut', data: { labels: [d.judul || 'Nilai', 'Sisa'], datasets: [{ data: [v, 100 - v], backgroundColor: [w(0), garis], borderWidth: 0 }] },
+        options: { maintainAspectRatio: false, rotation: -90, circumference: 180, cutout: '74%', animation: { duration: 250 }, plugins: { legend: { display: false }, tooltip: { enabled: false } } },
+        plugins: [{ id: 'angka', afterDraw: c => { const { ctx, chartArea: a } = c; ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = css('--bs-body-color') || redup; ctx.font = '600 28px ' + getComputedStyle(document.body).fontFamily; ctx.fillText(SV.angka(d.nilai[0]), (a.left + a.right) / 2, a.top + (a.bottom - a.top) * .8); ctx.restore(); } }] }));
+      el._d = d;
+      return;
+    }
     const datar = d.label.length > 0 && !donat && d.tipe === 'bar' && !d.tegak && Math.max(...d.label.map(l => String(l).length)) > 14;
     const set = seri.map((s, i) => {
       const c = s.warna ? css(s.warna) : w(i);
       if (donat) return { data: s.nilai, backgroundColor: s.nilai.map((_, k) => w(k)), borderColor: kartu, borderWidth: 2 };
       if (d.tipe === 'bar' && !s.garis) return { label: s.nama, data: s.nilai, backgroundColor: c, borderRadius: 4, maxBarThickness: 34 };
+      if (radar) return { label: s.nama, data: s.nilai, borderColor: c, backgroundColor: c + '22', borderWidth: 2, pointRadius: 3, pointBackgroundColor: c, spanGaps: true };
       return { label: s.nama, data: s.nilai, borderColor: c, backgroundColor: c + '22', borderWidth: s.tipis ? 1 : 2, borderDash: s.putus ? [5, 4] : [], pointRadius: s.titik ? 4 : 0, pointHoverRadius: 5, pointBackgroundColor: c, cubicInterpolationMode: 'monotone', fill: s.isi ?? (d.tipe === 'area' ? 'origin' : false), spanGaps: true };
     });
     grafik.set(el, new Chart(el, {
-      type: donat ? 'doughnut' : d.tipe === 'bar' ? 'bar' : 'line',
+      type: donat ? 'doughnut' : radar ? 'radar' : d.tipe === 'bar' ? 'bar' : 'line',
       data: { labels: d.label, datasets: set },
       options: {
         maintainAspectRatio: false, indexAxis: datar ? 'y' : 'x', animation: { duration: 250 }, cutout: donat ? '62%' : undefined,
@@ -88,9 +142,9 @@
         plugins: {
           legend: { display: donat || seri.length > 1, position: donat ? 'right' : 'top', align: 'start', labels: { color: css('--bs-body-color') || redup, boxWidth: 10, boxHeight: 10, filter: i => !String(i.text).startsWith('_'),
             ...(donat ? { generateLabels: c => c.data.labels.map((l, i) => ({ text: l + ': ' + SV.angka(c.data.datasets[0].data[i]), fillStyle: w(i), strokeStyle: w(i), fontColor: gelap() ? '#dee2e6' : '#212529', index: i })) } : {}) } },
-          tooltip: { filter: i => !String(i.dataset.label || '').startsWith('_'), callbacks: { label: c => (donat ? c.label : c.dataset.label || '') + ': ' + satuan(d.satuan, donat ? c.parsed : datar ? c.parsed.x : c.parsed.y) } }
+          tooltip: { filter: i => !String(i.dataset.label || '').startsWith('_'), callbacks: { label: c => (donat ? c.label : c.dataset.label || '') + ': ' + satuan(d.satuan, donat ? c.parsed : radar ? c.parsed.r : datar ? c.parsed.x : c.parsed.y) } }
         },
-        scales: donat ? {} : {
+        scales: donat ? {} : radar ? { r: { min: 0, max: d.maks || 100, angleLines: { color: garis }, grid: { color: garis }, pointLabels: { color: redup, font: { size: 11 } }, ticks: { color: redup, backdropColor: 'transparent', maxTicksLimit: 5 } } } : {
           x: { grid: { display: datar, color: garis }, ticks: { color: redup, maxRotation: 0, autoSkipPadding: 12, ...(datar ? { callback: ringkas } : {}) } },
           y: { beginAtZero: !d.bebas, grid: { display: !datar, color: garis }, border: { display: false }, ticks: { color: redup, ...(datar ? {} : { callback: ringkas, maxTicksLimit: 6, ...(seri.every(s => s.nilai.every(v => v == null || Number.isInteger(+v))) ? { precision: 0 } : {}) }) } }
         }

@@ -22,9 +22,7 @@ class WilayahController extends Controller
     /** Wilayah yang terlihat: di bawah kewenangan pengguna beserta induknya. */
     private function boleh(Region $r): bool
     {
-        $u = auth()->user();
-
-        return $u->isSuperadmin() || ($u->region && str_starts_with($r->path, $u->region->path)) || ($u->village && str_starts_with($r->path, $u->village->region->path));
+        return $r->dalamKewenangan(auth()->user());
     }
 
     public function index(Request $r)
@@ -45,7 +43,7 @@ class WilayahController extends Controller
         abort_unless($induk ? $this->boleh($induk) : $r->user()->isSuperadmin(), 403);
         $level = Region::LEVEL[$induk ? array_search($induk->level, Region::LEVEL) + 1 : 0] ?? null;
         abort_unless($level, 422, 'RT adalah tingkat terendah.');
-        $d = $r->validate(['code' => 'required|string|max:30|regex:/^[0-9.]+$/|unique:regions,code', 'name' => 'required|string|max:120']);
+        $d = $r->validate(['code' => 'required|string|max:30|regex:/^[0-9]+(\.[0-9]+)*$/|unique:regions,code', 'name' => 'required|string|max:120']);
         $w = DB::transaction(function () use ($d, $induk, $level) {
             $w = Region::create($d + ['parent_id' => $induk?->id, 'level' => $level]);
             if ($level === 'desa') {
@@ -64,7 +62,11 @@ class WilayahController extends Controller
         $this->izin('sistem.wilayah.edit');
         abort_unless($this->boleh($region), 403);
         $d = $r->validate(['name' => 'required|string|max:120']);
+        $lama = $region->name;
         $region->update($d);
+        if ($lama !== $region->name) {
+            \App\Models\RegionChange::create(['region_id' => $region->id, 'jenis' => 'ganti_nama', 'dari' => $lama, 'ke' => $region->name, 'dasar' => 'Diubah manual pada menu Wilayah', 'tanggal' => now()->toDateString(), 'user_id' => auth()->id()]);
+        }
         $region->village?->update(['name' => $d['name']]);
         $this->audit->catat('edit', 'wilayah', $region->id, $d);
 

@@ -1,0 +1,24 @@
+@extends('layouts.app')
+@php($F = App\Support\Format::class)
+@php($S = Modules\Indeks\Services\IndeksService::STATUS)
+@php($L = fn ($s) => App\Modules\Field::optionLabel($s))
+@php($idm = $tipe->kode === 'IDM')
+@section('judul', $tipe->nama)
+@section('ket', $versi->pluck('regulasi')->implode('; '))
+@section('jejak')<li class="breadcrumb-item active" aria-current="page">{{ $tipe->nama }}</li>@endsection
+@section('isi')
+@if ($idm)<div class="alert alert-info">Indeks Desa Membangun dipakai sampai tahun 2024 dan disimpan sebagai data historis. Sejak Permendesa PDTT Nomor 9 Tahun 2024, status desa ditetapkan dengan <a href="{{ route('indeks.desa') }}">Indeks Desa</a>. Kedua nilai memakai skala berbeda dan tidak dapat dibandingkan langsung.</div>@endif
+@if ($desa && ($k = $riwayat->last()))<div class="jalur mb-3"><div><span>Nilai {{ $k->tahun }}</span><b>{{ $F::angka($k->nilai) }}</b><x-jenis-skor :jenis="$k->jenis" /></div><div><span>Status desa</span><b>{{ $L($k->status_desa) }}</b></div><div><span>Verifikasi</span><b><x-lencana :nilai="$k->status" /></b></div></div>
+@if ($riwayat->count() > 1)<div class="panel mb-3"><header><h2>Perkembangan nilai</h2></header><div class="isi"><x-grafik :d="['judul' => $tipe->nama, 'tipe' => 'line', 'label' => $riwayat->pluck('tahun')->unique()->map(fn ($t) => (string) $t)->values()->all(), 'seri' => $riwayat->groupBy('jenis')->map(fn ($g, $j) => ['nama' => ucfirst($j), 'nilai' => $riwayat->pluck('tahun')->unique()->map(fn ($t) => ($x = $g->firstWhere('tahun', $t)) ? (float) $x->nilai : null)->values()->all()])->values()->all()]" /></div></div>@endif @endif
+@if (! $desa && $sebaran->isNotEmpty())<div class="row g-3 mb-3">@foreach ($sebaran as $j => $g)<div class="col-lg-6"><div class="panel h-100"><header><h2>Sebaran status {{ $tahun }}</h2><x-jenis-skor :jenis="$j" /></header><div class="isi"><x-grafik :d="['judul' => 'Jumlah desa', 'tipe' => 'doughnut', 'label' => array_map($L, $S), 'nilai' => array_map(fn ($s) => (int) ($g->firstWhere('status_desa', $s)->n ?? 0), $S)]" /></div></div></div>@endforeach</div>@endif
+<div class="panel table-responsive"><header><h2>Riwayat penilaian</h2></header><table class="table"><thead><tr>@unless ($desa)<th>Desa</th>@endunless<th>Tahun</th><th>Metodologi</th><th>Jenis</th><th class="angka">Nilai</th><th>Status desa</th><th>Verifikasi</th><th>Sumber</th></tr></thead><tbody>
+@forelse ($daftar as $a)<tr>@unless ($desa)<td>{{ $a->village->name }}</td>@endunless<td><a class="fw-semibold" href="{{ route('indeks.rinci', $a->id) }}">{{ $a->tahun }}</a></td><td>{{ $a->version->nama }}</td><td><x-jenis-skor :jenis="$a->jenis" /></td><td class="angka">{{ $a->nilai === null ? $F::angka($a->cakupan).'% terisi' : $F::angka($a->nilai) }}</td><td>{{ $L($a->status_desa) }}</td><td><x-lencana :nilai="$a->status" /></td><td class="small">{{ $a->sumber }}</td></tr>
+@empty<tr><td colspan="8"><x-kosong ikon="bar-chart-steps">Belum ada penilaian.</x-kosong></td></tr>@endforelse</tbody></table><div class="isi">{{ $daftar->links() }}</div></div>
+@if (auth()->user()->punyaIzin('indeks.village_index_assessments.tambah'))<form class="panel mt-3" method="post" action="{{ route('indeks.buat') }}">@csrf<header><h2>Penilaian baru</h2></header><div class="isi row g-3">
+<div class="col-md-6"><label class="form-label wajib" for="v">Metodologi</label><select class="form-select" id="v" name="version_id">@foreach ($versi as $v)<option value="{{ $v->id }}">{{ $v->nama }}, berlaku {{ $v->tahun_mulai }}{{ $v->tahun_akhir ? ' sampai '.$v->tahun_akhir : ' sampai sekarang' }}</option>@endforeach</select></div>
+<div class="col-md-3"><label class="form-label wajib" for="t">Tahun</label><input class="form-control" type="number" id="t" name="tahun" min="2016" max="{{ now()->year }}" value="{{ old('tahun', $idm ? 2024 : now()->year) }}" required></div>
+<div class="col-md-3"><label class="form-label wajib" for="j">Jenis nilai</label><select class="form-select" id="j" name="jenis"><option value="resmi" @selected(old('jenis') === 'resmi')>Resmi, disalin dari penetapan</option><option value="internal" @selected(old('jenis', 'internal') === 'internal')>Internal, dihitung aplikasi</option></select></div>
+<div class="col-md-3"><label class="form-label" for="n">Nilai resmi</label><input class="form-control" type="number" step="any" min="0" max="{{ $idm ? 1 : 100 }}" id="n" name="nilai" value="{{ old('nilai') }}"><div class="form-text">Hanya untuk jenis resmi, 0 sampai {{ $idm ? 1 : 100 }}.</div></div>
+<div class="col-md-9"><label class="form-label wajib" for="s">Sumber data</label><input class="form-control" id="s" name="sumber" maxlength="190" required value="{{ old('sumber') }}" placeholder="Misalnya nomor keputusan penetapan"></div>
+<div class="col-12"><button class="btn btn-primary">Buat penilaian</button></div></div></form>@endif
+@endsection

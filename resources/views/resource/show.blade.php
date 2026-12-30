@@ -23,7 +23,9 @@
                 @elseif ($f->is('video'))<video controls preload="metadata" class="rounded" style="max-width:100%;max-height:260px" src="{{ route('resource.berkas', [$r->module, $r->key, $m->id, $n]) }}"></video>
                 @elseif ($f->is('file'))<a href="{{ route('resource.berkas', [$r->module, $r->key, $m->id, $n]) }}"><i class="bi bi-paperclip"></i> Buka berkas</a>
                 @elseif ($f->is('enum', 'bool') && $m->$n !== null)<x-lencana :nilai="$m->$n" :teks="$f->display($m->$n)" />
-                @elseif ($f->is('enc') && $m->$n && ! $bisaNik){{ str_repeat('•', max(0, mb_strlen($m->$n) - 4)).mb_substr($m->$n, -4) }}
+                @elseif ($f->identity() && $m->$n && $bisaNik && request()->boolean('buka')){{ $m->$n }}
+                @elseif ($f->identity() && $m->$n){{ $f->display($m->$n) }}@if ($bisaNik) <a class="small tanpa-cetak" href="{{ request()->fullUrlWithQuery(['buka' => 1]) }}">Tampilkan</a>@endif
+                @elseif ($f->is('enc') && $m->$n && ! $bisaNik){{ App\Modules\Field::mask($m->$n) }}
                 @else{{ $f->display($m->$n) }}@endif</dd>
             @endforeach
             <dt>Dicatat</dt><dd>{{ App\Support\Format::waktu($m->created_at) }}{{ $m->updated_at && $m->updated_at->ne($m->created_at) ? ', diubah '.App\Support\Format::waktu($m->updated_at) : '' }}</dd>

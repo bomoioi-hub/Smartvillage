@@ -6,5 +6,5 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    public function run(): void { $this->call([PeranSeeder::class, ReferensiSeeder::class], true); }
+    public function run(): void { $this->call([PeranSeeder::class, ReferensiSeeder::class, MetodologiSeeder::class], true); }
 }

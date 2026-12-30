@@ -14,13 +14,13 @@
 @elseif ($f->is('text'))
 <textarea class="form-control {{ $kls }}" id="{{ $id }}" name="{{ $f->name }}" rows="4" @required($f->required)>{{ $v }}</textarea>
 @elseif ($f->is('image', 'file', 'video'))
-<input class="form-control {{ $kls }}" type="file" id="{{ $id }}" name="{{ $f->name }}" accept="{{ ['image' => 'image/jpeg,image/png,image/webp', 'video' => 'video/mp4,video/webm', 'file' => '.pdf,.docx,.xlsx'][$f->type] }}" @required($f->required && ! $nilai)>
-<div class="form-text">{{ ['image' => 'JPG, PNG, atau WebP, paling besar 4 MB.', 'video' => 'MP4 atau WebM, paling besar 20 MB.', 'file' => 'PDF, DOCX, atau XLSX, paling besar 10 MB.'][$f->type] }}{{ $nilai ? ' Kosongkan bila tidak diganti.' : '' }}</div>
+<input class="form-control {{ $kls }}" type="file" id="{{ $id }}" name="{{ $f->name }}" accept="{{ ['image' => 'image/jpeg,image/png,image/webp', 'video' => 'video/mp4,video/webm', 'file' => '.'.implode(',.', $f->options)][$f->type] }}" @required($f->required && ! $nilai)>
+<div class="form-text">{{ ['image' => 'JPG, PNG, atau WebP, paling besar 4 MB.', 'video' => 'MP4 atau WebM, paling besar 20 MB.', 'file' => Str::upper(implode(', ', $f->options)).', paling besar 10 MB.'][$f->type] }}{{ $nilai ? ' Kosongkan bila tidak diganti.' : '' }}</div>
 @elseif ($f->is('geo'))
 <textarea class="form-control font-monospace small {{ $kls }}" id="{{ $id }}" name="{{ $f->name }}" rows="2" data-geo @required($f->required)>{{ $v }}</textarea><div class="form-text">Gambar pada peta di bawah, atau tempel geometri GeoJSON.</div>
 @else
 <div @class(['input-group' => $f->is('money')])>@if ($f->is('money'))<span class="input-group-text">Rp</span>@endif
-<input class="form-control {{ $kls }}" id="{{ $id }}" name="{{ $f->name }}" value="{{ $f->is('time') ? substr((string) $v, 0, 5) : $v }}" @required($f->required) type="{{ ['int' => 'number', 'dec' => 'number', 'dec4' => 'number', 'qty' => 'number', 'money' => 'number', 'lat' => 'number', 'lng' => 'number', 'date' => 'date', 'datetime' => 'datetime-local', 'time' => 'time'][$f->type] ?? 'text' }}" @if ($f->is('dec', 'dec4', 'qty', 'money', 'lat', 'lng')) step="any" @endif @if ($f->is('int', 'qty', 'money')) min="0" @endif @if ($f->name === 'nik') inputmode="numeric" pattern="\d{16}" maxlength="16" autocomplete="off" @elseif ($f->is('str', 'enc')) maxlength="190" @endif></div>
+<input class="form-control {{ $kls }}" id="{{ $id }}" name="{{ $f->name }}" value="{{ $f->is('time') ? substr((string) $v, 0, 5) : $v }}" @required($f->required) type="{{ ['int' => 'number', 'dec' => 'number', 'dec4' => 'number', 'qty' => 'number', 'money' => 'number', 'lat' => 'number', 'lng' => 'number', 'date' => 'date', 'datetime' => 'datetime-local', 'time' => 'time'][$f->type] ?? 'text' }}" @if ($f->is('dec', 'dec4', 'qty', 'money', 'lat', 'lng')) step="any" @endif @if ($f->is('int', 'qty', 'money')) min="0" @endif @if ($f->identity()) inputmode="numeric" pattern="\d{16}" maxlength="16" autocomplete="off" @elseif ($f->is('str', 'enc')) maxlength="190" @endif></div>
 @endif
 @error($f->name)<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
 @if ($f->help)<div class="form-text">{{ $f->help }}</div>@endif

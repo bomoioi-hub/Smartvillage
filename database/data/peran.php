@@ -1,14 +1,17 @@
 <?php
 
 /**
- * Izin bawaan 24 peran. Pola "modul" atau "modul.resource" => tingkat:
+ * Izin bawaan 24 peran sistem dan 8 peran tambahan. Pola "modul" atau "modul.resource" => tingkat:
  * l lihat; r lihat+laporan+ekspor; c r+tambah+edit; v r+verifikasi; s v+setujui; f semua aksi.
  * Setelah pemasangan, superadmin dapat mengubah semuanya dari menu Peran.
  */
 $umum = ['governance' => 'r', 'farming' => 'r', 'food-security' => 'r', 'food-storage' => 'r', 'bumdes' => 'r', 'pos' => 'r', 'umkm' => 'r', 'mbg' => 'r', 'education' => 'r', 'gis' => 'r', 'infrastructure' => 'r', 'complaints' => 'r', 'iot' => 'r', 'ai' => 'r', 'referensi' => 'l',
+    // Data penduduk per orang tidak termasuk; hanya nilai agregatnya.
+    'kualitas.nilai_mutu' => 'l', 'sdgs' => 'r', 'indeks' => 'r', 'peringkat' => 'r', 'perencanaan' => 'r', 'integrasi.data_source_references' => 'l',
     // Hanya data lembaga dan jadwal; data ibu dan anak tidak termasuk.
     'posyandu.posyandu' => 'r', 'posyandu.jadwal_posyandu' => 'r', 'health.fasilitas_kesehatan' => 'r'];
-$wilayah = $umum + ['sistem' => ['pengguna.lihat', 'pengguna.tambah', 'pengguna.edit', 'wilayah.lihat', 'wilayah.tambah', 'wilayah.edit', 'modul.lihat', 'opensid.lihat', 'audit.lihat']];
+$pembina = ['sdgs' => 's', 'indeks' => 's', 'peringkat' => 's', 'integrasi' => 'r'];
+$wilayah = $pembina + $umum + ['sistem' => ['registrasi.lihat', 'registrasi.tambah', 'registrasi.edit', 'registrasi.verifikasi', 'registrasi.setujui', 'pengguna.lihat', 'pengguna.tambah', 'pengguna.edit', 'wilayah.lihat', 'wilayah.tambah', 'wilayah.edit', 'modul.lihat', 'opensid.lihat', 'audit.lihat']];
 $adu = ['complaints.kategori_pengaduan' => 'l', 'complaints.pengaduan' => ['lihat', 'tambah']];
 
 return [
@@ -16,13 +19,13 @@ return [
     'admin_provinsi' => ['Administrator Provinsi', 'provinsi', $wilayah],
     'admin_kabupaten' => ['Administrator Kabupaten', 'kabupaten', $wilayah],
     'admin_kecamatan' => ['Administrator Kecamatan', 'kecamatan', $wilayah],
-    'kepala_desa' => ['Kepala Desa', 'desa', array_merge($umum, ['governance' => 's', 'infrastructure' => 's', 'complaints' => 's', 'bumdes' => 's', 'umkm' => 's', 'sistem' => ['pengguna.lihat', 'wilayah.lihat', 'opensid.lihat', 'audit.lihat']])],
-    'sekretaris_desa' => ['Sekretaris Desa', 'desa', array_merge($umum, ['governance' => 'f', 'infrastructure' => 'c', 'complaints' => 'f', 'gis' => 'c', 'sistem' => ['pengguna.lihat', 'wilayah.lihat', 'wilayah.edit', 'opensid.lihat', 'audit.lihat']])],
-    'kaur_pemerintahan' => ['Kaur Pemerintahan', 'desa', ['governance' => 'c', 'gis' => 'c', 'education' => 'r', 'complaints' => 'r', 'ai' => 'r', 'sistem' => ['wilayah.lihat', 'opensid.lihat']]],
+    'kepala_desa' => ['Kepala Desa', 'desa', array_merge($umum, ['kependudukan' => 's', 'kualitas' => 's', 'kualitas.nilai_mutu' => 's', 'perencanaan' => 's', 'governance' => 's', 'infrastructure' => 's', 'complaints' => 's', 'bumdes' => 's', 'umkm' => 's', 'sistem' => ['pengguna.lihat', 'wilayah.lihat', 'opensid.lihat', 'audit.lihat']])],
+    'sekretaris_desa' => ['Sekretaris Desa', 'desa', array_merge($umum, ['kependudukan' => 'f', 'kualitas' => 'f', 'kualitas.nilai_mutu' => 'f', 'sdgs' => 'c', 'indeks' => 'c', 'perencanaan' => 'f', 'governance' => 'f', 'infrastructure' => 'c', 'complaints' => 'f', 'gis' => 'c', 'sistem' => ['pengguna.lihat', 'wilayah.lihat', 'wilayah.edit', 'opensid.lihat', 'audit.lihat']])],
+    'kaur_pemerintahan' => ['Kaur Pemerintahan', 'desa', ['kependudukan' => 'c', 'kualitas' => 'c', 'governance' => 'c', 'gis' => 'c', 'education' => 'r', 'complaints' => 'r', 'ai' => 'r', 'sistem' => ['wilayah.lihat', 'opensid.lihat']]],
     'kaur_keuangan' => ['Kaur Keuangan', 'desa', ['governance' => 'r', 'governance.anggaran' => 'f', 'infrastructure' => 'r', 'bumdes' => 'r', 'ai' => 'r']],
-    'kaur_perencanaan' => ['Kaur Perencanaan', 'desa', ['governance' => 'r', 'governance.agenda' => 'c', 'infrastructure' => 'f', 'gis' => 'c', 'farming' => 'r', 'ai' => 'r', 'referensi' => 'l']],
+    'kaur_perencanaan' => ['Kaur Perencanaan', 'desa', ['sdgs' => 'c', 'indeks' => 'c', 'peringkat' => 'r', 'perencanaan' => 'f', 'governance' => 'r', 'governance.agenda' => 'c', 'infrastructure' => 'f', 'gis' => 'c', 'farming' => 'r', 'ai' => 'r', 'referensi' => 'l']],
     'kasi_pelayanan' => ['Kasi Pelayanan', 'desa', ['governance' => 'r', 'governance.dokumen_publik' => 'c', 'governance.berita' => 'c', 'governance.agenda' => 'c', 'governance.galeri' => 'c', 'complaints' => 'f', 'education' => 'r', 'ai' => 'r']],
-    'operator_desa' => ['Operator Desa', 'desa', array_merge($umum, ['governance' => 'f', 'farming' => 'f', 'food-security' => 'f', 'food-storage' => 'c', 'umkm' => 'f', 'gis' => 'f', 'infrastructure' => 'f', 'education' => 'f', 'complaints' => 'f', 'iot' => 'f', 'posyandu.posyandu' => 'c', 'posyandu.kader' => 'c', 'posyandu.jadwal_posyandu' => 'c', 'health.fasilitas_kesehatan' => 'c',
+    'operator_desa' => ['Operator Desa', 'desa', array_merge($umum, ['kependudukan' => 'f', 'kualitas' => 'c', 'kualitas.nilai_mutu' => 'c', 'sdgs' => 'c', 'indeks' => 'c', 'perencanaan' => 'c', 'governance' => 'f', 'farming' => 'f', 'food-security' => 'f', 'food-storage' => 'c', 'umkm' => 'f', 'gis' => 'f', 'infrastructure' => 'f', 'education' => 'f', 'complaints' => 'f', 'iot' => 'f', 'posyandu.posyandu' => 'c', 'posyandu.kader' => 'c', 'posyandu.jadwal_posyandu' => 'c', 'health.fasilitas_kesehatan' => 'c',
         'sistem' => ['pengguna.lihat', 'pengguna.tambah', 'pengguna.edit', 'wilayah.lihat', 'wilayah.tambah', 'wilayah.edit', 'modul.lihat', 'modul.edit', 'opensid.lihat', 'opensid.edit', 'audit.lihat']])],
     'pengelola_bumdes' => ['Pengelola BUMDes', 'desa', ['bumdes' => 'f', 'pos' => 'f', 'food-storage' => 'r', 'umkm' => 'r', 'ai' => 'r', 'referensi' => 'l']],
     'bendahara_bumdes' => ['Bendahara BUMDes', 'desa', ['bumdes' => 'c', 'bumdes.mutasi_produk' => 'v', 'pos' => 'r', 'ai' => 'r']],
@@ -37,4 +40,13 @@ return [
     'admin_sekolah' => ['Administrator Sekolah', 'desa', ['education' => 'c', 'mbg.surat_jalan' => 'v', 'mbg.evaluasi_mbg' => 'c', 'mbg.menu_mbg' => 'l'] + $adu],
     'pelaku_umkm' => ['Pelaku UMKM', 'desa', ['umkm' => 'c'] + $adu],
     'masyarakat' => ['Masyarakat', 'desa', ['bumdes.pesanan' => 'l'] + $adu],
+    // Peran tambahan v1.2.0. Bukan peran sistem, sehingga dapat diubah atau dihapus administrator.
+    'admin_nasional' => ['Administrator Nasional', 'nasional', $wilayah, false],
+    'admin_desa' => ['Administrator Desa', 'desa', array_merge($umum, ['kependudukan' => 'f', 'kualitas' => 'f', 'kualitas.nilai_mutu' => 'f', 'governance' => 'f', 'sdgs' => 'c', 'indeks' => 'c', 'perencanaan' => 'c', 'gis' => 'c', 'sistem' => ['pengguna.lihat', 'pengguna.tambah', 'pengguna.edit', 'wilayah.lihat', 'wilayah.edit', 'modul.lihat', 'opensid.lihat', 'opensid.edit', 'audit.lihat', 'registrasi.lihat']]), false],
+    'petugas_pendataan' => ['Petugas Pendataan', 'desa', ['kependudukan' => 'c', 'kualitas.temuan_mutu' => 'l', 'kualitas.kasus_data' => ['lihat', 'tambah', 'edit']], false],
+    'petugas_sdgs' => ['Petugas SDGs Desa', 'desa', ['sdgs' => 'c', 'indeks' => 'c', 'peringkat' => 'r', 'perencanaan' => 'c', 'kualitas.nilai_mutu' => 'l'], false],
+    'petugas_verifikasi' => ['Petugas Verifikasi', 'desa', ['kependudukan' => 'v', 'kualitas' => 'v', 'kualitas.kasus_data' => ['lihat', 'edit', 'verifikasi', 'laporan'], 'sdgs' => 'v', 'indeks' => 'v'], false],
+    'supervisor_data' => ['Supervisor Data', 'desa', ['kependudukan' => 's', 'kualitas' => 's', 'sdgs' => 's', 'indeks' => 's', 'peringkat' => 'r', 'perencanaan' => 's', 'sistem' => ['audit.lihat']], false],
+    'auditor' => ['Auditor', 'nasional', $umum + ['kualitas' => 'r', 'integrasi' => 'r', 'sistem' => ['audit.lihat', 'wilayah.lihat', 'registrasi.lihat']], false],
+    'analis_data' => ['Analis Data', 'nasional', $umum + ['integrasi' => 'r', 'sistem' => ['wilayah.lihat', 'wilayah.ekspor']], false],
 ];

@@ -1,0 +1,13 @@
+@extends('layouts.app')
+@section('judul', $m->exists ? 'Ubah registrasi '.$m->nomor : 'Daftarkan desa')
+@section('jejak')<li class="breadcrumb-item"><a href="{{ route('registrasi.index') }}">Registrasi desa</a></li><li class="breadcrumb-item active" aria-current="page">Formulir</li>@endsection
+@section('isi')
+<form class="panel" method="post" enctype="multipart/form-data" action="{{ $m->exists ? route('registrasi.perbarui', $m->id) : route('registrasi.simpan') }}">@csrf
+<header><h2>Wilayah administrasi</h2></header><div class="isi row g-3"><x-wilayah :nilai="old('region_id', $m->region_id)" />
+<div class="col-md-6 col-xl-3"><label class="form-label" for="kk">Kode Kemendagri</label><input class="form-control font-monospace" id="kk" value="{{ $m->region?->code }}" data-kode-wilayah readonly><div class="form-text">Terisi otomatis dari pilihan desa.</div></div>
+<div class="col-md-6 col-xl-3"><label class="form-label" for="bps">Kode BPS</label><input class="form-control font-monospace @error('bps_code') is-invalid @enderror" id="bps" name="bps_code" value="{{ old('bps_code', $m->bps_code) }}" maxlength="10" inputmode="numeric" data-kode-bps><div class="form-text">10 angka, berbeda dari kode Kemendagri. Kosongkan bila belum diketahui.</div></div></div>
+<header class="border-top"><h2>Pemerintah desa</h2></header><div class="isi row g-3">
+@foreach (['head_name' => ['Nama kepala desa atau lurah', 'text', true], 'address' => ['Alamat kantor desa', 'text', true], 'email' => ['Email resmi', 'email', false], 'phone' => ['Nomor telepon kantor', 'tel', false]] as $k => [$l, $t, $w])<div class="col-md-6"><label class="form-label {{ $w ? 'wajib' : '' }}" for="{{ $k }}">{{ $l }}</label><input class="form-control @error($k) is-invalid @enderror" type="{{ $t }}" id="{{ $k }}" name="{{ $k }}" value="{{ old($k, $m->$k) }}" @required($w)>@error($k)<div class="invalid-feedback">{{ $message }}</div>@enderror</div>@endforeach
+<div class="col-md-6"><label class="form-label" for="dok">Dokumen pendukung</label><input class="form-control" type="file" id="dok" name="dokumen" accept=".pdf,.jpg,.jpeg,.png"><div class="form-text">PDF atau gambar, paling besar 10 MB.{{ $m->dokumen ? ' Kosongkan bila tidak diganti.' : '' }}</div></div></div>
+<div class="isi border-top d-flex gap-2 flex-wrap"><button class="btn btn-primary" name="langsung" value="ajukan">Simpan dan ajukan verifikasi</button><button class="btn btn-outline-primary" name="langsung" value="draft">Simpan sebagai draft</button><a class="btn btn-outline-secondary" href="{{ route('registrasi.index') }}">Batal</a></div></form>
+@endsection

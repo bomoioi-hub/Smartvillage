@@ -34,6 +34,9 @@ class Field
         if ($this->type === 'fk') {
             $this->target = $arg;
         }
+        if ($this->type === 'file') {
+            $this->options = explode(',', $arg ?? 'pdf,docx,xlsx');
+        }
         $flags = (string) $flags;
         $this->required = str_contains($flags, '!');
         $this->inList = str_contains($flags, '*');
@@ -56,6 +59,17 @@ class Field
         return $this->is('enc', 'hash');
     }
 
+    /** Nomor identitas nasional: 16 angka, selalu disamarkan pada layar kecuali dibuka dengan sengaja. */
+    public function identity(): bool
+    {
+        return $this->is('enc') && in_array($this->name, ['nik', 'no_kk'], true);
+    }
+
+    public static function mask(string $v): string
+    {
+        return str_repeat('•', max(0, mb_strlen($v) - 4)).mb_substr($v, -4);
+    }
+
     public function relation(): string
     {
         return Str::camel(Str::beforeLast($this->name, '_id'));
@@ -76,7 +90,7 @@ class Field
 
         return array_merge($r, match ($this->type) {
             'str' => ['string', 'max:190'],
-            'enc' => $this->name === 'nik' ? ['digits:16'] : ['string', 'max:190'],
+            'enc' => $this->identity() ? ['digits:16'] : ['string', 'max:190'],
             'text' => ['string', 'max:20000'],
             'int' => ['integer', 'min:0', 'max:2000000000'],
             'dec', 'dec4' => ['numeric', 'between:-999999,9999999'],
@@ -90,7 +104,7 @@ class Field
             'geo' => ['string', 'max:500000', new \App\Support\GeoJsonRule],
             'image' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'video' => ['file', 'mimetypes:video/mp4,video/webm', 'max:20480'],
-            'file' => ['file', 'mimes:pdf,docx,xlsx', 'max:10240'],
+            'file' => ['file', 'mimes:'.implode(',', $this->options), 'max:10240'],
             default => [],
         });
     }
@@ -110,6 +124,7 @@ class Field
             'time' => substr((string) $v, 0, 5),
             'bool' => $v ? 'Ya' : 'Tidak',
             'enum' => self::optionLabel($v),
+            'enc' => $this->identity() ? self::mask((string) $v) : (string) $v,
             default => (string) $v,
         };
     }

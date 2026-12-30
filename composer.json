@@ -38,14 +38,22 @@
             "Modules\\Gis\\": "modules/gis/",
             "Modules\\Governance\\": "modules/governance/",
             "Modules\\Health\\": "modules/health/",
+            "Modules\\Indeks\\": "modules/indeks/",
             "Modules\\Infrastructure\\": "modules/infrastructure/",
+            "Modules\\Integrasi\\": "modules/integrasi/",
             "Modules\\Iot\\": "modules/iot/",
+            "Modules\\Kependudukan\\": "modules/kependudukan/",
+            "Modules\\Kualitas\\": "modules/kualitas/",
             "Modules\\Mbg\\": "modules/mbg/",
             "Modules\\Opensid\\": "modules/opensid/",
+            "Modules\\Peringkat\\": "modules/peringkat/",
+            "Modules\\Perencanaan\\": "modules/perencanaan/",
             "Modules\\Pos\\": "modules/pos/",
             "Modules\\Posyandu\\": "modules/posyandu/",
             "Modules\\Referensi\\": "modules/referensi/",
-            "Modules\\Umkm\\": "modules/umkm/"
+            "Modules\\Sdgs\\": "modules/sdgs/",
+            "Modules\\Umkm\\": "modules/umkm/",
+            "Modules\\Wilayah\\": "modules/wilayah/"
         }
     },
     "autoload-dev": {

@@ -76,7 +76,7 @@ class ApiController extends Controller
         $o = ['id' => $m->id] + ($r->tenant() ? ['village_id' => $m->village_id] : []);
         foreach ($r->fields as $n => $f) {
             // NIK dan hash tidak pernah keluar lewat API; kolom terenkripsi lain hanya pada tampilan rinci.
-            if ($f->is('hash') || $n === 'nik' || ($f->is('enc') && ! $rinci && ! $f->inList)) {
+            if ($f->is('hash') || $f->identity() || ($f->is('enc') && ! $rinci && ! $f->inList)) {
                 continue;
             }
             $v = $m->$n;

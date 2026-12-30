@@ -37,7 +37,7 @@ abstract class TestCase extends BaseTestCase
                 throw new RuntimeException('Pengujian hanya boleh berjalan pada basis data berakhiran _test.');
             }
         }
-        $berkas = [...glob(base_path('database/migrations/*.php')), ...glob(base_path('modules/*/Migrations/*.php')), base_path('database/seeders/PeranSeeder.php'), base_path('database/seeders/ReferensiSeeder.php'), __FILE__];
+        $berkas = [...glob(base_path('database/migrations/*.php')), ...glob(base_path('modules/*/Migrations/*.php')), base_path('database/seeders/PeranSeeder.php'), base_path('database/seeders/ReferensiSeeder.php'), base_path('database/seeders/MetodologiSeeder.php'), base_path('database/data/peran.php'), ...glob(base_path('database/data/referensi/*.php')), __FILE__];
         $sidik = md5(implode('', array_map('md5_file', $berkas)));
         try {
             if (DB::table('pengaturan')->where(['kunci' => 'sidik_uji', 'nilai' => json_encode($sidik)])->exists() || DB::table('pengaturan')->where(['kunci' => 'sidik_uji', 'nilai' => $sidik])->exists()) {
@@ -89,6 +89,15 @@ abstract class TestCase extends BaseTestCase
         $u = $this->akun($peran, $cakupan, $lain);
         app(Tenancy::class)->forget();
         $this->actingAs($u);
+
+        return $u;
+    }
+
+    /** Superadmin yang sedang memilih satu desa pada bilah atas. */
+    protected function superadminDi(string $slug = 'a'): User
+    {
+        $u = $this->masuk('superadmin');
+        $this->withSession(['village_id' => $this->desa($slug)->id]);
 
         return $u;
     }

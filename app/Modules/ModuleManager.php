@@ -11,6 +11,14 @@ class ModuleManager
 {
     public const AKSI = ['lihat', 'tambah', 'edit', 'hapus', 'verifikasi', 'setujui', 'laporan', 'ekspor'];
 
+    /** Izin di luar resource modul: kunci => [label, aksi]. */
+    public const SISTEM = [
+        'pengguna' => ['Pengguna', ['lihat', 'tambah', 'edit', 'hapus']], 'peran' => ['Peran', ['lihat', 'tambah', 'edit', 'hapus']],
+        'wilayah' => ['Wilayah dan identitas desa', ['lihat', 'tambah', 'edit', 'hapus', 'setujui', 'ekspor']], 'registrasi' => ['Registrasi desa', ['lihat', 'tambah', 'edit', 'verifikasi', 'setujui']],
+        'modul' => ['Modul', ['lihat', 'tambah', 'edit', 'hapus']], 'pengaturan' => ['Pengaturan', ['lihat', 'tambah', 'edit', 'hapus']], 'opensid' => ['Integrasi OpenSID', ['lihat', 'tambah', 'edit', 'hapus']],
+        'backup' => ['Cadangan', ['lihat', 'tambah', 'edit', 'hapus', 'setujui']], 'audit' => ['Audit log', ['lihat']],
+    ];
+
     /** @var array<string, array> */
     private array $modules = [];
     /** @var array<string, Resource> */
@@ -91,13 +99,11 @@ class ModuleManager
                 $out[] = "{$r->id}.$a";
             }
         }
-        foreach (['pengguna', 'peran', 'wilayah', 'modul', 'pengaturan', 'opensid', 'backup'] as $s) {
-            foreach (['lihat', 'tambah', 'edit', 'hapus'] as $a) {
+        foreach (self::SISTEM as $s => [, $aksi]) {
+            foreach ($aksi as $a) {
                 $out[] = "sistem.$s.$a";
             }
         }
-        $out[] = 'sistem.audit.lihat';
-        $out[] = 'sistem.backup.setujui';
 
         return $out;
     }

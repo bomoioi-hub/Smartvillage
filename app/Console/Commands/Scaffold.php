@@ -9,14 +9,14 @@ use Illuminate\Support\Str;
 /** Menulis berkas migration, model, dan factory dari modules/<modul>/module.php. Berkas yang sudah ada tidak ditimpa. */
 class Scaffold extends Command
 {
-    protected $signature = 'sv:scaffold {modul?} {--timpa : Tulis ulang berkas yang sudah ada}';
+    protected $signature = 'sv:scaffold {modul?} {--timpa : Tulis ulang berkas yang sudah ada} {--awalan=2026_01_01 : Tanggal pada nama migration baru}';
     protected $description = 'Membuat migration, model, dan factory untuk resource modul';
 
     public function handle(ModuleManager $mm): int
     {
         $urut = 0;
         // Urutan mengikuti ketergantungan foreign key antarmodul.
-        $order = ['referensi', 'governance', 'farming', 'food-security', 'food-storage', 'bumdes', 'pos', 'posyandu', 'health', 'education', 'mbg', 'umkm', 'gis', 'infrastructure', 'complaints', 'iot', 'ai'];
+        $order = ['referensi', 'governance', 'farming', 'food-security', 'food-storage', 'bumdes', 'pos', 'posyandu', 'health', 'education', 'mbg', 'umkm', 'gis', 'infrastructure', 'complaints', 'iot', 'ai', 'opensid', 'kependudukan', 'kualitas', 'sdgs', 'indeks', 'peringkat', 'perencanaan', 'integrasi'];
         $keys = array_values(array_unique(array_merge($order, array_keys($mm->all()))));
         foreach ($keys as $mod) {
             $urut++;
@@ -36,7 +36,7 @@ class Scaffold extends Command
                 $this->tulis("$dir/Models/".class_basename($r->model).'.php', $this->model($r, $ns, $mm));
                 $this->tulis("$dir/Factories/".class_basename($r->model).'Factory.php', $this->factory($r, $ns));
             }
-            $this->tulis(sprintf('%s/Migrations/2026_01_01_%06d_create_%s_tables.php', $dir, $urut * 100, str_replace('-', '_', $mod)),
+            $this->tulis(sprintf('%s/Migrations/%s_%06d_create_%s_tables.php', $dir, $this->option('awalan'), $urut * 100, str_replace('-', '_', $mod)),
                 "<?php\n\nuse Illuminate\\Database\\Migrations\\Migration;\nuse Illuminate\\Database\\Schema\\Blueprint;\nuse Illuminate\\Support\\Facades\\Schema;\n\nreturn new class extends Migration\n{\n    public function up(): void\n    {\n        \$master = config('database.connections.mysql.database');\n$up    }\n\n    public function down(): void\n    {\n$down    }\n};\n");
         }
         $this->info('Selesai.');

@@ -17,5 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $e): void {
         $e->shouldRenderJsonWhen(fn (Request $r) => $r->is('api/*') || $r->expectsJson());
+        // Benturan data unik pada API adalah kesalahan isian, bukan kesalahan server.
+        $e->map(\Illuminate\Database\UniqueConstraintViolationException::class, fn ($x) => request()->is('api/v1/data/*') ? \Illuminate\Validation\ValidationException::withMessages(['data' => 'Data dengan kombinasi yang sama sudah ada.']) : $x);
         $e->dontFlash(['password', 'password_confirmation', 'otorisasi_sandi', 'db_password']);
     })->create();

@@ -1,0 +1,18 @@
+@extends('layouts.app')
+@php($S = Modules\Kualitas\Services\KasusService::LABEL)
+@php($J = fn ($v) => str_replace(['Nik', 'Kk', 'opensid'], ['NIK', 'KK', 'OpenSID'], App\Modules\Field::optionLabel($v)))
+@section('judul', 'Kasus kualitas data')
+@section('ket', 'Setiap masalah data ditangani sebagai tiket sampai koreksinya diputuskan.')
+@section('jejak')<li class="breadcrumb-item"><a href="{{ route('kualitas.index') }}">Kualitas data</a></li><li class="breadcrumb-item active" aria-current="page">Kasus</li>@endsection
+@section('tombol')@if (auth()->user()->punyaIzin('kualitas.kasus_data.setujui') && auth()->user()->punyaIzin('kualitas.kasus_data.ekspor'))<a class="btn btn-outline-primary" href="{{ route('kualitas.koreksi') }}"><i class="bi bi-download me-1"></i>Koreksi untuk OpenSID</a>@endif @endsection
+@section('isi')
+<div class="jalur mb-3">@foreach ($S as $k => $l)<a href="{{ route('kualitas.kasus', ['status' => $k]) }}"><span>{{ $l }}</span><b>{{ $jumlah[$k] ?? 0 }}</b></a>@endforeach</div>
+<div class="panel table-responsive"><header><h2>Daftar kasus</h2><form method="get" class="d-flex gap-2 flex-wrap"><select class="form-select form-select-sm w-auto" name="jenis" data-kirim aria-label="Jenis"><option value="">Semua jenis</option>@foreach ($jenis as $s)<option value="{{ $s }}" @selected(request('jenis') === $s)>{{ $J($s) }}</option>@endforeach</select><select class="form-select form-select-sm w-auto" name="milik" data-kirim aria-label="Penugasan"><option value="">Semua petugas</option><option value="1" @selected(request('milik'))>Tugas saya</option></select></form></header>
+<table class="table"><thead><tr><th>Nomor</th><th>Jenis</th><th>Penduduk</th><th>Prioritas</th><th>Penanggung jawab</th><th>Tenggat</th><th>Status</th></tr></thead><tbody>
+@forelse ($daftar as $k)@php($telat = ! in_array($k->status, ['resolved', 'closed']) && $k->tenggat?->lt(today()))<tr><td><a class="fw-semibold" href="{{ route('resource.show', ['kualitas', 'kasus_data', $k->id]) }}">{{ $k->nomor }}</a></td><td>{{ $J($k->jenis) }}</td><td>{{ $k->penduduk?->nama ?? '-' }}</td><td><x-lencana :nilai="$k->prioritas" /></td><td>{{ $k->petugas ?? 'Belum ditugaskan' }}</td><td @class(['text-danger fw-semibold' => $telat])>{{ App\Support\Format::tanggal($k->tenggat) }}</td><td><x-lencana :nilai="$k->status" :teks="$S[$k->status]" /></td></tr>
+@empty<tr><td colspan="7"><x-kosong ikon="ticket-detailed">Belum ada kasus.</x-kosong></td></tr>@endforelse</tbody></table><div class="isi">{{ $daftar->links() }}</div></div>
+@if (auth()->user()->punyaIzin('kualitas.kasus_data.tambah'))<form class="panel mt-3" method="post" action="{{ route('kualitas.kasus.buat') }}">@csrf<header><h2>Buka kasus{{ $penduduk ? ' untuk '.$penduduk->nama : '' }}</h2></header><div class="isi row g-3">@if ($penduduk)<input type="hidden" name="penduduk_id" value="{{ $penduduk->id }}">@endif
+<div class="col-md-6"><label class="form-label wajib" for="jns">Jenis masalah</label><select class="form-select" id="jns" name="jenis" required>@foreach ($jenis as $s)<option value="{{ $s }}" @selected(old('jenis') === $s)>{{ $J($s) }}</option>@endforeach</select></div>
+<div class="col-md-6"><label class="form-label wajib" for="pri">Prioritas</label><select class="form-select" id="pri" name="prioritas">@foreach (['sedang', 'rendah', 'tinggi', 'mendesak'] as $s)<option value="{{ $s }}">{{ ucfirst($s) }}</option>@endforeach</select></div>
+<div class="col-12"><label class="form-label wajib" for="ur">Uraian</label><textarea class="form-control" id="ur" name="uraian" rows="3" required minlength="5">{{ old('uraian') }}</textarea></div><div class="col-12"><button class="btn btn-primary">Buka kasus</button></div></div></form>@endif
+@endsection

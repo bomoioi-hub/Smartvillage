@@ -17,7 +17,7 @@
         @foreach ($mm->all() as $k => $m)
             @continue($k === 'opensid' || ! $mm->enabled($k))
             @php($res = array_filter($mm->resources($k), fn ($r) => ! $r->hidden() && $r->can('lihat')))
-            @php($men = array_filter($m['menu'] ?? [], fn ($x) => $x['izin'] === null || $u->punyaIzin($x['izin'])))
+            @php($men = array_filter($m['menu'] ?? [], fn ($x) => Route::has($x['route']) && ($x['izin'] === null || $u->punyaIzin($x['izin']))))
             @continue(! $res && ! $men)
             @php($buka = str_starts_with($kini, "modul/$k/") || collect($men)->contains(fn ($x) => request()->routeIs($x['route'])))
             <details @if($buka) open @endif>

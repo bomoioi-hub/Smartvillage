@@ -26,7 +26,7 @@ class Tenancy
         }
 
         return $this->cache[$u->id] ??= match (true) {
-            $u->isSuperadmin() => Village::pluck('id')->all(),
+            $u->nasional() => Village::pluck('id')->all(),
             $u->village_id !== null => [$u->village_id],
             $u->region_id !== null => Village::whereIn('region_id', DB::table('regions')->where('path', 'like', DB::table('regions')->where('id', $u->region_id)->value('path').'%')->select('id'))->pluck('id')->all(),
             default => [],

@@ -1,0 +1,49 @@
+<?php
+
+/**
+ * Tujuan SDGs Desa menurut dua regulasi, serta indikator dan target 2030 untuk instrumen 2020.
+ * Bentuk indikator: [indikator, satuan, arah, target]. Arah: naik, turun, atau ada (1 = ada, 0 = tidak ada).
+ * Sumber indikator adalah lampiran rancangan peraturan bupati yang menyalin instrumen nasional, bukan naskah asli kementerian.
+ * Lihat docs/SDGS_DESA.md sebelum memakainya untuk keperluan resmi.
+ */
+$t = [
+    'kemiskinan' => 'Desa Tanpa Kemiskinan', 'kelaparan' => 'Desa Tanpa Kelaparan', 'sehat' => 'Desa Sehat dan Sejahtera', 'pendidikan' => 'Pendidikan Desa Berkualitas', 'perempuan' => 'Keterlibatan Perempuan Desa', 'air' => 'Desa Layak Air Bersih dan Sanitasi',
+    'energi' => 'Desa Berenergi Bersih dan Terbarukan', 'ekonomi' => 'Pertumbuhan Ekonomi Desa Merata', 'infrastruktur' => 'Infrastruktur dan Inovasi Desa Sesuai Kebutuhan', 'kesenjangan' => 'Desa Tanpa Kesenjangan', 'permukiman' => 'Kawasan Permukiman Desa Aman dan Nyaman',
+    'konsumsi' => 'Konsumsi dan Produksi Desa Sadar Lingkungan', 'iklim' => 'Desa Tanggap Perubahan Iklim', 'laut' => 'Desa Peduli Lingkungan Laut', 'darat' => 'Desa Peduli Lingkungan Darat', 'damai' => 'Desa Damai Berkeadilan', 'kemitraan' => 'Kemitraan untuk Pembangunan Desa', 'kelembagaan' => 'Kelembagaan Desa Dinamis dan Budaya Desa Adaptif',
+];
+$ikon = ['kemiskinan' => 'wallet2', 'kelaparan' => 'basket', 'sehat' => 'heart-pulse', 'pendidikan' => 'mortarboard', 'perempuan' => 'gender-female', 'air' => 'droplet', 'energi' => 'lightning-charge', 'ekonomi' => 'graph-up-arrow', 'infrastruktur' => 'building-gear', 'kesenjangan' => 'distribute-vertical', 'permukiman' => 'houses', 'konsumsi' => 'recycle', 'iklim' => 'cloud-sun', 'laut' => 'water', 'darat' => 'tree', 'damai' => 'shield-check', 'kemitraan' => 'people', 'kelembagaan' => 'bank'];
+$pilar = fn (array $k, string $p) => array_fill_keys($k, $p);
+$p25 = $pilar(['kemiskinan', 'kelaparan', 'sehat', 'pendidikan', 'perempuan'], 'Pembangunan sosial') + $pilar(['air', 'permukiman', 'konsumsi', 'iklim', 'laut', 'darat'], 'Pembangunan lingkungan')
+    + $pilar(['energi', 'ekonomi', 'infrastruktur', 'kesenjangan', 'kemitraan'], 'Pembangunan ekonomi') + ['damai' => 'Pembangunan hukum dan tata kelola'];
+$ada = fn (string ...$n) => array_map(fn ($x) => [$x, 'ada/tidak', 'ada', 1], $n);
+$penuh = fn (string ...$n) => array_map(fn ($x) => [$x, '%', 'naik', 100], $n);
+$nol = fn (string ...$n) => array_map(fn ($x) => [$x, '%', 'turun', 0], $n);
+
+return [
+    'ikon' => $ikon,
+    'versi' => [
+        'SDGS-2020' => ['nama' => 'SDGs Desa 18 tujuan', 'regulasi' => 'Permendesa PDTT Nomor 13 Tahun 2020 dan Nomor 21 Tahun 2020', 'sumber_url' => 'https://peraturan.bpk.go.id/Details/199685/permendesa-pdtt-no-21-tahun-2020', 'tahun_mulai' => 2020, 'tahun_akhir' => 2025,
+            'catatan' => 'Indikator dan target disalin dari Lampiran I Rancangan Peraturan Bupati Cirebon tentang RPJM Desa dan RKP Desa (Agustus 2025), sumber sekunder: https://jdih.cirebonkab.go.id/storage/app/uploads/public/rap/erb/up_/raperbup_rpjmdesa_dan_rkpdesa_6_agust_2025.pdf. Tujuan ke-18 belum memiliki indikator terverifikasi.', 'tujuan' => $t, 'pilar' => []],
+        'SDGS-2025' => ['nama' => 'SDGs Desa 17 tujuan', 'regulasi' => 'Permendesa PDT Nomor 13 Tahun 2025, Pasal 106 dan 107', 'sumber_url' => 'https://peraturan.bpk.go.id/Download/405906/Permen%20Desa_dan_PDT_Nomor_13_Tahun_2025.pdf', 'tahun_mulai' => 2025, 'tahun_akhir' => null,
+            'catatan' => 'Tujuan dan pilar disalin dari batang tubuh peraturan. Lampiran indikatornya belum terbaca sehingga indikator tidak diisi. Tambahkan dari naskah resmi, atau salin dari versi 2020 bila pemerintah desa memutuskan memakainya sementara.', 'tujuan' => array_replace(array_diff_key($t, ['kelembagaan' => 1]), ['air' => 'Air Minum dan Sanitasi Aman']), 'pilar' => $p25],
+    ],
+    'indikator' => [
+        'kemiskinan' => [...$nol('Tingkat kemiskinan Desa'), ...$penuh('Warga peserta Sistem Jaminan Sosial Nasional', 'Keluarga miskin penerima bantuan sosial', 'Keluarga miskin mendapat layanan kesehatan, pendidikan, air bersih, dan hunian layak', 'Keluarga miskin korban bencana yang ditangani')],
+        'kelaparan' => [...$nol('Prevalensi kurang gizi, kurus, stunting, dan anemia'), ...$penuh('Bayi mendapat ASI eksklusif'), ...$ada('Kawasan pertanian pangan berkelanjutan')],
+        'sehat' => [...$penuh('Warga peserta BPJS Kesehatan', 'Persalinan di fasilitas kesehatan oleh tenaga terampil', 'Bayi mendapat imunisasi dasar lengkap', 'RT yang mencapai eliminasi malaria, kusta, dan filariasis', 'Posyandu yang menangani kesehatan jiwa', 'Korban NAPZA yang ditangani', 'Pasangan menikah usia 18-49 tahun memakai kontrasepsi'), ...$nol('Kebutuhan pelayanan kesehatan yang tidak terpenuhi', 'Prevalensi HIV, TBC, hipertensi, obesitas, dan narkoba', 'Perokok di bawah 18 tahun', 'Korban mati dan luka berat akibat kecelakaan lalu lintas'), ['Angka kematian ibu', 'per 100.000 kelahiran hidup', 'turun', 0], ['Angka kematian bayi', 'per 1.000 kelahiran hidup', 'turun', 0], ['Angka kelahiran pada usia 15-19 tahun', 'per 1.000 perempuan', 'turun', 0], ['Total fertility rate', 'anak per perempuan', 'turun', 1.5]],
+        'pendidikan' => [...$penuh('Akses ke SD, SMP, dan SMA terakreditasi minimal B', 'Akses ke pesantren', 'Angka partisipasi kasar', 'Angka partisipasi murni', 'Penduduk di atas 15 tahun yang melek aksara'), ['Rata-rata lama sekolah penduduk di atas 20 tahun', 'tahun', 'naik', 12], ...$ada('Taman bacaan masyarakat atau perpustakaan Desa')],
+        'perempuan' => [['Perdes atau SK Kades yang responsif gender', '%', 'naik', 30], ...$ada('Perdes atau SK Kades tentang layanan KB dan kesehatan reproduksi'), ...$nol('Kekerasan terhadap anak perempuan', 'Kebutuhan KB yang tidak terpenuhi'), ...$penuh('Kasus kekerasan terhadap perempuan yang mendapat layanan', 'Angka partisipasi kasar SMA dan sederajat bagi perempuan', 'Pasangan usia subur yang memahami sedikitnya empat metode kontrasepsi'), ['Median usia kawin pertama perempuan', 'tahun', 'naik', 18], ['Perempuan pada BPD dan perangkat Desa', '%', 'naik', 30], ['Perempuan yang hadir pada musyawarah Desa', '%', 'naik', 30]],
+        'air' => [...$penuh('Keluarga dengan air minum dan sanitasi layak', 'Keluarga yang terlayani air baku', 'Keluarga pengguna fasilitas air limbah', 'RT dengan kualitas sumber air yang baik'), ...$ada('Perdes tentang air tanah dan sumber daya air', 'Pengurangan ongkos air untuk irigasi', 'Perdes tentang pelestarian aliran sungai', 'Informasi hidrologi dan klimatologi', 'Informasi sumber daya air', 'Penanaman pohon atau pengerukan sungai')],
+        'energi' => [...$penuh('Keluarga pengguna listrik lebih dari 1.200 kWh per kapita', 'Keluarga memasak dengan gas atau sampah kayu'), ['Bauran energi terbarukan', '%', 'naik', 60], ['Pengguna minyak bumi', '%', 'turun', 50]],
+        'ekonomi' => [['PDB Desa rata-rata per kapita', 'juta rupiah', 'naik', 30], ['Pekerja sektor formal', '%', 'naik', 51], ...$ada('Akses permodalan formal'), ...$nol('Tingkat pengangguran terbuka'), ['Penganggur yang terserap Padat Karya Tunai Desa', '%', 'naik', 50], ...$penuh('Angkatan kerja baru yang dilatih', 'Tempat kerja dengan fasilitas kesehatan dan keamanan'), ['Kontribusi wisata pada PDB Desa', '%', 'naik', 8]],
+        'infrastruktur' => [...$penuh('Jalan Desa dalam kondisi baik', 'Dermaga dalam kondisi baik', 'Inovasi Desa yang tercatat'), ['Kontribusi industri pengolahan pada PDB Desa', '%', 'naik', 8], ...$nol('Industri yang mencemari udara')],
+        'kesenjangan' => [['Koefisien Gini Desa', 'indeks', 'turun', 0.2], ...$nol('Tingkat kemiskinan'), ['Indeks kebebasan sipil', 'indeks', 'naik', 100], ...$penuh('Pekerja peserta BPJS Ketenagakerjaan'), ...$ada('Perdes tentang pelindungan pekerja migran')],
+        'permukiman' => [...$nol('Rumah kumuh'), ...$penuh('RT dengan pengamanan swakarsa', 'Budaya lokal yang dilestarikan', 'Keluarga yang mengelola sampah'), ['Pengguna transportasi umum', '%', 'naik', 50], ['Keluarga yang pindah ke kota', '%', 'turun', 15], ...$ada('Keterlibatan swasta dan organisasi masyarakat', 'Peringatan dini bencana', 'Taman atau lapangan Desa'), ['Indeks risiko bencana', 'indeks', 'turun', 0]],
+        'konsumsi' => $ada('Perdes tentang usaha yang tidak mencemari dan pengelolaan limbah', 'Unit pengolah sampah'),
+        'iklim' => [['Indeks risiko bencana', 'indeks', 'turun', 0], ...$penuh('RT yang melakukan mitigasi bencana')],
+        'laut' => [...$ada('Perdes tentang tata ruang laut', 'Penangkapan ikan dalam batas wajar'), ['Kawasan konservasi perairan', '%', 'naik', 33], ['Penangkapan ikan ilegal', 'kejadian', 'turun', 0]],
+        'darat' => [...$ada('Perdes tentang keanekaragaman hayati'), ['Lahan terbuka hijau', '%', 'naik', 33], ...$nol('Hutan rusak dan lahan kritis'), ...$penuh('Lahan gambut yang direstorasi', 'Pelaku perusakan lingkungan yang diproses hukum'), ['Peningkatan populasi satwa terancam', '%', 'naik', 50]],
+        'damai' => [...$nol('Kriminalitas, perkelahian, KDRT, dan kekerasan anak', 'Pekerja anak', 'Perdagangan manusia'), ...$ada('Gotong royong lintas golongan', 'Pengadaan barang dan jasa Desa terbuka', 'Laporan pertanggungjawaban diterima musyawarah Desa', 'Susunan organisasi Desa sesuai peraturan', 'Dokumen Desa dapat diakses dalam satu hari'), ['Perempuan pada BPD dan perangkat Desa', '%', 'naik', 30], ['Indeks demokrasi Desa', 'indeks', 'naik', 100], ...$penuh('Anak yang memiliki akta kelahiran', 'Aduan SARA yang ditangani')],
+        'kemitraan' => [['Rasio pajak terhadap PDB Desa', '%', 'naik', 12], ...$ada('Kerja sama Desa', 'Jaringan internet', 'Ekspor produk Desa meningkat', 'Informasi sosial dan ekonomi Desa terbuka', 'Statistik Desa tersedia setiap tahun', 'Data SDGs Desa diperbarui setiap tahun')],
+    ],
+];

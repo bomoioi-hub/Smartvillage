@@ -8,7 +8,7 @@ use App\Modules\Resource;
 use App\Services\AuditService;
 use App\Services\ResourceQuery;
 use App\Support\Tenancy;
-use Illuminate\Database\QueryException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -78,14 +78,14 @@ class ResourceController extends Controller
             return redirect()->route('resource.index', [$modul, $res])->with('peringatan', 'Pilih satu desa pada bilah atas sebelum menambah data.');
         }
 
-        return view('resource.form', ['r' => $r, 'm' => new $r->model, 'opsi' => $this->opsi($r)]);
+        return view($r->def['form'] ?? 'resource.form', ['r' => $r, 'm' => new $r->model, 'opsi' => $this->opsi($r)]);
     }
 
     public function store(Request $req, string $modul, string $res)
     {
         $r = $this->buka($modul, $res, 'tambah');
         $valid = $req->validate($this->rq->rules($r), [], $this->rq->labels($r));
-        $m = DB::connection('operations')->transaction(fn () => $r->model::create($this->rq->data($r, $req, $valid)));
+        $m = $this->unik(fn () => DB::connection('operations')->transaction(fn () => $r->model::create($this->rq->data($r, $req, $valid))));
 
         return redirect()->route('resource.show', [$modul, $res, $m->id])->with('sukses', $r->label().' tersimpan.');
     }
@@ -96,6 +96,9 @@ class ResourceController extends Controller
         $m = $this->rq->for($r)->findOrFail($id);
         if ($r->sensitive()) {
             app(AuditService::class)->catat('lihat', $r->id, $id, null, $m->village_id);
+        }
+        if (request()->boolean('buka') && ($r->can('verifikasi') || $r->can('edit')) && array_filter($r->fields, fn ($f) => $f->identity() && $m->{$f->name})) {
+            app(AuditService::class)->catat('lihat_identitas', $r->id, $id, null, $m->village_id);
         }
         $anak = [];
         foreach ($this->mm->resources() as $c) {
@@ -118,7 +121,7 @@ class ResourceController extends Controller
         $r = $this->buka($modul, $res, 'edit');
         $m = $this->rq->for($r)->findOrFail($id);
 
-        return view('resource.form', ['r' => $r, 'm' => $m, 'opsi' => $this->opsi($r, $m)]);
+        return view($r->def['form'] ?? 'resource.form', ['r' => $r, 'm' => $m, 'opsi' => $this->opsi($r, $m)]);
     }
 
     public function update(Request $req, string $modul, string $res, int $id)
@@ -129,7 +132,7 @@ class ResourceController extends Controller
             $valid = $req->validate($this->rq->rules($r, $m), [], $this->rq->labels($r));
             $data = $this->rq->data($r, $req, $valid);
             $lama = array_filter(array_map(fn ($f) => $f->is('image', 'file', 'video') && isset($data[$f->name]) ? $m->{$f->name} : null, $r->fields));
-            DB::connection('operations')->transaction(fn () => $m->update($data));
+            $this->unik(fn () => DB::connection('operations')->transaction(fn () => $m->update($data)));
             Storage::disk('local')->delete(array_values($lama));
         });
 
@@ -157,6 +160,16 @@ class ResourceController extends Controller
         abort_unless($m->$kolom && Storage::disk('local')->exists($m->$kolom), 404);
 
         return Storage::disk('local')->response($m->$kolom, null, ['Cache-Control' => 'private, max-age=600']);
+    }
+
+    /** Batasan unik gabungan di basis data dijawab sebagai kesalahan isian, bukan kesalahan server. */
+    private function unik(callable $f): mixed
+    {
+        try {
+            return $f();
+        } catch (UniqueConstraintViolationException) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['data' => 'Data dengan kombinasi yang sama sudah ada.']);
+        }
     }
 
     private function opsi(Resource $r, $m = null): array
