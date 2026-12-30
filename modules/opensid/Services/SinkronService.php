@@ -60,6 +60,14 @@ class SinkronService
                     $rinci[$e] = ['status' => 'gagal', 'pesan' => $this->aman($x, $k)];
                 }
             }
+            if ($k->izin_individu) {
+                try {
+                    $rinci['penduduk'] = ['status' => 'berhasil'] + app(RekonsiliasiService::class)->jalankan($k, $a);
+                } catch (\Throwable $x) {
+                    $gagal++;
+                    $rinci['penduduk'] = ['status' => 'gagal', 'pesan' => $this->aman($x, $k)];
+                }
+            }
             $jalan = count(array_filter($rinci, fn ($r) => $r['status'] === 'berhasil'));
             $status = $gagal === 0 ? 'berhasil' : ($jalan ? 'sebagian' : 'gagal');
             $pesan = collect($rinci)->where('status', 'gagal')->pluck('pesan')->first();

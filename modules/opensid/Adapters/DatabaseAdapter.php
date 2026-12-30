@@ -11,7 +11,7 @@ use RuntimeException;
 
 /**
  * Membaca basis data OpenSID dengan akun yang hanya memiliki hak SELECT. Koneksi ditolak bila akunnya dapat menulis.
- * Nama tabel dan kolom diverifikasi terhadap skema OpenSID 2607.0.1. Data penduduk hanya diambil dalam bentuk agregat.
+ * Nama tabel dan kolom diverifikasi terhadap skema OpenSID 2607.0.1. Data penduduk diambil dalam bentuk agregat, kecuali desa mengaktifkan rekonsiliasi individu (lihat individu()).
  */
 class DatabaseAdapter implements Adapter
 {
@@ -87,6 +87,34 @@ class DatabaseAdapter implements Adapter
             'proyek' => $map($this->t('pembangunan')->where('t.status', 1)->get(['t.id', 't.judul', 't.keterangan', 't.tahun_anggaran', 't.sumber_dana', 't.anggaran', 't.pelaksana_kegiatan', 't.lokasi', 't.manfaat', 't.lat', 't.lng']), fn ($r) => Peta::proyek((array) $r)),
             default => null,
         };
+    }
+
+    public function kodeDesa(): string { return preg_replace('/\D/', '', (string) $this->db()->table('config')->where('id', $this->configId)->value('kode_desa')); }
+
+    /**
+     * Data perorangan untuk rekonsiliasi. Hanya kolom yang dibandingkan yang dibaca; telepon, email, foto, dan data kesehatan tidak diambil.
+     *
+     * @return \Generator<int,array<string,?string>> id penduduk OpenSID => atribut
+     */
+    public function individu(): \Generator
+    {
+        $kol = Schema::connection('opensid')->getColumnListing('tweb_penduduk');
+        $ambil = array_values(array_intersect(['id', 'nama', 'nik', 'id_kk', 'kk_level', 'sex', 'tempatlahir', 'tanggallahir', 'nama_ayah', 'nama_ibu', 'id_cluster'], $kol));
+        if ($k = array_diff(['id', 'nama', 'nik', 'sex', 'tanggallahir'], $ambil)) {
+            throw new RuntimeException('Kolom '.implode(', ', $k).' tidak ada pada OpenSID ini.');
+        }
+        $kk = $this->t('tweb_keluarga')->pluck('no_kk', 'id');
+        $w = $this->t('tweb_wil_clusterdesa')->get(['id', 'dusun', 'rw', 'rt'])->keyBy('id');
+        $isi = fn ($v) => ($v = trim(preg_replace('/\s+/u', ' ', (string) $v))) === '' || $v === '-' ? null : mb_substr($v, 0, 190);
+        $hub = [1 => 'kepala_keluarga', 2 => 'suami', 3 => 'istri', 4 => 'anak', 5 => 'menantu', 6 => 'cucu', 7 => 'orang_tua', 8 => 'mertua', 9 => 'famili_lain', 10 => 'pembantu', 11 => 'lainnya'];
+        foreach ($this->t('tweb_penduduk')->where('t.status_dasar', 1)->orderBy('t.id')->select(array_map(fn ($c) => "t.$c", $ambil))->lazyById(500, 't.id', 'id') as $r) {
+            $c = $w[$r->id_cluster ?? 0] ?? null;
+            $no = preg_replace('/\D/', '', (string) ($kk[$r->id_kk ?? 0] ?? ''));
+            $nik = preg_replace('/\D/', '', (string) $r->nik);
+            // NIK sementara pada OpenSID diawali angka 0 dan bukan NIK resmi.
+            yield (int) $r->id => ['nik' => strlen($nik) === 16 && $nik[0] !== '0' ? $nik : null, 'nama' => $isi($r->nama), 'jenis_kelamin' => (int) $r->sex === 1 ? 'L' : 'P', 'tempat_lahir' => $isi($r->tempatlahir ?? null), 'tanggal_lahir' => $r->tanggallahir && ! str_starts_with((string) $r->tanggallahir, '0000') ? substr((string) $r->tanggallahir, 0, 10) : null,
+                'nama_ayah' => $isi($r->nama_ayah ?? null), 'nama_ibu' => $isi($r->nama_ibu ?? null), 'hubungan_keluarga' => $hub[(int) ($r->kk_level ?? 0)] ?? null, 'dusun' => $isi($c->dusun ?? null), 'rw' => $isi($c->rw ?? null), 'rt' => $isi($c->rt ?? null), 'no_kk' => strlen($no) === 16 && $no[0] !== '0' ? $no : null];
+        }
     }
 
     private function inventaris(): array

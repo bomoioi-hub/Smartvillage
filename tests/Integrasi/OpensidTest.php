@@ -9,6 +9,8 @@ use Modules\Governance\Models\Anggaran;
 use Modules\Governance\Models\Aparatur;
 use Modules\Governance\Models\StatistikPenduduk;
 use Modules\Infrastructure\Models\Proyek;
+use Modules\Kependudukan\Models\Penduduk;
+use Modules\Kualitas\Models\KasusData;
 use Modules\Opensid\Services\SinkronService;
 use PDO;
 use Tests\TestCase;
@@ -141,5 +143,45 @@ class OpensidTest extends TestCase
         $b = $this->s()->jalankan($k);
         $this->assertSame(['gagal', 'gagal', 2], [$a->status, $b->status, $b->percobaan]);
         $this->assertSame(1, $this->di('a', fn () => Aparatur::count()));
+    }
+
+    public function test_rekonsiliasi_penduduk_perlu_izin_dan_kode_desa_yang_sama(): void
+    {
+        $k = $this->koneksi();
+        $this->s()->jalankan($k);
+        $this->assertSame(0, $this->di('a', fn () => Penduduk::count()));
+        $k->update(['izin_individu' => true, 'dasar_individu' => 'Berita acara uji 1']);
+        $this->sumber->exec("update config set kode_desa = '1111111111' where id = 1");
+        $l = $this->s()->jalankan($k);
+        $this->assertStringContainsString('Kode desa pada OpenSID', $l->rincian['penduduk']['pesan']);
+        $this->assertSame(0, $this->di('a', fn () => Penduduk::count()));
+    }
+
+    public function test_rekonsiliasi_penduduk_menyalin_membandingkan_dan_membuka_kasus(): void
+    {
+        $this->sumber->exec("update config set kode_desa = '9901012001' where id = 1; update tweb_penduduk set nama = concat('ORANG REKAAN 1-', id) where config_id = 1; update tweb_penduduk set nik = '0000000000000001' where config_id = 1 and nama = 'ORANG REKAAN 1-11'");
+        $k = $this->koneksi(['izin_individu' => true, 'dasar_individu' => 'Berita acara uji 1']);
+        $r = $this->s()->jalankan($k)->rincian['penduduk'];
+        $this->assertSame('berhasil', $r['status'], json_encode($r));
+        $this->assertSame([11, 0], [$r['baru'], $r['ditolak']], json_encode($r));
+        $r = $this->s()->jalankan($k)->rincian['penduduk'];
+        $this->assertSame([0, 11, 0], [$r['baru'], $r['sama'], $r['konflik']]);
+        $p = $this->di('a', fn () => Penduduk::whereNotNull('nik_hash')->orderBy('id')->firstOrFail());
+        // Hanya OpenSID berubah: salinan mengikuti sumber.
+        $this->sumber->exec("update tweb_penduduk set tempatlahir = 'Binjai' where id = {$p->external_id}");
+        $this->assertSame(1, $this->s()->jalankan($k)->rincian['penduduk']['diperbarui']);
+        $this->assertSame('Binjai', $this->di('a', fn () => $p->fresh()->tempat_lahir));
+        // Data lokal diubah petugas: menjadi kasus, tidak ditimpa.
+        $this->di('a', fn () => $p->fresh()->update(['tempat_lahir' => 'Medan']));
+        $this->assertSame(1, $this->s()->jalankan($k)->rincian['penduduk']['konflik']);
+        $this->s()->jalankan($k);
+        $this->di('a', function () use ($p) {
+            $this->assertSame('Medan', $p->fresh()->tempat_lahir);
+            $this->assertSame(1, KasusData::where('jenis', 'konflik_opensid')->count());
+            $this->assertStringNotContainsString($p->nama, KasusData::first()->uraian);
+        });
+        $this->sumber->exec("update tweb_penduduk set tempatlahir = 'Medan' where id = {$p->external_id}");
+        $this->s()->jalankan($k);
+        $this->assertSame('closed', $this->di('a', fn () => KasusData::first()->status));
     }
 }

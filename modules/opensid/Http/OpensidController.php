@@ -38,7 +38,11 @@ class OpensidController extends Controller
         $d = $r->validate([
             'metode' => 'required|in:http,database', 'base_url' => 'nullable|required_if:metode,http|url:http,https|max:190', 'db_host' => 'nullable|required_if:metode,database|string|max:190|regex:/^[A-Za-z0-9.\-:]+$/', 'db_port' => 'nullable|integer|between:1,65535',
             'db_name' => 'nullable|required_if:metode,database|string|max:64', 'db_username' => 'nullable|required_if:metode,database|string|max:80', 'db_password' => 'nullable|string|max:190', 'config_id' => 'nullable|integer|min:1', 'interval_menit' => 'required|integer|between:15,10080', 'kebijakan_konflik' => 'required|in:opensid,tinjau',
-        ]);
+            'dasar_individu' => 'nullable|required_if_accepted:izin_individu|string|min:10|max:190',
+        ], ['dasar_individu.required_if_accepted' => 'Isi dasar otorisasi, misalnya nomor keputusan kepala desa.']);
+        if ($r->boolean('izin_individu') && $d['metode'] !== 'database') {
+            throw \Illuminate\Validation\ValidationException::withMessages(['izin_individu' => 'Rekonsiliasi penduduk hanya tersedia lewat akun basis data baca saja.']);
+        }
         if (empty($d['db_password'])) {
             unset($d['db_password']);
         }
@@ -47,9 +51,9 @@ class OpensidController extends Controller
         if ($k->exists && $k->db_password && $d['metode'] === 'database' && ! isset($d['db_password']) && [$k->db_host, (int) $k->db_port] != [$d['db_host'], (int) ($d['db_port'] ?? 3306)]) {
             throw \Illuminate\Validation\ValidationException::withMessages(['db_password' => 'Alamat server berubah. Isi ulang kata sandinya.']);
         }
-        $k->fill($d + ['aktif' => $r->boolean('aktif')])->fill(['aktif' => $r->boolean('aktif')])->save();
+        $k->fill($d + ['aktif' => $r->boolean('aktif')])->fill(['aktif' => $r->boolean('aktif'), 'izin_individu' => $r->boolean('izin_individu')])->save();
         $ok = $this->s->uji($k);
-        $this->audit->catat('edit', 'opensid', $k->id, ['metode' => $k->metode, 'uji' => $ok], $k->village_id);
+        $this->audit->catat('edit', 'opensid', $k->id, ['metode' => $k->metode, 'uji' => $ok, 'izin_individu' => $k->izin_individu, 'dasar_individu' => $k->dasar_individu], $k->village_id);
 
         return back()->with($ok ? 'sukses' : 'peringatan', $ok ? $k->pesan : 'Tersimpan, tetapi koneksi gagal: '.$k->pesan);
     }

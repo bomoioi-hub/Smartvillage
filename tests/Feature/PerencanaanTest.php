@@ -46,7 +46,7 @@ class PerencanaanTest extends TestCase
         $this->get("/perencanaan/simulasi/$s->id")->assertOk()->assertSee('bukan perkiraan resmi');
         $this->get('/perencanaan/simulasi')->assertOk();
         $this->assertEquals($a->nilai, $this->di('a', fn () => VillageIndexAssessments::find($a->id)->nilai));
-        $this->post('/perencanaan/simulasi', ['nama' => 'x', 'acuan' => "indeks_desa:$a->id", 'jangka_tahun' => 3, 'status_target' => 'tertinggal'])->assertSessionHasErrors('status_target');
+        $this->post('/perencanaan/simulasi', ['nama' => 'x', 'acuan' => "indeks_desa:$a->id", 'jangka_tahun' => 3, 'status_target' => $a->status_desa])->assertSessionHasErrors('status_target');
         $b = $this->di('a', fn () => array_key_first(app(SimulasiService::class)->butir($s)));
         $this->post("/perencanaan/simulasi/$s->id", ['tambah' => $b, 'tambah_nilai' => 7])->assertSessionHasErrors('nilai_target');
         $this->post("/perencanaan/simulasi/$s->id", ['b' => [$b => ['nilai_target' => 5, 'anggaran' => 1000000]]])->assertSessionHasNoErrors();
