@@ -312,7 +312,17 @@
    [
     "08-asisten",
     "/ai/asisten",
-    "Asisten AI"
+    "Asisten AI",
+    [
+     [
+      "klik",
+      "text=Berapa stok pangan sekarang?"
+     ],
+     [
+      "tunggu",
+      "1500"
+     ]
+    ]
    ],
    [
     "09-notifikasi",
@@ -514,7 +524,7 @@
    ],
    [
     "02-papan",
-    "/mbg/papan",
+    "/mbg/papan?tanggal={tanggal}",
     "Papan produksi dan batas waktu konsumsi"
    ],
    [

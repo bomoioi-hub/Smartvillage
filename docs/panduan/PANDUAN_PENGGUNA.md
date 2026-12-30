@@ -164,7 +164,12 @@ Untuk membandingkan desa, buka Laporan, pilih jenis data, isi rentang tanggal, l
 
 | Modul | Dapat mengelola | Hanya melihat |
 |---|---|---|
+| Community Data Quality | - | Nilai Kualitas Data |
 | Data Referensi | - | Komoditas Pangan |
+| SDGs Desa | Versi Instrumen SDGs (verifikasi, setujui); Tujuan SDGs Desa (verifikasi, setujui); Indikator SDGs Desa (verifikasi, setujui); Target Desa (verifikasi, setujui) | Riwayat Penilaian SDGs |
+| IDM dan Indeks Desa | Jenis Indeks (verifikasi, setujui); Versi Metodologi (verifikasi, setujui); Dimensi Indeks (verifikasi, setujui); Pertanyaan dan Indikator (verifikasi, setujui) | Riwayat Penilaian Indeks |
+| Pemeringkatan Desa | Kawasan dan Kelompok Pembanding (verifikasi, setujui) | Hasil Pemeringkatan; Peringkat Desa |
+| AI Village Advisor | - | Daftar Rekomendasi; Skenario Tersimpan |
 | Smart Governance | - | Perangkat Desa; Statistik Penduduk; Arsip Layanan Surat; Permohonan Surat Online; Surat Masuk; Surat Keluar; Inventaris dan Aset Desa; Transparansi Anggaran; Agenda Desa; Berita dan Pengumuman; Galeri; Dokumen dan Regulasi |
 | Smart Farming | - | Kelompok Tani; Petani; Lahan Pertanian; Musim Tanam; Realisasi Panen; Sarana Produksi dan Biaya; Pemantauan Hama; Catatan Cuaca |
 | Ketahanan Pangan | - | Kebutuhan Pangan; Harga Pangan; Distribusi Pangan; Survei Konsumsi |
@@ -177,6 +182,7 @@ Untuk membandingkan desa, buka Laporan, pilih jenis data, isi rentang tanggal, l
 | Smart MBG | - | Dapur MBG / SPPG; Petugas Dapur; Pemasok Bahan; Menu; Komposisi Menu; Penerimaan Bahan; Aturan Keamanan Pangan; Produksi; Surat Jalan; Evaluasi Makanan |
 | Smart UMKM | - | Pelaku UMKM; Produk UMKM; Promosi; Penjualan dan Pesanan |
 | Smart GIS | - | Objek Peta |
+| API Integration Hub | - | Rujukan Sumber Data; Penyedia Layanan; Endpoint; Pemetaan Kolom; Jadwal Sinkronisasi; Riwayat Sinkronisasi; Riwayat Impor; Konflik Data |
 | Smart Infrastructure | - | Proyek Pembangunan; Progres dan Dokumentasi; Pengawasan dan Evaluasi |
 | Smart Complaint | - | Kategori Pengaduan; Pengaduan |
 | Smart IoT | - | Perangkat; Batas Ambang; Data Sensor; Rekap Harian Sensor |
@@ -200,7 +206,12 @@ Admin kecamatan membina desa di wilayahnya. Buka dasbor setiap pagi untuk meliha
 
 | Modul | Dapat mengelola | Hanya melihat |
 |---|---|---|
+| Community Data Quality | - | Nilai Kualitas Data |
 | Data Referensi | - | Komoditas Pangan |
+| SDGs Desa | Versi Instrumen SDGs (verifikasi, setujui); Tujuan SDGs Desa (verifikasi, setujui); Indikator SDGs Desa (verifikasi, setujui); Target Desa (verifikasi, setujui) | Riwayat Penilaian SDGs |
+| IDM dan Indeks Desa | Jenis Indeks (verifikasi, setujui); Versi Metodologi (verifikasi, setujui); Dimensi Indeks (verifikasi, setujui); Pertanyaan dan Indikator (verifikasi, setujui) | Riwayat Penilaian Indeks |
+| Pemeringkatan Desa | Kawasan dan Kelompok Pembanding (verifikasi, setujui) | Hasil Pemeringkatan; Peringkat Desa |
+| AI Village Advisor | - | Daftar Rekomendasi; Skenario Tersimpan |
 | Smart Governance | - | Perangkat Desa; Statistik Penduduk; Arsip Layanan Surat; Permohonan Surat Online; Surat Masuk; Surat Keluar; Inventaris dan Aset Desa; Transparansi Anggaran; Agenda Desa; Berita dan Pengumuman; Galeri; Dokumen dan Regulasi |
 | Smart Farming | - | Kelompok Tani; Petani; Lahan Pertanian; Musim Tanam; Realisasi Panen; Sarana Produksi dan Biaya; Pemantauan Hama; Catatan Cuaca |
 | Ketahanan Pangan | - | Kebutuhan Pangan; Harga Pangan; Distribusi Pangan; Survei Konsumsi |
@@ -213,6 +224,7 @@ Admin kecamatan membina desa di wilayahnya. Buka dasbor setiap pagi untuk meliha
 | Smart MBG | - | Dapur MBG / SPPG; Petugas Dapur; Pemasok Bahan; Menu; Komposisi Menu; Penerimaan Bahan; Aturan Keamanan Pangan; Produksi; Surat Jalan; Evaluasi Makanan |
 | Smart UMKM | - | Pelaku UMKM; Produk UMKM; Promosi; Penjualan dan Pesanan |
 | Smart GIS | - | Objek Peta |
+| API Integration Hub | - | Rujukan Sumber Data; Penyedia Layanan; Endpoint; Pemetaan Kolom; Jadwal Sinkronisasi; Riwayat Sinkronisasi; Riwayat Impor; Konflik Data |
 | Smart Infrastructure | - | Proyek Pembangunan; Progres dan Dokumentasi; Pengawasan dan Evaluasi |
 | Smart Complaint | - | Kategori Pengaduan; Pengaduan |
 | Smart IoT | - | Perangkat; Batas Ambang; Data Sensor; Rekap Harian Sensor |
@@ -232,7 +244,13 @@ Untuk menyetujui, buka data dari pemberitahuan, baca rinciannya, lalu ubah statu
 
 | Modul | Dapat mengelola | Hanya melihat |
 |---|---|---|
+| Data Penduduk | Keluarga (verifikasi, setujui); Penduduk (verifikasi, setujui); Dokumen Penduduk (verifikasi, setujui) | - |
+| Community Data Quality | - | Nilai Kualitas Data; Temuan Validasi; Dugaan Duplikat; Kasus Kualitas Data |
 | Data Referensi | - | Komoditas Pangan |
+| SDGs Desa | - | Versi Instrumen SDGs; Tujuan SDGs Desa; Indikator SDGs Desa; Riwayat Penilaian SDGs; Target Desa |
+| IDM dan Indeks Desa | - | Jenis Indeks; Versi Metodologi; Dimensi Indeks; Pertanyaan dan Indikator; Riwayat Penilaian Indeks |
+| Pemeringkatan Desa | - | Kawasan dan Kelompok Pembanding; Hasil Pemeringkatan; Peringkat Desa |
+| AI Village Advisor | - | Daftar Rekomendasi; Skenario Tersimpan |
 | Smart Governance | Transparansi Anggaran (verifikasi, setujui); Agenda Desa (verifikasi, setujui); Berita dan Pengumuman (verifikasi, setujui); Galeri (verifikasi, setujui); Dokumen dan Regulasi (verifikasi, setujui) | Perangkat Desa; Statistik Penduduk; Arsip Layanan Surat; Permohonan Surat Online; Surat Masuk; Surat Keluar; Inventaris dan Aset Desa |
 | Smart Farming | - | Kelompok Tani; Petani; Lahan Pertanian; Musim Tanam; Realisasi Panen; Sarana Produksi dan Biaya; Pemantauan Hama; Catatan Cuaca |
 | Ketahanan Pangan | - | Kebutuhan Pangan; Harga Pangan; Distribusi Pangan; Survei Konsumsi |
@@ -245,6 +263,7 @@ Untuk menyetujui, buka data dari pemberitahuan, baca rinciannya, lalu ubah statu
 | Smart MBG | - | Dapur MBG / SPPG; Petugas Dapur; Pemasok Bahan; Menu; Komposisi Menu; Penerimaan Bahan; Aturan Keamanan Pangan; Produksi; Surat Jalan; Evaluasi Makanan |
 | Smart UMKM | Pelaku UMKM (verifikasi, setujui); Produk UMKM (verifikasi, setujui); Promosi (verifikasi, setujui); Penjualan dan Pesanan (verifikasi, setujui) | - |
 | Smart GIS | - | Objek Peta |
+| API Integration Hub | - | Rujukan Sumber Data |
 | Smart Infrastructure | Proyek Pembangunan (verifikasi, setujui); Progres dan Dokumentasi (verifikasi, setujui); Pengawasan dan Evaluasi (verifikasi, setujui) | - |
 | Smart Complaint | Kategori Pengaduan (verifikasi, setujui); Pengaduan (verifikasi, setujui) | - |
 | Smart IoT | - | Perangkat; Batas Ambang; Data Sensor; Rekap Harian Sensor |
@@ -262,7 +281,13 @@ Sekretaris desa mengelola berita, agenda, galeri, dan dokumen publik, serta memb
 
 | Modul | Dapat mengelola | Hanya melihat |
 |---|---|---|
+| Data Penduduk | Keluarga (tambah, edit, hapus, verifikasi, setujui); Penduduk (tambah, edit, hapus, verifikasi, setujui); Dokumen Penduduk (tambah, edit, hapus, verifikasi, setujui) | - |
+| Community Data Quality | - | Nilai Kualitas Data; Temuan Validasi; Dugaan Duplikat; Kasus Kualitas Data |
 | Data Referensi | - | Komoditas Pangan |
+| SDGs Desa | Versi Instrumen SDGs (tambah, edit); Tujuan SDGs Desa (tambah, edit); Indikator SDGs Desa (tambah, edit); Target Desa (tambah, edit) | Riwayat Penilaian SDGs |
+| IDM dan Indeks Desa | Jenis Indeks (tambah, edit); Versi Metodologi (tambah, edit); Dimensi Indeks (tambah, edit); Pertanyaan dan Indikator (tambah, edit) | Riwayat Penilaian Indeks |
+| Pemeringkatan Desa | - | Kawasan dan Kelompok Pembanding; Hasil Pemeringkatan; Peringkat Desa |
+| AI Village Advisor | - | Daftar Rekomendasi; Skenario Tersimpan |
 | Smart Governance | Transparansi Anggaran (tambah, edit, hapus, verifikasi, setujui); Agenda Desa (tambah, edit, hapus, verifikasi, setujui); Berita dan Pengumuman (tambah, edit, hapus, verifikasi, setujui); Galeri (tambah, edit, hapus, verifikasi, setujui); Dokumen dan Regulasi (tambah, edit, hapus, verifikasi, setujui) | Perangkat Desa; Statistik Penduduk; Arsip Layanan Surat; Permohonan Surat Online; Surat Masuk; Surat Keluar; Inventaris dan Aset Desa |
 | Smart Farming | - | Kelompok Tani; Petani; Lahan Pertanian; Musim Tanam; Realisasi Panen; Sarana Produksi dan Biaya; Pemantauan Hama; Catatan Cuaca |
 | Ketahanan Pangan | - | Kebutuhan Pangan; Harga Pangan; Distribusi Pangan; Survei Konsumsi |
@@ -275,6 +300,7 @@ Sekretaris desa mengelola berita, agenda, galeri, dan dokumen publik, serta memb
 | Smart MBG | - | Dapur MBG / SPPG; Petugas Dapur; Pemasok Bahan; Menu; Komposisi Menu; Penerimaan Bahan; Aturan Keamanan Pangan; Produksi; Surat Jalan; Evaluasi Makanan |
 | Smart UMKM | - | Pelaku UMKM; Produk UMKM; Promosi; Penjualan dan Pesanan |
 | Smart GIS | Objek Peta (tambah, edit) | - |
+| API Integration Hub | - | Rujukan Sumber Data |
 | Smart Infrastructure | Proyek Pembangunan (tambah, edit); Progres dan Dokumentasi (tambah, edit); Pengawasan dan Evaluasi (tambah, edit) | - |
 | Smart Complaint | Kategori Pengaduan (tambah, edit, hapus, verifikasi, setujui); Pengaduan (tambah, edit, hapus, verifikasi, setujui) | - |
 | Smart IoT | - | Perangkat; Batas Ambang; Data Sensor; Rekap Harian Sensor |
@@ -290,6 +316,8 @@ Kaur pemerintahan memantau data aparatur, statistik penduduk, dan arsip surat ya
 
 | Modul | Dapat mengelola | Hanya melihat |
 |---|---|---|
+| Data Penduduk | Keluarga (tambah, edit); Penduduk (tambah, edit); Dokumen Penduduk (tambah, edit) | - |
+| Community Data Quality | - | Nilai Kualitas Data; Temuan Validasi; Dugaan Duplikat; Kasus Kualitas Data |
 | Smart Governance | Transparansi Anggaran (tambah, edit); Agenda Desa (tambah, edit); Berita dan Pengumuman (tambah, edit); Galeri (tambah, edit); Dokumen dan Regulasi (tambah, edit) | Perangkat Desa; Statistik Penduduk; Arsip Layanan Surat; Permohonan Surat Online; Surat Masuk; Surat Keluar; Inventaris dan Aset Desa |
 | Smart Education | - | Sekolah; Data Kelas (Agregat); Jadwal Distribusi MBG |
 | Smart GIS | Objek Peta (tambah, edit) | - |
@@ -322,6 +350,10 @@ Kaur perencanaan mencatat proyek pembangunan, progres fisik, dokumentasi foto, s
 | Modul | Dapat mengelola | Hanya melihat |
 |---|---|---|
 | Data Referensi | - | Komoditas Pangan |
+| SDGs Desa | Versi Instrumen SDGs (tambah, edit); Tujuan SDGs Desa (tambah, edit); Indikator SDGs Desa (tambah, edit); Target Desa (tambah, edit) | Riwayat Penilaian SDGs |
+| IDM dan Indeks Desa | Jenis Indeks (tambah, edit); Versi Metodologi (tambah, edit); Dimensi Indeks (tambah, edit); Pertanyaan dan Indikator (tambah, edit) | Riwayat Penilaian Indeks |
+| Pemeringkatan Desa | - | Kawasan dan Kelompok Pembanding; Hasil Pemeringkatan; Peringkat Desa |
+| AI Village Advisor | - | Daftar Rekomendasi; Skenario Tersimpan |
 | Smart Governance | Agenda Desa (tambah, edit) | Perangkat Desa; Statistik Penduduk; Arsip Layanan Surat; Permohonan Surat Online; Surat Masuk; Surat Keluar; Inventaris dan Aset Desa; Transparansi Anggaran; Berita dan Pengumuman; Galeri; Dokumen dan Regulasi |
 | Smart Farming | - | Kelompok Tani; Petani; Lahan Pertanian; Musim Tanam; Realisasi Panen; Sarana Produksi dan Biaya; Pemantauan Hama; Catatan Cuaca |
 | Smart GIS | Objek Peta (tambah, edit) | - |
@@ -369,7 +401,13 @@ Urutan pengisian yang disarankan untuk desa baru adalah identitas desa, akun pet
 
 | Modul | Dapat mengelola | Hanya melihat |
 |---|---|---|
+| Data Penduduk | Keluarga (tambah, edit, hapus, verifikasi, setujui); Penduduk (tambah, edit, hapus, verifikasi, setujui); Dokumen Penduduk (tambah, edit, hapus, verifikasi, setujui) | - |
+| Community Data Quality | - | Nilai Kualitas Data; Temuan Validasi; Dugaan Duplikat; Kasus Kualitas Data |
 | Data Referensi | - | Komoditas Pangan |
+| SDGs Desa | Versi Instrumen SDGs (tambah, edit); Tujuan SDGs Desa (tambah, edit); Indikator SDGs Desa (tambah, edit); Target Desa (tambah, edit) | Riwayat Penilaian SDGs |
+| IDM dan Indeks Desa | Jenis Indeks (tambah, edit); Versi Metodologi (tambah, edit); Dimensi Indeks (tambah, edit); Pertanyaan dan Indikator (tambah, edit) | Riwayat Penilaian Indeks |
+| Pemeringkatan Desa | - | Kawasan dan Kelompok Pembanding; Hasil Pemeringkatan; Peringkat Desa |
+| AI Village Advisor | - | Daftar Rekomendasi; Skenario Tersimpan |
 | Smart Governance | Transparansi Anggaran (tambah, edit, hapus, verifikasi, setujui); Agenda Desa (tambah, edit, hapus, verifikasi, setujui); Berita dan Pengumuman (tambah, edit, hapus, verifikasi, setujui); Galeri (tambah, edit, hapus, verifikasi, setujui); Dokumen dan Regulasi (tambah, edit, hapus, verifikasi, setujui) | Perangkat Desa; Statistik Penduduk; Arsip Layanan Surat; Permohonan Surat Online; Surat Masuk; Surat Keluar; Inventaris dan Aset Desa |
 | Smart Farming | Kelompok Tani (tambah, edit, hapus, verifikasi, setujui); Petani (tambah, edit, hapus, verifikasi, setujui); Lahan Pertanian (tambah, edit, hapus, verifikasi, setujui); Musim Tanam (tambah, edit, hapus, verifikasi, setujui); Realisasi Panen (tambah, edit, hapus, verifikasi, setujui); Sarana Produksi dan Biaya (tambah, edit, hapus, verifikasi, setujui); Pemantauan Hama (tambah, edit, hapus, verifikasi, setujui); Catatan Cuaca (tambah, edit, hapus, verifikasi, setujui) | - |
 | Ketahanan Pangan | Kebutuhan Pangan (tambah, edit, hapus, verifikasi, setujui); Harga Pangan (tambah, edit, hapus, verifikasi, setujui); Distribusi Pangan (tambah, edit, hapus, verifikasi, setujui); Survei Konsumsi (tambah, edit, hapus, verifikasi, setujui) | - |
@@ -382,6 +420,7 @@ Urutan pengisian yang disarankan untuk desa baru adalah identitas desa, akun pet
 | Smart MBG | - | Dapur MBG / SPPG; Petugas Dapur; Pemasok Bahan; Menu; Komposisi Menu; Penerimaan Bahan; Aturan Keamanan Pangan; Produksi; Surat Jalan; Evaluasi Makanan |
 | Smart UMKM | Pelaku UMKM (tambah, edit, hapus, verifikasi, setujui); Produk UMKM (tambah, edit, hapus, verifikasi, setujui); Promosi (tambah, edit, hapus, verifikasi, setujui); Penjualan dan Pesanan (tambah, edit, hapus, verifikasi, setujui) | - |
 | Smart GIS | Objek Peta (tambah, edit, hapus, verifikasi, setujui) | - |
+| API Integration Hub | - | Rujukan Sumber Data |
 | Smart Infrastructure | Proyek Pembangunan (tambah, edit, hapus, verifikasi, setujui); Progres dan Dokumentasi (tambah, edit, hapus, verifikasi, setujui); Pengawasan dan Evaluasi (tambah, edit, hapus, verifikasi, setujui) | - |
 | Smart Complaint | Kategori Pengaduan (tambah, edit, hapus, verifikasi, setujui); Pengaduan (tambah, edit, hapus, verifikasi, setujui) | - |
 | Smart IoT | Perangkat (tambah, edit, hapus, verifikasi, setujui); Batas Ambang (tambah, edit, hapus, verifikasi, setujui) | Data Sensor; Rekap Harian Sensor |
@@ -429,7 +468,9 @@ Buka menu Agenda Desa, tekan Tambah, lalu isi Judul dan Mulai. Isian Selesai, Lo
 
 #### Berita dan Pengumuman
 
-Buka menu Berita dan Pengumuman, tekan Tambah, lalu isi Jenis, Judul, Isi, Tanggal terbit, dan Status. Isian Gambar boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+Buka menu Berita dan Pengumuman, tekan Tambah, lalu isi Jenis, Judul, Isi, Tanggal terbit, dan Status. Isian Kategori, Ringkasan, Gambar, Penulis, dan Berita utama boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+**Ringkasan.** Satu kalimat untuk halaman depan. Bila kosong, awal isi berita dipakai. **Status.** Berita dan pengumuman yang terbit tampil di portal desa dan Portal Berita Desa. **Berita utama.** Didahulukan di halaman depan Portal Berita Desa.
 
 #### Galeri
 

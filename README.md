@@ -98,6 +98,12 @@ Integrasinya satu arah dan hanya membaca. Lihat [docs/OPENSID_INTEGRATION.md](do
 
 Peta desa dan peta status dijelaskan di [docs/GIS.md](docs/GIS.md).
 
+## Portal publik desa
+
+Setiap desa memiliki halaman publik berisi profil, berita, agenda, layanan, statistik, transparansi anggaran, pasar desa, peta, dan pengaduan. Data penduduk hanya tampil sebagai jumlah.
+
+![Beranda desa](docs/screenshots/29-beranda-desa.png)
+
 ## Portal Berita Desa
 
 Halaman `/berita` menggabungkan berita dan pengumuman terbit dari semua desa aktif, dengan kategori, pencarian, saringan desa, dan RSS. Halaman ini dapat dibaca tanpa akun. Lihat [docs/PORTAL_BERITA.md](docs/PORTAL_BERITA.md).
@@ -114,7 +120,7 @@ NIK, nomor KK, dan kunci API dienkripsi. Lihat [docs/SECURITY.md](docs/SECURITY.
 
 ## Tangkapan layar
 
-Semua gambar berasal dari aplikasi yang berjalan dengan data rekaan. Angkanya bukan data desa sungguhan.
+Semua gambar diambil dari aplikasi v1.2.0 yang berjalan dengan data rekaan. Angkanya bukan data desa sungguhan. Klik gambar untuk memperbesar, dan lihat [seluruh tangkapan layar](docs/SCREENSHOTS.md) pada satu halaman.
 
 <table>
 <tr>
@@ -171,10 +177,14 @@ Semua gambar berasal dari aplikasi yang berjalan dengan data rekaan. Angkanya bu
 </tr>
 <tr>
 <td width="50%" align="center" valign="top"><a href="docs/screenshots/27-settings.png"><img src="docs/screenshots/27-settings.png" alt="Pengaturan"></a><br><sub>Pengaturan</sub></td>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/28-portal-berita.png"><img src="docs/screenshots/28-portal-berita.png" alt="Portal Berita Desa"></a><br><sub>Portal Berita Desa</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/29-beranda-desa.png"><img src="docs/screenshots/29-beranda-desa.png" alt="Beranda desa"></a><br><sub>Beranda desa</sub></td>
 </tr>
 </table>
 
-<details><summary>Modul pelayanan, pangan, ekonomi, dan kesehatan, dari v1.0.0</summary>
+<details><summary>Modul pelayanan, pangan, ekonomi, kesehatan, dan tampilan ponsel</summary>
 
 ### Portal publik
 
