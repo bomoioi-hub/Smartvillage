@@ -14,6 +14,7 @@ Aplikasi memakai dua basis data MySQL 8 pada satu server. `smart_village_master`
 | `2026_12_30_002300` | Lingkup, hasil, dan baris peringkat |
 | `2026_12_30_002400` | Rekomendasi dan skenario |
 | `2026_12_30_002500` | Penyedia, endpoint, kunci, pemetaan, pekerjaan, log, impor, dan konflik |
+| `2026_12_31_000100` | Kategori, ringkasan, penulis, dan tanda utama pada berita |
 
 Semua migrasi bersifat menambah.
 

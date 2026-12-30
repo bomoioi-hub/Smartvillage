@@ -915,11 +915,15 @@ erDiagram
   berita {
     bigint id PK
     enum jenis
+    enum kategori
     varchar judul
+    varchar ringkasan
     text isi
     varchar gambar
+    varchar penulis
     date terbit_pada
     enum status
+    tinyint utama
   }
   galeri {
     bigint id PK

@@ -24,6 +24,10 @@ Buat penilaian untuk satu tahun, isi nilainya beserta sumber, dan ajukan verifik
 
 AI Village Advisor mengurutkan kesenjangan terbesar. Terima, tunda, atau tolak setiap usulan. Pada Simulasi Pembangunan, pilih jangka waktu dan status sasaran untuk melihat indikator yang perlu ditingkatkan.
 
+## Menerbitkan berita
+
+Berita yang berstatus terbit tampil di portal desa dan [Portal Berita Desa](PORTAL_BERITA.md).
+
 ## Mencetak laporan
 
 Menu Laporan menyediakan PDF, Excel, CSV, dan tampilan cetak. Setiap laporan memuat identitas desa, kode wilayah, sumber, metodologi, tanggal, petugas, dan ruang tanda tangan kosong. Aplikasi tidak menambahkan tanda tangan atau stempel.

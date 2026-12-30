@@ -111,3 +111,7 @@ Gambar dapat dibuat ulang dengan `scripts/pengembang/tangkapan-rilis.mjs`.
 ## Pengaturan
 
 ![Pengaturan](screenshots/27-settings.png)
+
+## Portal Berita Desa
+
+![Portal Berita Desa](screenshots/28-portal-berita.png)

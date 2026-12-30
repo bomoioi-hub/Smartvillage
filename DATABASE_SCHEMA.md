@@ -1589,18 +1589,22 @@ Berita dan Pengumuman.
 | id | bigint unsigned | tidak |  |
 | village_id | bigint unsigned | tidak | smart_village_master.villages.id |
 | jenis | enum('berita','pengumuman','potensi') | tidak |  |
+| kategori | enum('umum','pemerintahan','pembangunan','pertanian','ekonomi','kesehatan','pendidikan','lingkungan','sosial_budaya') | tidak |  |
 | judul | varchar(190) | tidak |  |
+| ringkasan | varchar(190) | ya |  |
 | isi | text | tidak |  |
 | gambar | varchar(190) | ya |  |
+| penulis | varchar(190) | ya |  |
 | terbit_pada | date | tidak |  |
 | status | enum('draf','terbit') | tidak |  |
+| utama | tinyint(1) | tidak |  |
 | created_by | bigint unsigned | ya |  |
 | updated_by | bigint unsigned | ya |  |
 | created_at | timestamp | ya |  |
 | updated_at | timestamp | ya |  |
 | deleted_at | timestamp | ya |  |
 
-Indeks: INDEX (created_by), INDEX (village_id, status), INDEX (village_id, terbit_pada), PRIMARY (id).
+Indeks: INDEX (created_by), INDEX (village_id, status), INDEX (village_id, terbit_pada), INDEX (status, terbit_pada), PRIMARY (id).
 
 ### galeri
 

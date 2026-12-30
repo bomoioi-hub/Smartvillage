@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BeritaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InstallController;
 use App\Http\Controllers\LaporanController;
@@ -24,6 +25,10 @@ Route::get('media/{p}', fn (string $p) => Storage::disk('public')->exists($p) ? 
 
 // Identitas aplikasi dan institusi penggagas, terbuka untuk umum
 Route::get('tentang', [TentangController::class, 'index'])->name('tentang');
+
+// Portal berita gabungan semua desa aktif
+Route::get('berita', [BeritaController::class, 'index'])->name('berita');
+Route::get('berita/rss', [BeritaController::class, 'rss'])->name('berita.rss');
 
 // Portal publik
 Route::get('/', [P::class, 'pilih'])->name('beranda');

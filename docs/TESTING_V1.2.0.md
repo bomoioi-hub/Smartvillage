@@ -1,15 +1,15 @@
 # Hasil pengujian v1.2.0
 
-Dijalankan 30 Desember 2026 di Ubuntu Linux dengan PHP 8.3, MySQL 8.0.46, dan Python 3. Semua data rekaan.
+Dijalankan 30 dan 31 Desember 2026 di Ubuntu Linux dengan PHP 8.3, MySQL 8.0.46, dan Python 3. Semua data rekaan.
 
 | Pengujian | Hasil |
 |---|---|
-| PHPUnit | 165 tes lolos, 0 gagal. 162 berjalan bersama basis data OpenSID tiruan, dan 3 tes layanan AI dijalankan terpisah dengan layanan Python menyala |
+| PHPUnit | 171 tes lolos, 0 gagal, dengan basis data OpenSID tiruan dan layanan Python menyala |
 | pytest layanan AI | 6 tes lolos |
-| Pembaruan dari v1.0.0 | Delapan migrasi berhasil. Jumlah baris 113 tabel lama diperiksa, dan hanya lima tabel sistem yang bertambah |
+| Pembaruan dari v1.0.0 | Delapan migrasi 30 Desember berhasil. Migrasi portal berita sesudahnya hanya dicoba pada data demo v1.2.0. Jumlah baris 113 tabel lama diperiksa, dan hanya lima tabel sistem yang bertambah |
 | Impor `demo.sql` | Berhasil pada basis data kosong. Enkripsi ulang dan sidik NIK sesuai kunci setempat |
 | Referensi wilayah | 91.599 baris dimuat dalam sekitar 8 detik |
-| Tampilan | 27 halaman dibuka di Chromium tanpa galat HTTP dan JavaScript. Sepuluh halaman diperiksa pada lebar 390 piksel |
+| Tampilan | 28 halaman dibuka di Chromium tanpa galat HTTP dan JavaScript. Sepuluh halaman diperiksa pada lebar 390 piksel |
 | `composer audit` | Tidak ada celah yang diketahui |
 
 ## Bug yang ditemukan dan diperbaiki

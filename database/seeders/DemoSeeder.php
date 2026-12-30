@@ -213,8 +213,19 @@ class DemoSeeder extends Seeder
             G\Agenda::create(['judul' => $jd, 'mulai' => $this->kini->copy()->addDays($h)->setTime(9, 0), 'selesai' => $this->kini->copy()->addDays($h)->setTime(12, 0), 'lokasi' => $lk, 'penyelenggara' => 'Pemerintah desa', 'publik' => $h > 0]);
         }
         foreach ([['berita', 'Panen padi bersama kelompok tani', 'Kelompok tani melaksanakan panen padi bersama. Hasilnya dicatat pada aplikasi desa dan sebagian disimpan di lumbung pangan sebagai cadangan.'], ['pengumuman', 'Jadwal pelayanan akhir tahun', 'Kantor desa tetap melayani warga pada jam kerja. Layanan tutup pada hari libur nasional.'], ['potensi', 'Pertanian padi dan jagung', 'Lahan sawah desa cocok untuk padi dan jagung dengan pola tanam dua sampai tiga kali setahun.']] as $i => [$jn, $jd, $is]) {
-            G\Berita::create(['jenis' => $jn, 'judul' => $jd, 'isi' => $is.' (Data demo)', 'terbit_pada' => $this->hari($i * 9 + 2), 'status' => 'terbit']);
+            G\Berita::create(['jenis' => $jn, 'judul' => $jd, 'isi' => $is.' (Data demo)', 'kategori' => $jn === 'berita' ? 'pertanian' : 'umum', 'terbit_pada' => $this->hari($i * 9 + 2), 'status' => 'terbit']);
         }
+        $kabar = [
+            ['pembangunan', 'Perbaikan jalan dusun memasuki tahap akhir', 'Pekerjaan perkerasan jalan dusun hampir selesai. Warga diminta berhati-hati saat melintas sampai rambu dilepas.'],
+            ['kesehatan', 'Posyandu membuka layanan timbang balita', 'Kader posyandu melayani penimbangan balita dan pemeriksaan ibu hamil. Warga diminta membawa buku KIA.'],
+            ['ekonomi', 'Pelaku UMKM belajar mencatat penjualan harian', 'Pelatihan membahas pencatatan penjualan dan stok memakai ponsel. Peserta berlatih dengan contoh usahanya sendiri.'],
+            ['lingkungan', 'Warga membersihkan saluran air sebelum musim hujan', 'Gotong royong dilakukan di sepanjang saluran utama supaya air tidak meluap ke permukiman.'],
+            ['pendidikan', 'Perpustakaan desa menambah jam buka sore', 'Jam buka tambahan disediakan supaya anak sekolah dapat meminjam buku setelah pelajaran selesai.'],
+            ['pemerintahan', 'Musyawarah desa membahas prioritas tahun depan', 'Perangkat desa, BPD, dan perwakilan warga membahas usulan kegiatan yang dikumpulkan dari setiap dusun.'],
+            ['sosial_budaya', 'Pemuda desa berlatih tari untuk pentas akhir tahun', 'Latihan berlangsung di balai desa dan terbuka bagi warga yang ingin bergabung.'],
+        ];
+        [$kt, $jd, $is] = $kabar[$j % count($kabar)];
+        G\Berita::create(['jenis' => 'berita', 'kategori' => $kt, 'judul' => $jd, 'ringkasan' => strtok($is, '.').'.', 'isi' => $is.' (Data demo)', 'penulis' => 'Tim informasi desa', 'terbit_pada' => $this->hari($j % 7), 'status' => 'terbit', 'utama' => $j < 2]);
         foreach ([
             ['persyaratan_layanan', 'Persyaratan Surat Keterangan Usaha', 'Pemohon membawa KTP dan Kartu Keluarga asli beserta salinannya. Pemohon menyerahkan surat pengantar RT dan RW serta foto tempat usaha. Permohonan surat keterangan usaha diajukan di loket pelayanan atau melalui layanan mandiri OpenSID. Surat selesai paling lama dua hari kerja dan tidak dipungut biaya.'],
             ['persyaratan_layanan', 'Persyaratan Surat Keterangan Domisili', 'Persyaratan surat domisili adalah KTP dan Kartu Keluarga, surat pengantar RT dan RW, serta bukti menempati rumah. Surat keterangan domisili berlaku enam bulan dan tidak dipungut biaya.'],

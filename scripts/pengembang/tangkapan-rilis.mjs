@@ -1,4 +1,4 @@
-// Mengambil 27 tangkapan layar v1.2.0 dari aplikasi yang sedang berjalan dengan data demo rekaan.
+// Mengambil 28 tangkapan layar v1.2.0 dari aplikasi yang sedang berjalan dengan data demo rekaan.
 // Pemakaian: SV_URL=http://localhost/smart-village SV_AKUN=admin SV_SANDI=... node scripts/pengembang/tangkapan-rilis.mjs [nomor ...]
 // SV_BERKAS berisi alamat rincian yang nomornya bergantung pada data, misalnya {"kasus":3,"skenario":1,"sdgs":1,"indeks":4}.
 import fs from 'node:fs';
@@ -18,6 +18,7 @@ const H = [
   ['19-ai-recommendation', '/perencanaan/rekomendasi', 'desa', 1200], ['20-scenario-simulation', `/perencanaan/simulasi/${id.skenario}`, 'desa', 1300],
   ['21-api-management', '/integrasi', 'nasional', 1200], ['22-api-synchronization', '/integrasi/sinkronisasi', 'nasional', 1000], ['23-gis-map', '/gis/status', 'nasional', 1100],
   ['24-laporan', '/laporan', 'desa', 1100], ['25-user-management', '/sistem/pengguna', 'nasional'], ['26-audit-log', '/sistem/audit', 'nasional'], ['27-settings', '/sistem/pengaturan', 'nasional', 1100],
+  ['28-portal-berita', '/berita', 'tamu', 1300],
 ].filter(([n]) => !pilih.length || pilih.includes(n.slice(0, 2)));
 const br = await chromium.launch({ executablePath: process.env.CHROME || undefined, proxy: process.env.PROKSI ? { server: process.env.PROKSI, bypass: 'localhost,127.0.0.1' } : undefined });
 await Promise.all(['tamu', 'nasional', 'desa'].map(async (cakupan) => {

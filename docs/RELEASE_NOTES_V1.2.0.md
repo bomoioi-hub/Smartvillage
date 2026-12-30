@@ -10,6 +10,8 @@ Master wilayah nasional memuat referensi Keputusan Menteri Dalam Negeri Nomor 30
 
 SDGs Desa tersedia dalam instrumen 18 tujuan tahun 2020 dan kerangka 17 tujuan tahun 2025. IDM disimpan sebagai data historis, sedangkan status terbaru memakai Indeks Desa menurut Permendesa PDTT Nomor 9 Tahun 2024. Pemeringkatan, AI Village Advisor, simulasi, API Integration Hub, peta status, dan 13 laporan gabungan memakai data tersebut.
 
+Portal Berita Desa mengumpulkan berita dan pengumuman dari semua desa pada satu halaman publik.
+
 ## Yang perlu diketahui
 
 Skor internal bukan skor resmi pemerintah. Rumus resmi SDGs dan API publik Kemendesa tidak ditemukan. Target indikator SDGs berasal dari sumber sekunder, dan indikator kerangka 2025 belum terisi. Kode wilayah berasal dari transkripsi komunitas. AI Village Advisor berbasis aturan, bukan model bahasa.

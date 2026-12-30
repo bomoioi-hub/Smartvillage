@@ -29,7 +29,8 @@ return ['key' => 'governance', 'nama' => 'Smart Governance', 'ikon' => 'bank', '
         'judul' => 'str|Judul|!*', 'mulai' => 'datetime|Mulai|!*', 'selesai' => 'datetime|Selesai|*', 'lokasi' => 'str|Lokasi|*', 'penyelenggara' => 'str|Penyelenggara|', 'keterangan' => 'text|Keterangan|', 'publik' => 'bool|Tampil di portal|*?|1',
     ]],
     'berita' => ['label' => 'Berita dan Pengumuman', 'ikon' => 'newspaper', 'judul' => 'judul', 'tanggal' => 'terbit_pada', 'fields' => [
-        'jenis' => 'enum:berita,pengumuman,potensi|Jenis|!*?|berita', 'judul' => 'str|Judul|!*', 'isi' => 'text|Isi|!', 'gambar' => 'image|Gambar|', 'terbit_pada' => 'date|Tanggal terbit|!*', 'status' => 'enum:draf,terbit|Status|!*?|draf',
+        'jenis' => 'enum:berita,pengumuman,potensi|Jenis|!*?|berita', 'kategori' => 'enum:umum,pemerintahan,pembangunan,pertanian,ekonomi,kesehatan,pendidikan,lingkungan,sosial_budaya|Kategori|*?|umum', 'judul' => 'str|Judul|!*', 'ringkasan' => 'str|Ringkasan|||Satu kalimat untuk halaman depan. Bila kosong, awal isi berita dipakai.', 'isi' => 'text|Isi|!', 'gambar' => 'image|Gambar|', 'penulis' => 'str|Penulis|', 'terbit_pada' => 'date|Tanggal terbit|!*', 'status' => 'enum:draf,terbit|Status|!*?|draf|Berita dan pengumuman yang terbit tampil di portal desa dan Portal Berita Desa.',
+        'utama' => 'bool|Berita utama|*?|0|Didahulukan di halaman depan Portal Berita Desa.',
     ]],
     'galeri' => ['label' => 'Galeri', 'ikon' => 'images', 'judul' => 'judul', 'fields' => [
         'judul' => 'str|Judul|!*', 'foto' => 'image|Foto|!', 'keterangan' => 'str|Keterangan|*',

@@ -2,7 +2,7 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan nomor versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
-## [1.2.0] - 2026-12-30
+## [1.2.0] - Belum dirilis
 
 ### Added
 
@@ -14,6 +14,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan no
 - AI Village Advisor berbasis aturan dan simulasi pembangunan.
 - API Integration Hub dengan konektor BMKG dan BPS serta impor data resmi.
 - Rekonsiliasi data perorangan OpenSID yang memerlukan izin dan dasar otorisasi.
+- Portal Berita Desa yang menggabungkan berita semua desa, dengan kategori, berita utama, pencarian, dan RSS.
 - Dasbor kinerja, peta status desa, dan 13 laporan gabungan.
 
 ### Improved
