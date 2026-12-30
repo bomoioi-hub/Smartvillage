@@ -128,7 +128,7 @@ class LaporanController extends Controller
         $filter = collect($r->filterFields())->filter(fn ($f, $n) => $req->filled($n))->map(fn ($f, $n) => $f->label.': '.($f->is('fk') ? '#'.$req->input($n) : Field::optionLabel((string) $req->input($n))))->implode(', ');
 
         return ['desa' => $v, 'meta' => array_filter([
-            'Judul' => 'Laporan '.$r->label(), 'Desa' => $v?->name ?? 'Konsolidasi '.count($this->t->ids()).' desa', 'Kecamatan' => $sil['kecamatan'] ?? null, 'Kabupaten' => $sil['kabupaten'] ?? null, 'Provinsi' => $sil['provinsi'] ?? null,
+            'Judul' => 'Laporan '.$r->label(), 'Desa' => $v?->name ?? 'Konsolidasi '.count($this->t->ids()).' desa', 'Kode Kemendagri' => $v?->region->code, 'Kecamatan' => $sil['kecamatan'] ?? null, 'Kabupaten' => $sil['kabupaten'] ?? null, 'Provinsi' => $sil['provinsi'] ?? null,
             'Periode' => $periode, 'Filter' => $filter, 'Tanggal cetak' => Format::waktu(now()), 'Dicetak oleh' => auth()->user()->name, 'Sumber data' => $r->mirror() ? 'OpenSID, disalin melalui sinkronisasi Smart Village AI' : 'Basis data Smart Village AI, modul '.$this->mm->get($r->module)['nama'],
         ])];
     }
