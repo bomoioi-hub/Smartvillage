@@ -10,6 +10,6 @@
 <link rel="stylesheet" href="{{ asset('aset/vendor/icons/bootstrap-icons.min.css') }}">
 <link rel="stylesheet" href="{{ asset('aset/vendor/sweetalert2.min.css') }}">
 @stack('gaya')
-<link rel="stylesheet" href="{{ asset('aset/css/app.css') }}?v={{ config('smartvillage.versi') }}">
+<link rel="stylesheet" href="{{ asset('aset/css/app.css') }}?v={{ filemtime(public_path('aset/css/app.css')) }}">
 <style>:root{--sv:{{ $w }};--sv-rgb:{{ "$mr,$mg,$mb" }};--sv-teks:{{ ($mr * .299 + $mg * .587 + $mb * .114) > 165 ? '#10201c' : '#fff' }}}</style>
 <script nonce="{{ app('csp.nonce') }}">document.documentElement.dataset.bsTheme=localStorage.getItem('tema')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')</script>

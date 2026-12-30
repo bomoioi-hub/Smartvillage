@@ -111,15 +111,18 @@
   const grafik = new Map();
   const satuan = (s, v) => v == null ? '-' : s === 'Rp' ? SV.rupiah(v) : SV.angka(v) + (s ? ' ' + s : '');
   const ringkas = v => Math.abs(v) >= 1e9 ? SV.angka(v / 1e9) + ' M' : Math.abs(v) >= 1e6 ? SV.angka(v / 1e6) + ' jt' : Math.abs(v) >= 1e4 ? SV.angka(v / 1e3) + ' rb' : SV.angka(v);
+  // Warna aksen instansi sebagai heksadesimal, supaya dapat diberi transparansi di kanvas.
+  const aksen = () => { const k = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), s = document.createElement('i'); s.style.color = 'var(--teks-aksen)'; document.body.append(s); k.fillStyle = getComputedStyle(s).color; s.remove(); k.fillRect(0, 0, 1, 1); return '#' + [...k.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join(''); };
   SV.grafik = (el, d) => {
     grafik.get(el)?.destroy();
     const w = i => css('--s' + (i % 8 + 1)), garis = css('--garis'), redup = css('--redup'), kartu = css('--kartu');
+    const utama = aksen();
     const donat = d.tipe === 'doughnut';
     const seri = d.seri || [{ nama: d.judul || '', nilai: d.nilai }];
     const radar = d.tipe === 'radar';
     if (d.tipe === 'gauge') {
       const v = Math.max(0, Math.min(100, +d.nilai[0] || 0));
-      grafik.set(el, new Chart(el, { type: 'doughnut', data: { labels: [d.judul || 'Nilai', 'Sisa'], datasets: [{ data: [v, 100 - v], backgroundColor: [w(0), garis], borderWidth: 0 }] },
+      grafik.set(el, new Chart(el, { type: 'doughnut', data: { labels: [d.judul || 'Nilai', 'Sisa'], datasets: [{ data: [v, 100 - v], backgroundColor: [utama, garis], borderWidth: 0 }] },
         options: { maintainAspectRatio: false, rotation: -90, circumference: 180, cutout: '74%', animation: { duration: 250 }, plugins: { legend: { display: false }, tooltip: { enabled: false } } },
         plugins: [{ id: 'angka', afterDraw: c => { const { ctx, chartArea: a } = c; ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = css('--bs-body-color') || redup; ctx.font = '600 28px ' + getComputedStyle(document.body).fontFamily; ctx.fillText(SV.angka(d.nilai[0]), (a.left + a.right) / 2, a.top + (a.bottom - a.top) * .8); ctx.restore(); } }] }));
       el._d = d;
@@ -127,9 +130,9 @@
     }
     const datar = d.label.length > 0 && !donat && d.tipe === 'bar' && !d.tegak && Math.max(...d.label.map(l => String(l).length)) > 14;
     const set = seri.map((s, i) => {
-      const c = s.warna ? css(s.warna) : w(i);
+      const c = s.warna ? css(s.warna) : seri.length === 1 ? utama : w(i);
       if (donat) return { data: s.nilai, backgroundColor: s.nilai.map((_, k) => w(k)), borderColor: kartu, borderWidth: 2 };
-      if (d.tipe === 'bar' && !s.garis) return { label: s.nama, data: s.nilai, backgroundColor: c, borderRadius: 4, maxBarThickness: 34 };
+      if (d.tipe === 'bar' && !s.garis) return { label: s.nama, data: s.nilai, backgroundColor: d.sorot == null ? c : s.nilai.map((_, k) => k === d.sorot ? c : redup + '70'), borderRadius: 4, maxBarThickness: 34 };
       if (radar) return { label: s.nama, data: s.nilai, borderColor: c, backgroundColor: c + '22', borderWidth: 2, pointRadius: 3, pointBackgroundColor: c, spanGaps: true };
       return { label: s.nama, data: s.nilai, borderColor: c, backgroundColor: c + '22', borderWidth: s.tipis ? 1 : 2, borderDash: s.putus ? [5, 4] : [], pointRadius: s.titik ? 4 : 0, pointHoverRadius: 5, pointBackgroundColor: c, cubicInterpolationMode: 'monotone', fill: s.isi ?? (d.tipe === 'area' ? 'origin' : false), spanGaps: true };
     });

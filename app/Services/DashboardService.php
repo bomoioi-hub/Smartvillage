@@ -86,7 +86,7 @@ class DashboardService
         $add = function (string $id, string $judul, string $tipe, callable $f, string $sat = '') use (&$g) {
             if ($this->boleh($id)) {
                 [$l, $v] = $f();
-                $g[] = ['judul' => $judul, 'tipe' => $tipe, 'label' => $l, 'nilai' => $v, 'satuan' => $sat, 'kosong' => array_sum($v) == 0];
+                $g[] = ['judul' => $judul, 'tipe' => $tipe, 'label' => $l, 'nilai' => $v, 'satuan' => $sat, 'kosong' => array_sum($v) == 0] + ($tipe === 'bar' && count($v) === 12 ? ['sorot' => 11] : []);
             }
         };
         $add('farming.panen', 'Produksi panen per bulan (kg)', 'bar', fn () => $this->bulanan('farming.panen', 'tanggal', 'sum(jumlah_kg)'), 'kg');
@@ -100,7 +100,7 @@ class DashboardService
         }, 'kg');
         $add('complaints.pengaduan', 'Status pengaduan', 'doughnut', fn () => $this->kelompok('complaints.pengaduan', 'status'), 'aduan');
         $add('infrastructure.proyek', 'Status proyek pembangunan', 'doughnut', fn () => $this->kelompok('infrastructure.proyek', 'status'), 'proyek');
-        $add('umkm.umkm', 'UMKM menurut kategori', 'bar', fn () => $this->kelompok('umkm.umkm', 'kategori'), 'usaha');
+        $add('umkm.umkm', 'UMKM menurut kategori', 'doughnut', fn () => $this->kelompok('umkm.umkm', 'kategori'), 'usaha');
 
         return $g;
     }

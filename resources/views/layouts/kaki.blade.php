@@ -5,5 +5,5 @@
 <script src="{{ asset('aset/vendor/bootstrap.bundle.min.js') }}"></script>
 <script src="{{ asset('aset/vendor/sweetalert2.min.js') }}"></script>
 @stack('pustaka')
-<script src="{{ asset('aset/js/app.js') }}?v={{ config('smartvillage.versi') }}"></script>
+<script src="{{ asset('aset/js/app.js') }}?v={{ filemtime(public_path('aset/js/app.js')) }}"></script>
 @stack('skrip')
