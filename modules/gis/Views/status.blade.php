@@ -1,0 +1,26 @@
+@extends('layouts.app')
+@php($F = App\Support\Format::class)
+@php($W = ['#8a94a0', '#b42318', '#d9730d', '#c9a200', '#2f9e6e', '#0b6e4f'])
+@php($idx = str_starts_with($f['metodologi'], 'indeks') && ! $f['bagian'])
+@section('judul', 'Peta status desa')
+@section('ket', $metodologi[$f['metodologi']].' tahun '.$f['tahun'].', '.($f['jenis'] === 'resmi' ? 'skor resmi' : 'skor internal, bukan skor resmi'))
+@section('jejak')<li class="breadcrumb-item"><a href="{{ route('gis.peta') }}">Smart GIS</a></li><li class="breadcrumb-item active" aria-current="page">Peta status</li>@endsection
+@section('isi')
+<form method="get" class="panel mb-3"><div class="isi row g-2">
+<div class="col-md-4 col-xl-2"><label class="form-label" for="m">Indikator</label><select class="form-select" id="m" name="metodologi" data-kirim>@foreach ($metodologi as $k => $n)<option value="{{ $k }}" @selected($k === $f['metodologi'])>{{ $n }}</option>@endforeach</select></div>
+@if ($bagian)<div class="col-md-4 col-xl-2"><label class="form-label" for="b">Dimensi atau tujuan</label><select class="form-select" id="b" name="bagian" data-kirim><option value="">Keseluruhan</option>@foreach ($bagian as $k => $n)<option value="{{ $k }}" @selected($k === $f['bagian'])>{{ $n }}</option>@endforeach</select></div>@endif
+<div class="col-6 col-md-2 col-xl-1"><label class="form-label" for="j">Jenis</label><select class="form-select" id="j" name="jenis" data-kirim><option value="resmi" @selected($f['jenis'] === 'resmi')>Resmi</option><option value="internal" @selected($f['jenis'] === 'internal')>Internal</option></select></div>
+<div class="col-6 col-md-2 col-xl-1"><label class="form-label" for="t">Tahun</label><select class="form-select" id="t" name="tahun" data-kirim>@foreach ($tahun as $x)<option @selected($x == $f['tahun'])>{{ $x }}</option>@endforeach</select></div>
+<div class="col-md-4 col-xl-2"><label class="form-label" for="w">Wilayah</label><select class="form-select" id="w" name="wilayah" data-kirim><option value="">Semua</option>@foreach (['provinsi', 'kabupaten', 'kecamatan', 'desa'] as $tk)<optgroup label="{{ ucfirst($tk) }}">@foreach ($wilayah->where('level', $tk) as $x)<option value="{{ $x->code }}" @selected(($f['wilayah'] ?? '') === $x->code)>{{ $x->sebutan() }}</option>@endforeach</optgroup>@endforeach</select></div>
+<div class="col-md-4 col-xl-2"><label class="form-label" for="s">Status</label><select class="form-select" id="s" name="status" data-kirim><option value="">Semua</option>@foreach ([...Modules\Indeks\Services\IndeksService::STATUS, 'tanpa_data'] as $x)<option value="{{ $x }}" @selected(($f['status'] ?? '') === $x)>{{ $label($x) }}</option>@endforeach</select></div>
+<div class="col-6 col-md-2 col-xl-1"><label class="form-label" for="mn">Skor dari</label><input class="form-control" type="number" step="any" min="0" id="mn" name="min" value="{{ $f['min'] ?? '' }}"></div><div class="col-6 col-md-2 col-xl-1"><label class="form-label" for="mk">Sampai</label><input class="form-control" type="number" step="any" min="0" id="mk" name="maks" value="{{ $f['maks'] ?? '' }}"></div><div class="col-12"><button class="btn btn-sm btn-primary">Terapkan</button> <a class="btn btn-sm btn-outline-secondary" href="{{ route('gis.status') }}">Atur ulang</a></div></div></form>
+<div class="d-flex flex-wrap gap-3 mb-2 small">@foreach (($idx ? ['Tanpa data', 'Sangat tertinggal', 'Tertinggal', 'Berkembang', 'Maju', 'Mandiri'] : ['Tanpa data', 'Kurang dari 20%', '20 sampai 40%', '40 sampai 60%', '60 sampai 80%', '80% ke atas']) as $i => $n)<span><span class="d-inline-block rounded-circle me-1" style="width:.8rem;height:.8rem;background:{{ $W[$i] }}"></span>{{ $n }}</span>@endforeach</div>
+<div class="peta penuh mb-3" id="peta-status" data-titik="{{ json_encode($hasil->whereNotNull('lat')->values()) }}" data-warna="{{ json_encode($W) }}"></div>
+@include('layouts.pustaka', ['pakai' => 'peta'])
+<div class="panel table-responsive"><header><h2>{{ $hasil->count() }} desa</h2></header><table class="table"><thead><tr><th>Kode</th><th>Desa</th><th class="angka">Skor</th><th>Status</th><th>Koordinat</th></tr></thead><tbody>@forelse ($hasil->take(300) as $x)<tr><td>{{ $x['kode'] }}</td><td>{{ $x['nama'] }}</td><td class="angka">{{ $x['skor'] === null ? '-' : $F::angka($x['skor']) }}</td><td>{{ $x['status'] ? $label($x['status']) : '-' }}</td><td>{{ $x['lat'] ? 'Ada' : 'Belum diisi' }}</td></tr>@empty<tr><td colspan="5"><x-kosong ikon="map">Tidak ada desa yang cocok dengan saringan.</x-kosong></td></tr>@endforelse</tbody></table></div>
+@push('skrip')<script nonce="{{ app('csp.nonce') }}">
+(()=>{const el=document.getElementById('peta-status'),t=JSON.parse(el.dataset.titik),w=JSON.parse(el.dataset.warna),m=SV.peta(el);
+t.forEach(x=>{const d=document.createElement('div'),b=document.createElement('b');b.textContent=x.nama;d.append(b,document.createElement('br'),x.kode,document.createElement('br'),x.skor==null?'Belum ada nilai terverifikasi':'Skor '+SV.angka(x.skor)+(x.status?', '+x.status.replaceAll('_',' '):''));L.circleMarker([x.lat,x.lng],{radius:9,color:'#fff',weight:2,fillColor:w[x.kelas],fillOpacity:1}).bindPopup(d).bindTooltip(x.nama).addTo(m)});
+if(t.length)m.fitBounds(L.latLngBounds(t.map(x=>[x.lat,x.lng])).pad(.25),{maxZoom:13})})()
+</script>@endpush
+@endsection

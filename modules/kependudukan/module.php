@@ -24,7 +24,7 @@ return ['key' => 'kependudukan', 'nama' => 'Data Penduduk', 'ikon' => 'people', 
         // F. Kontak
         'telepon' => 'str|Nomor telepon|', 'whatsapp' => 'str|WhatsApp|', 'email' => 'str|Email|', 'external_id' => 'str|ID OpenSID|~',
     ]],
-    'dokumen_penduduk' => ['label' => 'Dokumen Penduduk', 'ikon' => 'file-earmark-lock', 'judul' => 'jenis', 'sensitif' => true, 'fields' => [
+    'dokumen_penduduk' => ['label' => 'Dokumen Penduduk', 'ikon' => 'file-earmark-lock', 'judul' => 'jenis', 'sensitif' => true, 'aksi' => 'dokumen_penduduk', 'fields' => [
         'penduduk_id' => 'fk:kependudukan.penduduk|Penduduk|!*', 'jenis' => 'enum:ktp,kk,akta_kelahiran,akta_perkawinan,akta_kematian,surat_pindah,pendukung|Jenis dokumen|!*?', 'nomor' => 'enc|Nomor dokumen|', 'tanggal_terbit' => 'date|Tanggal terbit|', 'berkas' => 'file:pdf,jpg,jpeg,png|Berkas|',
         'simpan_sampai' => 'date|Disimpan sampai|*||Batas retensi. Setelah lewat, petugas diminta memusnahkan berkas.', 'status_verifikasi' => 'enum:belum,sesuai,tidak_sesuai|Hasil pemeriksaan|*?|belum', 'catatan' => 'text|Catatan|',
     ]],

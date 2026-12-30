@@ -5,6 +5,8 @@
 @foreach ($notif->where('tingkat', 'bahaya')->take(3) as $n)
 <div class="alert alert-danger d-flex justify-content-between align-items-center gap-2 py-2"><div><strong>{{ $n->judul }}</strong> {{ $n->isi }}</div><form method="post" action="{{ route('sistem.notifikasi.baca', $n->id) }}">@csrf<button class="btn btn-sm btn-outline-danger">Buka</button></form></div>
 @endforeach
+@includeWhen($kinerja, 'dasbor.desa', ['k' => $kinerja])
+@includeWhen($wilayah, 'dasbor.wilayah', ['w' => $wilayah])
 @foreach ($kartu as $grup => $isi)
 <div class="judul-grup">{{ $grup }}</div>
 <div class="jalur">@foreach ($isi as $k)@if (isset($k[3]))<a href="{{ $k[3] }}"><span>{{ $k[0] }}</span><b>{{ $k[1] }}</b></a>@else<div><span>{{ $k[0] }}</span><b>{{ $k[1] }}</b></div>@endif @endforeach</div>
@@ -22,4 +24,5 @@
 @if ($notif->isNotEmpty())
 <section class="panel mt-3"><header><h2>Pemberitahuan terbaru</h2><a href="{{ route('sistem.notifikasi') }}">Semua</a></header><div class="isi"><ul class="linimasa">@foreach ($notif as $n)<li><div>{{ $n->judul }}</div><div class="small text-redup">{{ $n->isi }} {{ App\Support\Format::waktu($n->created_at) }}</div></li>@endforeach</ul></div></section>
 @endif
+<p class="small text-redup mt-3 mb-0">Smart Village AI {{ config('smartvillage.versi') }}. Institusi penggagas awal: {{ config('smartvillage.penggagas') }}. <a href="{{ route('tentang') }}">Tentang aplikasi</a></p>
 @endsection

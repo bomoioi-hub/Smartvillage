@@ -7,6 +7,7 @@ use App\Modules\ModuleManager;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Modules\Kualitas\Services\ValidasiService;
 
 /**
  * Kolom terenkripsi memakai APP_KEY yang berbeda di setiap pemasangan. Karena itu database/sql/demo.sql memuat data rekaan
@@ -61,8 +62,21 @@ class DemoSql
                 return Crypt::encryptString($v);
             }
         }));
+        self::sidik();
         Pengaturan::where('kunci', 'demo_polos')->delete();
 
         return $n;
+    }
+
+    /** Sidik NIK dan KK dihitung dengan APP_KEY, sehingga harus dibuat ulang setelah data berpindah pemasangan. */
+    private static function sidik(): void
+    {
+        foreach (['penduduk' => 'nik', 'keluarga' => 'no_kk'] as $t => $k) {
+            DB::connection('operations')->table($t)->whereNotNull($k)->select('id', $k)->chunkById(500, function ($b) use ($t, $k) {
+                foreach ($b as $x) {
+                    DB::connection('operations')->table($t)->where('id', $x->id)->update([$k.'_hash' => ValidasiService::sidik(Crypt::decryptString($x->$k))]);
+                }
+            });
+        }
     }
 }

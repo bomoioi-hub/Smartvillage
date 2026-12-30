@@ -19,6 +19,6 @@ jobs:
           cp -r vendor keluar/smart-village/
           rm -rf keluar/smart-village/.github keluar/smart-village/tests
           cd keluar && zip -qr "smart-village-${GITHUB_REF_NAME}.zip" smart-village
-      - run: gh release create "$GITHUB_REF_NAME" keluar/*.zip --title "$GITHUB_REF_NAME" --notes "Lihat CHANGELOG.md."
+      - run: gh release create "$GITHUB_REF_NAME" keluar/*.zip --title "Smart Village AI $GITHUB_REF_NAME – USU Intelligent Village Ecosystem, SDGs, IDM & Community Data Quality" --notes-file docs/RELEASE_NOTES_V1.2.0.md
         env:
           GH_TOKEN: ${{ github.token }}

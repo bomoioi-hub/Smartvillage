@@ -28,7 +28,7 @@ abstract class ModuleFactory extends Factory
                 'time' => '08:00', 'bool' => (bool) $f->default,
                 'image', 'file', 'video' => 'modul/uji/contoh', 'geo' => '{"type":"Point","coordinates":[98.6,3.5]}', 'json' => [],
                 'lat' => 3.5, 'lng' => 98.6,
-                default => ($f->unique ? strtoupper($this->faker->unique()->bothify('??######')) : $this->faker->words(2, true)),
+                default => $n === 'jalur' ? 'uji/contoh' : ($f->unique ? strtoupper($this->faker->unique()->bothify('??######')) : $this->faker->words(2, true)),
             };
             if ($n === 'kode_lacak') {
                 unset($out[$n]);

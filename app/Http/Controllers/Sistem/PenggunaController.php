@@ -58,7 +58,10 @@ class PenggunaController extends Controller
     {
         $this->izin($id ? 'sistem.pengguna.edit' : 'sistem.pengguna.tambah');
         $u = auth()->user();
-        $wilayah = Region::whereIn('level', ['provinsi', 'kabupaten', 'kecamatan'])->when(! $u->isSuperadmin(), fn ($q) => $u->region ? $q->where('path', 'like', $u->region->path.'%')->whereKeyNot($u->region_id) : $q->whereRaw('1=0'))->orderBy('path')->get();
+        // Kecamatan dibatasi pada yang memiliki desa terdaftar, sebab referensi nasional memuat lebih dari 7.000 kecamatan.
+        $kec = Region::whereIn('id', Village::with('region:id,parent_id')->get()->pluck('region.parent_id'))->pluck('id');
+        $pilih = $id ? $this->kueri()->findOrFail($id)->region_id : null;
+        $wilayah = Region::where(fn ($q) => $q->whereIn('level', ['provinsi', 'kabupaten'])->orWhereIn('id', $kec)->orWhere('id', $pilih))->when(! $u->isSuperadmin(), fn ($q) => $u->region ? $q->where('path', 'like', $u->region->path.'%')->whereKeyNot($u->region_id) : $q->whereRaw('1=0'))->orderBy('path')->get();
 
         return view('sistem.pengguna-form', ['p' => $id ? $this->kueri()->findOrFail($id) : new User(['active' => true]), 'peran' => $this->peran(), 'desa' => Village::whereIn('id', $this->tenancy->accessible())->orderBy('name')->get(), 'wilayah' => $wilayah]);
     }

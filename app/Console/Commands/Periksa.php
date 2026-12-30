@@ -21,6 +21,8 @@ use Modules\Governance\Models\PermohonanSurat;
 use Modules\Infrastructure\Models\Proyek;
 use Modules\Iot\Http\IotController;
 use Modules\Iot\Models\Perangkat;
+use Modules\Kependudukan\Models\DokumenPenduduk;
+use Modules\Kualitas\Models\KasusData;
 use Modules\Mbg\Models\SuratJalan;
 
 /** Mencari keadaan yang perlu diberitahukan. Kunci notifikasi mencegah peringatan yang sama terkirim berulang. */
@@ -35,7 +37,7 @@ class Periksa extends Command
         foreach (Village::where('active', true)->get() as $v) {
             $t->runAs($v->id, function () use ($v, $mm, $notif) {
                 $k = fn (string $izin, string $jenis, string $judul, ?string $isi, string $url, string $kunci, string $tk = 'peringatan') => $this->n += $notif->kePemilikIzin($izin, $v->id, $jenis, $judul, $isi, $url, $kunci, $tk);
-                foreach (['food-storage' => 'lumbung', 'bumdes' => 'bumdes', 'farming' => 'panen', 'mbg' => 'mbg', 'complaints' => 'pengaduan', 'iot' => 'iot', 'infrastructure' => 'proyek', 'governance' => 'desa'] as $m => $f) {
+                foreach (['food-storage' => 'lumbung', 'bumdes' => 'bumdes', 'farming' => 'panen', 'mbg' => 'mbg', 'complaints' => 'pengaduan', 'iot' => 'iot', 'infrastructure' => 'proyek', 'governance' => 'desa', 'kependudukan' => 'retensi', 'kualitas' => 'kasus'] as $m => $f) {
                     if ($mm->enabled($m)) {
                         $this->$f($k);
                     }
@@ -45,6 +47,21 @@ class Periksa extends Command
         $this->info("{$this->n} notifikasi baru.");
 
         return 0;
+    }
+
+    private function retensi(callable $k): void
+    {
+        $q = DokumenPenduduk::whereNotNull('berkas')->where('simpan_sampai', '<', now()->toDateString());
+        if ($n = $q->count()) {
+            $k('kependudukan.dokumen_penduduk.hapus', 'retensi', "$n berkas penduduk melewati batas penyimpanan", 'Periksa lalu musnahkan berkas yang tidak lagi diperlukan.', '/modul/kependudukan/dokumen_penduduk', 'retensi:'.now()->format('oW'));
+        }
+    }
+
+    private function kasus(callable $k): void
+    {
+        if ($n = KasusData::whereNotIn('status', ['resolved', 'closed'])->where('tenggat', '<', now()->toDateString())->count()) {
+            $k('kualitas.kasus_data.verifikasi', 'kasus_data', "$n kasus data melewati tenggat", null, '/kualitas/kasus', 'kasus-tenggat:'.now()->format('oW'));
+        }
     }
 
     private function lumbung(callable $k): void

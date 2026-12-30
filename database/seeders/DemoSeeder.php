@@ -75,6 +75,7 @@ class DemoSeeder extends Seeder
         app()->instance('audit.senyap', true);
         try {
             $this->semua($sandi);
+            app(DemoPembangunanSeeder::class)->run();
             Pengaturan::updateOrCreate(['kunci' => 'data_demo'], ['nilai' => '1']);
         } finally {
             Carbon::setTestNow();

@@ -125,4 +125,22 @@ class KependudukanTest extends TestCase
         $this->getJson("/api/v1/data/kependudukan/penduduk/{$p->id}", $h)->assertOk()->assertDontSee('9901010101900001');
         $this->postJson('/api/v1/data/kependudukan/penduduk', ['nik' => '9901010101900001', 'nama' => 'Kembar', 'jenis_kelamin' => 'L', 'kewarganegaraan' => 'WNI', 'status_penduduk' => 'tetap'], $h)->assertStatus(422);
     }
+
+    public function test_berkas_lewat_retensi_diberitahukan_dan_dapat_dimusnahkan(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        \Illuminate\Support\Facades\Storage::disk('local')->put('modul/uji/ktp.pdf', 'x');
+        $u = $this->masuk('admin_desa', 'a');
+        $d = $this->di('a', function () {
+            $p = \Modules\Kependudukan\Models\Penduduk::create(['nama' => 'Warga Uji', 'jenis_kelamin' => 'L']);
+
+            return \Modules\Kependudukan\Models\DokumenPenduduk::create(['penduduk_id' => $p->id, 'jenis' => 'ktp', 'berkas' => 'modul/uji/ktp.pdf', 'simpan_sampai' => now()->subDay()->toDateString()]);
+        });
+        $this->artisan('sv:periksa')->assertSuccessful();
+        $this->assertDatabaseHas('notifikasi', ['jenis' => 'retensi', 'user_id' => $u->id]);
+        $this->get("/modul/kependudukan/dokumen_penduduk/$d->id")->assertOk()->assertSee('Musnahkan berkas');
+        $this->post("/kependudukan/dokumen/$d->id/musnah")->assertSessionHas('sukses');
+        \Illuminate\Support\Facades\Storage::disk('local')->assertMissing('modul/uji/ktp.pdf');
+        $this->assertNull($this->di('a', fn () => $d->fresh()->berkas));
+    }
 }

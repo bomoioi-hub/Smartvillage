@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InstallController;
 use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\LaporanKhususController;
 use App\Http\Controllers\PortalController as P;
 use App\Http\Controllers\ResourceController as R;
 use App\Http\Controllers\Sistem\BackupController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Sistem\PenggunaController;
 use App\Http\Controllers\Sistem\PengaturanController;
 use App\Http\Controllers\Sistem\PeranController;
 use App\Http\Controllers\Sistem\WilayahController;
+use App\Http\Controllers\TentangController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
@@ -19,6 +21,9 @@ Route::post('install/{n}', [InstallController::class, 'simpan'])->whereNumber('n
 
 // Logo dan favicon dilayani lewat rute agar tidak memerlukan tautan simbolik di Windows.
 Route::get('media/{p}', fn (string $p) => Storage::disk('public')->exists($p) ? Storage::disk('public')->response($p, null, ['Cache-Control' => 'public, max-age=86400']) : abort(404))->where('p', '(aplikasi|logo)/[A-Za-z0-9]+\.(png|jpg|jpeg|webp)')->name('media');
+
+// Identitas aplikasi dan institusi penggagas, terbuka untuk umum
+Route::get('tentang', [TentangController::class, 'index'])->name('tentang');
 
 // Portal publik
 Route::get('/', [P::class, 'pilih'])->name('beranda');
@@ -60,6 +65,7 @@ Route::middleware(['auth', 'aktif'])->group(function () {
         Route::get('{id}/berkas/{kolom}', [R::class, 'berkas'])->whereNumber('id')->name('resource.berkas');
     });
     Route::get('laporan', [LaporanController::class, 'index'])->name('laporan.index');
+    Route::get('laporan/khusus/{jenis}', LaporanKhususController::class)->name('laporan.khusus');
     Route::get('laporan/{modul}/{res}', [LaporanController::class, 'show'])->middleware('modul')->name('laporan.show');
 
     Route::get('notifikasi', [PengaturanController::class, 'notifikasi'])->name('sistem.notifikasi');
@@ -82,6 +88,9 @@ Route::middleware(['auth', 'aktif'])->group(function () {
         Route::post('desa/{id}', [WilayahController::class, 'simpanDesa'])->whereNumber('id')->name('desa.simpan');
         Route::get('pengaturan', [PengaturanController::class, 'index'])->name('pengaturan');
         Route::post('pengaturan', [PengaturanController::class, 'simpan'])->name('pengaturan.simpan');
+        Route::get('inisiator/{id?}', [TentangController::class, 'kelola'])->whereNumber('id')->name('inisiator');
+        Route::post('inisiator/{id?}', [TentangController::class, 'simpan'])->whereNumber('id')->name('inisiator.simpan');
+        Route::delete('inisiator/{id}', [TentangController::class, 'hapus'])->whereNumber('id')->name('inisiator.hapus');
         Route::get('modul', [PengaturanController::class, 'modul'])->name('modul');
         Route::post('modul', [PengaturanController::class, 'simpanModul'])->name('modul.simpan');
         Route::get('audit', [PengaturanController::class, 'audit'])->name('audit');
