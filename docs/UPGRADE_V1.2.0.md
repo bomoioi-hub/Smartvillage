@@ -1,4 +1,6 @@
-# Pembaruan dari v1.0.0 ke v1.2.0
+# Pembaruan ke v1.2
+
+Panduan ini berlaku untuk pembaruan dari v1.0.0, v1.2.0, atau v1.2.1 ke v1.2.2. Dari v1.2.0 hanya ada satu migrasi tambahan, yaitu kolom portal berita. Dari v1.2.1 tidak ada perubahan basis data. Setelah pembaruan, alamat `/` menampilkan portal berita bila ada lebih dari satu desa aktif, dan daftar desa berada di `/desa`.
 
 Pembaruan ini hanya menambah tabel dan kolom. Tidak ada tabel atau kolom v1.0.0 yang dihapus. Pada uji pembaruan, basis data v1.0.0 berisi data demo sepuluh desa dimigrasikan ke v1.2.0. Jumlah baris pada 113 tabel lama tetap sama, kecuali lima tabel sistem yang memang bertambah, yaitu `migrations`, `modul`, `permissions`, `permission_role`, dan `roles`. Uji itu dijalankan di Linux, bukan di Windows.
 

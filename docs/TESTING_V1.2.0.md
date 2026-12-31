@@ -1,4 +1,4 @@
-# Hasil pengujian v1.2.0
+# Hasil pengujian v1.2.0 sampai v1.2.2
 
 Dijalankan 30 dan 31 Desember 2026 di Ubuntu Linux dengan PHP 8.3, MySQL 8.0.46, dan Python 3. Semua data rekaan.
 

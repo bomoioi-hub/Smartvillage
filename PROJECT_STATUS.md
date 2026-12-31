@@ -1,6 +1,6 @@
 # Status proyek
 
-Diperbarui 30 Desember 2026, versi 1.2.0.
+Diperbarui 31 Desember 2026, versi 1.2.2.
 
 Modul v1.0.0 dan perluasan v1.2.0 sudah ditulis dan berjalan di Linux. Aplikasi belum pernah dipasang di Windows sungguhan dengan XAMPP dan belum pernah disambungkan ke OpenSID yang sedang dipakai desa. Karena itu versi ini belum layak disebut siap produksi.
 

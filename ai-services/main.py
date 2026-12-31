@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 import models as m
 
-app = FastAPI(title="Smart Village AI - Layanan Analitik", version="1.2.0")
+app = FastAPI(title="Smart Village AI - Layanan Analitik", version="1.2.2")
 TOKEN = os.environ.get("AI_SERVICE_TOKEN", "")
 
 

@@ -1,11 +1,13 @@
 <?php
 
 return [
-    'versi' => '1.2.0',
+    'versi' => '1.2.2',
     'nama_rilis' => 'USU Intelligent Village Ecosystem, SDGs, IDM & Community Data Quality',
     'penggagas' => 'Universitas Sumatera Utara (USU)',
     'github' => 'https://github.com/bomoioi-hub/Smartvillage',
     'riwayat' => [
+        '1.2.2' => ['2026-12-31', 'Portal berita menjadi halaman utama pembaca pada pemasangan multidesa, dan tampilan dasbor, portal, serta halaman masuk diselaraskan.'],
+        '1.2.1' => ['2026-12-30', 'Portal Berita Desa yang menggabungkan berita semua desa.'],
         '1.2.0' => ['2026-12-30', 'Master wilayah nasional, registrasi desa, data penduduk, Community Data Quality, SDGs Desa, IDM historis, Indeks Desa, pemeringkatan, AI Village Advisor, simulasi, dan API Integration Hub.'],
         '1.0.0' => ['2026-12-29', 'Platform multidesa pertama dengan OpenSID baca saja, 18 modul pelayanan, portal publik, dan panduan XAMPP.'],
     ],

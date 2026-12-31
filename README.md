@@ -1,6 +1,6 @@
 <p align="center"><img src="public/aset/ikon.svg" width="96" alt="Logo Smart Village AI"></p>
 <h1 align="center">Smart Village AI</h1>
-<p align="center"><strong>Versi 1.2.0</strong><br>Intelligent and Integrated Village Governance Ecosystem</p>
+<p align="center"><strong>Versi 1.2.2</strong><br>Intelligent and Integrated Village Governance Ecosystem</p>
 <p align="center">Institusi penggagas awal: <strong>UNIVERSITAS SUMATERA UTARA (USU)</strong></p>
 
 | Inisiator awal | Institusi |
@@ -120,7 +120,7 @@ NIK, nomor KK, dan kunci API dienkripsi. Lihat [docs/SECURITY.md](docs/SECURITY.
 
 ## Tangkapan layar
 
-Semua gambar diambil dari aplikasi v1.2.0 yang berjalan dengan data rekaan. Angkanya bukan data desa sungguhan. Klik gambar untuk memperbesar, dan lihat [seluruh tangkapan layar](docs/SCREENSHOTS.md) pada satu halaman.
+Semua gambar diambil dari aplikasi seri v1.2 yang berjalan dengan data rekaan. Angkanya bukan data desa sungguhan. Klik gambar untuk memperbesar, dan lihat [seluruh tangkapan layar](docs/SCREENSHOTS.md) pada satu halaman.
 
 <table>
 <tr>
@@ -281,7 +281,7 @@ PHP 8.3 ke atas, MySQL 8, Composer, dan Apache atau Nginx. MariaDB bawaan XAMPP 
 
 ## Instalasi XAMPP
 
-Salin repositori ke `C:\xampp\htdocs\smart-village`, jalankan `install.bat`, lalu `start.bat`. Ikuti [ringkasan pemasangan](docs/INSTALLATION.md) atau [panduan rinci](docs/INSTALASI_XAMPP.md). Pengguna v1.0.0 membaca [panduan pembaruan](docs/UPGRADE_V1.2.0.md), dan server Linux dibahas pada [panduan server](docs/DEPLOYMENT_VPS.md). Pemasangan utuh di Windows sungguhan belum diuji.
+Salin repositori ke `C:\xampp\htdocs\smart-village`, jalankan `install.bat`, lalu `start.bat`. Ikuti [ringkasan pemasangan](docs/INSTALLATION.md) atau [panduan rinci](docs/INSTALASI_XAMPP.md). Pengguna versi lama membaca [panduan pembaruan](docs/UPGRADE_V1.2.0.md), dan server Linux dibahas pada [panduan server](docs/DEPLOYMENT_VPS.md). Pemasangan utuh di Windows sungguhan belum diuji.
 
 ## Konfigurasi
 
