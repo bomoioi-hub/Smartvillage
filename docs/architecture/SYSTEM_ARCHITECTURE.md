@@ -70,3 +70,32 @@ Bila cakupan tidak dapat ditentukan, kueri mengembalikan data kosong. Peringkat 
 | `peringkat` | Peringkat langsung dan hasil tersimpan |
 | `perencanaan` | Rekomendasi dan simulasi |
 | `integrasi` | Konektor API, sinkronisasi, impor, dan konflik |
+
+## Modul dan layanan baru pada v2.0.0
+
+| Modul atau layanan | Tugas |
+|---|---|
+| `administrasi` | Surat, buku administrasi, produk hukum, disposisi, aset, tanah, dan usulan perubahan penduduk |
+| `hukum` | Basis regulasi berversi, pencarian pasal, dan pemeriksaan rancangan peraturan |
+| `peringatan` | Aturan ambang, insiden, eskalasi, dan Pusat Komando |
+| `literasi` | Perpustakaan, guru, anak putus sekolah, beasiswa, dan pendidikan nonformal |
+| `partisipasi` | Survei, usulan warga, dan musyawarah |
+| `MfaService` | Verifikasi dua langkah dan kode cadangan |
+| `WebhookService` dan `OpenApi` | Pengiriman bertanda tangan dan spesifikasi API |
+| `BackupService::ujiPulih` | Pemulihan percobaan ke basis data sementara |
+
+## Aplikasi web yang dapat dipasang
+
+Service worker menyimpan berkas tampilan dan halaman portal yang pernah dibuka. Halaman setelah masuk tidak disimpan karena dapat memuat data pribadi. Tanpa jaringan, pengguna melihat salinan halaman publik atau pemberitahuan luring. Formulir memerlukan jaringan, sehingga tidak ada antrean data yang dapat hilang atau bertabrakan.
+
+## Alur surat
+
+```mermaid
+stateDiagram-v2
+  [*] --> Diajukan: warga atau loket
+  Diajukan --> Diverifikasi: petugas menyatakan sesuai
+  Diajukan --> Ditolak: petugas memberi alasan
+  Diverifikasi --> Terbit: pejabat lain menyetujui
+  Diverifikasi --> Ditolak: pejabat memberi alasan
+  Terbit --> Dibatalkan: pejabat memberi alasan
+```

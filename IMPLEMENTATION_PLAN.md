@@ -1,4 +1,6 @@
-# Rencana implementasi
+# Rencana implementasi v1
+
+Dokumen ini mencatat rencana seri v1. Rencana yang berlaku sekarang ada di [IMPROVEMENT_ROADMAP.md](docs/IMPROVEMENT_ROADMAP.md).
 
 Pembangunan dibagi menjadi tujuh fase. Setiap fase harus dapat dijalankan dan diuji sebelum fase berikutnya dimulai. Keadaan sekarang ada di [PROJECT_STATUS.md](PROJECT_STATUS.md).
 

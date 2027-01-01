@@ -1,6 +1,6 @@
 <p align="center"><img src="public/aset/ikon.svg" width="96" alt="Logo Smart Village AI"></p>
-<h1 align="center">Smart Village AI</h1>
-<p align="center"><strong>Versi 1.2.2</strong><br>Intelligent and Integrated Village Governance Ecosystem</p>
+<h1 align="center">SmartVillage AI</h1>
+<p align="center"><strong>Versi 2.0.0-alpha.1, Next Generation</strong><br>Intelligent and Integrated Village Governance Ecosystem</p>
 <p align="center">Institusi penggagas awal: <strong>UNIVERSITAS SUMATERA UTARA (USU)</strong></p>
 
 | Inisiator awal | Institusi |
@@ -10,6 +10,8 @@
 | Prof. Dr. Tamrin, M.Sc. | Universitas Sumatera Utara |
 
 ![Dasbor nasional](docs/screenshots/02-dashboard.png)
+
+> **Pra-rilis.** Versi ini ditujukan untuk percobaan dengan data rekaan. Pemasangan utuh di Windows, OpenSID yang dipakai desa, perangkat IoT fisik, dan uji penetrasi independen belum dilakukan. Rilis yang lebih lama, v1.2.2, tetap tersedia.
 
 ## Deskripsi
 
@@ -26,6 +28,21 @@ Menyatukan data desa yang sumbernya dapat ditelusuri, menjaga mutunya melalui pe
 ## Keunggulan
 
 Setiap skor menyimpan sumber, tahun, dan metodologinya. Skor resmi dan skor internal selalu dipisahkan. Data kosong ditampilkan sebagai belum tersedia, bukan nol. Verifikasi dilakukan oleh orang yang berbeda dari pengaju, dan data ganda tidak pernah digabung otomatis.
+
+## Yang baru pada versi 2
+
+Administrasi desa kini mencakup 12 templat surat dengan persetujuan dua orang, kode QR, serta 23 buku administrasi. Village Legal Intelligence mencari pasal dan memeriksa rancangan peraturan desa dengan kutipan yang dapat ditelusuri. Peringatan dini, Pusat Komando, perpustakaan, survei, dan usulan warga menjadi modul baru. Akun dilindungi verifikasi dua langkah, sedangkan cadangan dapat diuji pulih tanpa menyentuh data aktif. Daftar lengkapnya ada pada [catatan rilis](docs/releases/RELEASE_NOTES_V2.0.0-ALPHA.1.md).
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/30-pusat-komando.png"><img src="docs/screenshots/30-pusat-komando.png" alt="Pusat Komando"></a><br><sub>Pusat Komando</sub></td>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/31-surat-desa.png"><img src="docs/screenshots/31-surat-desa.png" alt="Pelayanan surat"></a><br><sub>Pelayanan surat</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/33-naskah-hukum.png"><img src="docs/screenshots/33-naskah-hukum.png" alt="Pemeriksaan rancangan peraturan"></a><br><sub>Pemeriksaan rancangan peraturan</sub></td>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/42-partisipasi-warga.png"><img src="docs/screenshots/42-partisipasi-warga.png" alt="Partisipasi warga"></a><br><sub>Partisipasi warga</sub></td>
+</tr>
+</table>
 
 ## Arsitektur
 
@@ -92,7 +109,7 @@ Konektor BMKG dan BPS serta impor data resmi dijelaskan di [docs/api/API_INTEGRA
 
 ## OpenSID
 
-Integrasinya satu arah dan hanya membaca. Lihat [docs/opensid/OPENSID_INTEGRATION.md](docs/opensid/OPENSID_INTEGRATION.md).
+Integrasinya satu arah dan hanya membaca. Perbandingan fungsi keduanya, termasuk aspek yang lebih matang pada OpenSID, ada di [SMARTVILLAGE_VS_OPENSID.md](docs/SMARTVILLAGE_VS_OPENSID.md). Lihat [docs/opensid/OPENSID_INTEGRATION.md](docs/opensid/OPENSID_INTEGRATION.md).
 
 ## GIS
 
@@ -120,7 +137,7 @@ NIK, nomor KK, dan kunci API dienkripsi. Lihat [docs/security/SECURITY_GUIDE.md]
 
 ## Tangkapan layar
 
-Semua gambar diambil dari aplikasi seri v1.2 yang berjalan dengan data rekaan. Angkanya bukan data desa sungguhan. Klik gambar untuk memperbesar, dan lihat [seluruh tangkapan layar](docs/screenshots/SCREENSHOTS.md) pada satu halaman.
+Semua gambar diambil dari aplikasi v2.0.0-alpha.1 yang berjalan dengan data rekaan. Angkanya bukan data desa sungguhan. Klik gambar untuk memperbesar, dan lihat [seluruh tangkapan layar](docs/screenshots/SCREENSHOTS.md) pada satu halaman.
 
 <table>
 <tr>
@@ -281,7 +298,7 @@ PHP 8.3 ke atas, MySQL 8, Composer, dan Apache atau Nginx. MariaDB bawaan XAMPP 
 
 ## Instalasi XAMPP
 
-Salin repositori ke `C:\xampp\htdocs\smart-village`, jalankan `install.bat`, lalu `start.bat`. Ikuti [ringkasan pemasangan](docs/installation/INSTALLATION.md) atau [panduan rinci](docs/installation/INSTALLATION_XAMPP.md). Pengguna versi lama membaca [panduan pembaruan](docs/installation/UPGRADE.md), dan server Linux dibahas pada [panduan server](docs/deployment/INSTALLATION_VPS.md). Pemasangan utuh di Windows sungguhan belum diuji.
+Unduh ZIP rilis, ekstrak ke `C:\xampp\htdocs\smart-village`, jalankan `install.bat`, lalu `start.bat`. Ikuti [ringkasan pemasangan](docs/installation/INSTALLATION.md) atau [panduan rinci](docs/installation/INSTALLATION_XAMPP.md). Pengguna versi lama membaca [panduan pembaruan](docs/installation/UPGRADE.md), dan server Linux dibahas pada [panduan server](docs/deployment/INSTALLATION_VPS.md). Pemasangan utuh di Windows sungguhan belum diuji.
 
 ## Konfigurasi
 
@@ -289,15 +306,25 @@ Pemasang membuat `.env` secara otomatis. Simpan salinannya di tempat aman karena
 
 ## Penggunaan
 
-Menu baru dijelaskan pada [panduan pengguna](docs/user-manual/USER_MANUAL.md) dan [panduan administrator](docs/admin-manual/ADMIN_MANUAL.md). Modul lama dibahas lengkap pada [buku panduan](docs/panduan/PANDUAN_PENGGUNA.md).
+Buku tersedia dalam Markdown, DOCX, dan PDF, yaitu [Panduan Pengguna](docs/user-manual/USER_MANUAL.md), [Panduan Administrator](docs/admin-manual/ADMIN_MANUAL.md), dan [Panduan Super Administrator](docs/superadmin-manual/SUPERADMIN_MANUAL.md). Setiap isian menu dijelaskan pada [buku panduan lengkap](docs/panduan/PANDUAN_PENGGUNA.md).
 
 ## Hak akses
 
-Tersedia 32 peran dari tingkat nasional sampai masyarakat, dengan izin per tindakan yang dapat diubah.
+Tersedia 41 peran dari tingkat nasional sampai masyarakat, dengan izin per tindakan yang dapat diubah.
 
 ## API
 
 REST API memakai token dan batas desa yang sama dengan aplikasi web. Lihat [docs/api/API_DOCUMENTATION.md](docs/api/API_DOCUMENTATION.md).
+
+## Dokumentasi
+
+| Kebutuhan | Dokumen |
+|---|---|
+| Memasang | [Windows](docs/installation/INSTALLATION_WINDOWS.md), [XAMPP](docs/installation/INSTALLATION_XAMPP.md), [Linux](docs/installation/INSTALLATION_LINUX.md), [server](docs/deployment/INSTALLATION_VPS.md) |
+| Memperbarui dan merawat | [Pembaruan](docs/installation/UPGRADE.md), [cadangan](docs/deployment/BACKUP_RESTORE_GUIDE.md), [penerapan](docs/deployment/DEPLOYMENT_GUIDE.md) |
+| Mengembangkan | [Arsitektur](docs/architecture/SYSTEM_ARCHITECTURE.md), [API](docs/api/API_DOCUMENTATION.md), [AI](docs/ai/AI_DOCUMENTATION.md), [IoT](docs/iot/IOT_DOCUMENTATION.md) |
+| Menilai | [Audit awal](docs/AUDIT_REPORT.md), [keamanan](docs/SECURITY_AUDIT.md), [kesenjangan](docs/GAP_ANALYSIS.md), [peraturan desa](docs/HUKUM.md) |
+| Meneliti | [Metodologi evaluasi](docs/research/METODOLOGI_EVALUASI.md) |
 
 ## Basis data
 
@@ -305,7 +332,7 @@ Lihat [docs/architecture/DATABASE.md](docs/architecture/DATABASE.md), [skema len
 
 ## Pengujian
 
-Seluruh 173 tes PHPUnit dan 6 tes Python lolos di Linux. Rincian dan hal yang belum diuji ada di [docs/testing/TESTING_V1.2.0.md](docs/testing/TESTING_V1.2.0.md) dan [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+Seluruh 225 tes PHPUnit dan 8 tes Python lolos di Linux, tanpa tes yang dilewati. Hasil, uji beban, dan hal yang belum diuji ada di [TEST_RESULTS.md](TEST_RESULTS.md) dan [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Skenario untuk pengguna tersedia pada [paket uji coba](docs/testing/UAT.md).
 
 ## Troubleshooting
 
@@ -313,7 +340,7 @@ Galat yang umum dan penanganannya ada di [docs/installation/TROUBLESHOOTING.md](
 
 ## Roadmap
 
-Langkah berikutnya adalah uji pemasangan di Windows, uji baca pada salinan OpenSID desa, pengisian indikator SDGs kerangka 2025 dari lampiran resminya, dan kalibrasi deteksi duplikat dengan data berizin.
+Tahap menuju beta adalah uji pemasangan di Windows, pembacaan salinan OpenSID milik satu desa, uji penerimaan oleh delapan kelompok pengguna, dan percobaan satu sensor fisik. Rinciannya ada di [IMPROVEMENT_ROADMAP.md](docs/IMPROVEMENT_ROADMAP.md).
 
 ## Kontribusi
 

@@ -53,3 +53,23 @@ Jalankan perintah berikut di folder aplikasi. Kata sandi acak ditampilkan sekali
 ```bat
 C:\xampp\php\php.exe artisan sv:admin nama.pengguna
 ```
+
+## Kode verifikasi dua langkah selalu ditolak
+
+Kode dihitung dari jam. Aktifkan jam otomatis pada ponsel dan server. Di Windows, buka Settings, Time & language, lalu tekan Sync now. Pakai kode cadangan bila ponsel hilang, atau minta administrator mengatur ulang verifikasinya.
+
+## Uji pulih ditolak
+
+Akun basis data belum memiliki hak membuat basis data. Beri hak itu pada server percobaan, atau pulihkan cadangan di komputer lain.
+
+## Tombol lokasi perangkat tidak bekerja
+
+Peramban hanya memberi lokasi pada HTTPS atau `localhost`. Buka aplikasi lewat HTTPS, lalu izinkan lokasi pada pengaturan situs.
+
+## Webhook berstatus gagal
+
+Alamat penerima harus HTTPS dan publik. Periksa kode HTTP pada daftar kiriman. Alamat jaringan lokal sengaja ditolak.
+
+## Pemeriksaan peraturan tidak menemukan apa pun
+
+Baca cakupan pembanding pada hasilnya. Bila belum ada regulasi yang teksnya dimuat, hanya kerangka naskah yang diperiksa. Administrator kabupaten memuat teks pada Basis Data Regulasi.

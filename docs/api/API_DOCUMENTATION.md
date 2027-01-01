@@ -76,3 +76,27 @@ Satu kiriman memuat 1 sampai 20 parameter. `waktu` boleh ditambahkan bila perang
 | 429 | Terlalu banyak permintaan |
 
 Batasnya 120 permintaan per menit untuk pemilik token, 20 per menit untuk masuk dan alamat publik yang mengirim data, dan 600 per menit untuk setiap perangkat IoT.
+
+## OpenAPI, token, dan idempotensi
+
+Spesifikasi OpenAPI tersedia di `GET /api/v1/openapi.json`, dan halaman dokumentasinya ada pada menu Sistem, API dan webhook. Token juga dapat dibuat di menu itu dengan nama serta masa berlaku sendiri. `GET /api/v1/kesehatan` menunjukkan keadaan layanan.
+
+Sertakan header `Idempotency-Key` berisi 8 sampai 100 huruf, angka, garis bawah, atau tanda hubung ketika menambah data dari jaringan yang tidak stabil. Permintaan ulang dengan kunci dan isi yang sama tidak membuat data kedua dan dijawab dengan header `Idempotency-Replayed: true`. Kunci yang sama dengan isi berbeda ditolak.
+
+## Webhook
+
+Webhook mengirim perubahan data ke alamat HTTPS publik. Kiriman memuat header `X-SmartVillage-Event`, `X-SmartVillage-Delivery`, dan `X-SmartVillage-Signature`. Kiriman yang gagal diulang dengan jeda 1, 2, 4, 8, dan 16 menit, lalu dinyatakan gagal setelah percobaan keenam.
+
+```python
+import hashlib
+import hmac
+
+
+def sah(rahasia: str, badan: bytes, tanda: str) -> bool:
+    harapan = "sha256=" + hmac.new(rahasia.encode(), badan, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(harapan, tanda)
+```
+
+Fungsi itu menghitung ulang tanda tangan dari isi mentah yang diterima, lalu membandingkannya dengan header. `badan` harus berupa byte asli sebelum JSON diurai karena perubahan spasi pun menghasilkan tanda berbeda. `compare_digest` dipakai supaya lama pembandingan tidak memberi petunjuk kepada penyerang. Simpan nomor pada `X-SmartVillage-Delivery` untuk mengabaikan kiriman yang sama.
+
+![API dan webhook](../screenshots/37-kelola-api.png)

@@ -1,6 +1,6 @@
 # Pengujian
 
-Cara menyiapkan basis data tes dan layanan pendukung ada di [PENGUJIAN.md](PENGUJIAN.md). Hasil untuk rilis ini ada di [TESTING_V1.2.0.md](TESTING_V1.2.0.md).
+Cara menyiapkan basis data tes dan layanan pendukung ada di [PENGUJIAN.md](PENGUJIAN.md). Hasil terbaru ada di [TEST_RESULTS.md](../../TEST_RESULTS.md).
 
 ```bash
 php vendor/bin/phpunit
@@ -20,3 +20,8 @@ Seluruh tes memakai desa berkode 99, yaitu kode yang tidak dipakai Kemendagri, d
 | `IntegrasiTest` | Kegagalan, batas laju, keamanan kunci, impor, dan konflik |
 | `OpensidTest` | Sinkronisasi dan rekonsiliasi |
 | `TentangTest` | Identitas USU, dasbor, peta status, dan laporan gabungan |
+| `AdministrasiTest`, `HukumTest`, `EvaluasiHukumTest` | Surat, buku, usulan penduduk, dan pemeriksa peraturan |
+| `PeringatanTest`, `PartisipasiTest`, `LayananDesaTest` | Insiden, survei, usulan, dan perpustakaan |
+| `KeamananAkunTest`, `PengelolaanApiTest` | Dua langkah, sesi, token, webhook, dan idempotensi |
+
+Tes dapat dibagi empat agar selesai lebih cepat dengan `BAGIAN=4 scripts/pengembang/uji-paralel.sh`. Uji pembaruan memakai `scripts/pengembang/uji-naik-versi.sh v1.2.2`, sedangkan uji beban memakai `php scripts/pengembang/uji-beban.php`.

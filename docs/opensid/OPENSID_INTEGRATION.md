@@ -15,6 +15,22 @@ flowchart LR
 
 Rekonsiliasi data perorangan mati secara bawaan. Administrator harus mengaktifkannya dan menuliskan dasar otorisasi, misalnya nomor surat kepala desa. Kode desa pada OpenSID dicocokkan dengan kode Kemendagri lebih dahulu, sehingga data desa lain tidak terbaca. Data yang berbeda menjadi kasus dan tidak ditimpa.
 
-Pengujian memakai definisi tabel asli OpenSID 2607.0.1 dengan data rekaan pada MySQL 8.0. Pada v1.0.0, tabel yang sama juga diuji pada MariaDB 10.11. OpenSID yang sedang dipakai desa belum pernah dicoba. Uji lebih dahulu pada salinan basis datanya.
+## Pemeriksaan, pratinjau, dan pembatalan
+
+Tombol Simpan dan uji memeriksa tabel, kolom, versi, serta hak akun. Hak tulis yang diberikan lewat peran MySQL juga ditolak. Pratinjau menjalankan impor sungguhan di dalam transaksi lalu membatalkannya, sehingga jumlah yang ditampilkan sama dengan hasil impor sebenarnya. Setelah impor, keadaan setiap baris dicatat. Batalkan impor mengembalikan sinkronisasi terakhir, kecuali baris yang sesudahnya diubah petugas. Baris itu dibiarkan dan jumlahnya dilaporkan.
+
+Aplikasi tidak pernah menulis ke basis data OpenSID. Sinkronisasi dua arah tidak dibuat karena memerlukan API tulis yang didukung OpenDesa. Koreksi dikerjakan petugas di OpenSID dari daftar yang disediakan.
+
+## Mencoba dengan simulator
+
+```bash
+OPENSID_UJI_SANDI=kata-sandi-uji php scripts/pengembang/siapkan-uji-opensid.php --simulasi
+```
+
+Perintah ini membuat basis data `opensid_uji` berisi 19 tabel sederhana dan penduduk rekaan, lengkap dengan akun baca `uji_baca`. Tabelnya disusun sendiri menurut kebutuhan konektor dan bukan salinan skema OpenSID. Simulator menguji alur aplikasi, bukan kecocokan dengan rilis OpenSID tertentu.
+
+## Keadaan pengujian
+
+Pada seri v1, konektor diuji dengan definisi tabel OpenSID 2607.0.1 dan data rekaan. Pada v2, seluruh tes konektor dijalankan dengan simulator. Jalur HTTP diuji dengan balasan tiruan. OpenSID yang dipakai desa belum pernah dihubungkan, jadi mulailah dengan salinan basis datanya.
 
 ![Integrasi OpenSID](../screenshots/11-opensid-integration.png)

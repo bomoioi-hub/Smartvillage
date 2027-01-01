@@ -119,3 +119,67 @@ Gambar dapat dibuat ulang dengan `scripts/pengembang/tangkapan-rilis.mjs`.
 ## Beranda desa
 
 ![Beranda desa](29-beranda-desa.png)
+
+## Pusat Komando
+
+![Pusat Komando](30-pusat-komando.png)
+
+## Pelayanan surat
+
+![Pelayanan surat](31-surat-desa.png)
+
+## Buku administrasi desa
+
+![Buku administrasi desa](32-buku-administrasi.png)
+
+## Pemeriksaan rancangan peraturan
+
+![Pemeriksaan rancangan peraturan](33-naskah-hukum.png)
+
+## Tanya regulasi
+
+![Tanya regulasi](34-tanya-regulasi.png)
+
+## Keamanan akun
+
+![Keamanan akun](35-keamanan-akun.png)
+
+## Kartu model
+
+![Kartu model](36-kartu-model.png)
+
+## API dan webhook
+
+![API dan webhook](37-kelola-api.png)
+
+## Cadangan dan uji pulih
+
+![Cadangan dan uji pulih](38-cadangan-uji-pulih.png)
+
+## Insiden
+
+![Insiden](39-insiden.png)
+
+## Koleksi perpustakaan
+
+![Koleksi perpustakaan](40-literasi.png)
+
+## Perpustakaan pada portal
+
+![Perpustakaan pada portal](41-perpustakaan-publik.png)
+
+## Partisipasi warga
+
+![Partisipasi warga](42-partisipasi-warga.png)
+
+## Permohonan surat daring
+
+![Permohonan surat daring](43-surat-daring.png)
+
+## Asal bahan pangan
+
+![Asal bahan pangan](44-telusur-pangan.png)
+
+## Formulir dengan lokasi perangkat
+
+![Formulir dengan lokasi perangkat](45-formulir-lokasi.png)

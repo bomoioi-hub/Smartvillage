@@ -15,6 +15,7 @@ Pustaka tampilan disertakan di `public/aset/vendor` supaya aplikasi tetap berjal
 | Leaflet-Geoman (versi gratis) | lihat berkas | MIT |
 | Leaflet.heat | 1.0.1 | BSD-2-Clause |
 | SweetAlert2 | 11.27.0 | MIT |
+| Swagger UI | lihat berkas | Apache-2.0 |
 
 Pustaka PHP dipasang Composer. Versi persisnya terkunci di `composer.lock`. Laravel Framework 13.49.0 dan Sanctum 4.5.0 berlisensi MIT, begitu pula sebagian besar dari 85 paket. Paket yang lisensinya berbeda adalah dompdf 3.1.6, php-font-lib, dan php-svg-lib dengan LGPL, phpoption dengan Apache-2.0, serta league/commonmark, league/config, nette/schema, nette/utils, nikic/php-parser, css-to-inline-styles, dan phpdotenv dengan BSD-3-Clause. Daftar lengkapnya dapat dilihat lewat `composer licenses`.
 
