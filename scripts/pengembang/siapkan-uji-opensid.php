@@ -5,6 +5,10 @@
  * Isinya data rekaan. Skrip menolak berjalan bila nama basis data tidak berakhiran _uji.
  *
  *   php scripts/pengembang/siapkan-uji-opensid.php C:\sumber\OpenSID
+ *   php scripts/pengembang/siapkan-uji-opensid.php --simulasi
+ *
+ * Mode --simulasi tidak memerlukan kode sumber OpenSID: tabelnya dibuat dari daftar kolom yang dibaca adapter.
+ * Mode ini cukup untuk tes kontrak adapter, tetapi bukan bukti kecocokan dengan OpenSID sungguhan.
  *
  * Variabel lingkungan: OPENSID_UJI_HOST, OPENSID_UJI_PORT, OPENSID_UJI_DB, OPENSID_UJI_ADMIN, OPENSID_UJI_ADMIN_SANDI, OPENSID_UJI_SANDI (kata sandi akun baca).
  */
@@ -18,9 +22,10 @@ require __DIR__.'/../../vendor/autoload.php';
 $app = require __DIR__.'/../../bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
+$simulasi = ($argv[1] ?? '') === '--simulasi';
 $sumber = rtrim($argv[1] ?? '', '/\\').'/donjo-app/models/migrations';
 $db = getenv('OPENSID_UJI_DB') ?: 'opensid_uji';
-if (! is_dir("$sumber/struktur_tabel") || ! str_ends_with($db, '_uji')) {
+if ((! $simulasi && ! is_dir("$sumber/struktur_tabel")) || ! str_ends_with($db, '_uji')) {
     exit("Berikan folder kode sumber OpenSID, dan pakai nama basis data berakhiran _uji.\n");
 }
 $k = ['driver' => 'mysql', 'host' => getenv('OPENSID_UJI_HOST') ?: '127.0.0.1', 'port' => getenv('OPENSID_UJI_PORT') ?: 3306, 'username' => getenv('OPENSID_UJI_ADMIN') ?: 'root', 'password' => getenv('OPENSID_UJI_ADMIN_SANDI') ?: '', 'charset' => 'utf8mb4', 'collation' => 'utf8mb4_general_ci', 'prefix' => '', 'strict' => false, 'database' => null];
@@ -40,17 +45,21 @@ Blueprint::macro('timesWithUserstamps', function (): void {
     $this->integer('updated_by')->nullable();
 });
 
-$n = 0;
-foreach (glob("$sumber/struktur_tabel/*_create_*_table.php") as $f) {
-    (require $f)->up();
-    $n++;
-}
-// Tabel dan kolom yang ditambahkan migrasi bulanan OpenSID setelah struktur dasar.
-foreach (['Migrasi_2025010171.php' => ["Schema::create('keuangan_template'", "Schema::create('keuangan'"], 'Migrasi_2025110171.php' => ["Schema::table('pembangunan'"]] as $f => $awal) {
-    $isi = file_get_contents("$sumber/$f");
-    foreach ($awal as $a) {
-        for ($i = strpos($isi, $a); $i !== false; $i = strpos($isi, $a, $i + 1)) {
-            eval('use Illuminate\Database\Schema\Blueprint; use Illuminate\Support\Facades\Schema;'.substr($isi, $i, strpos($isi, '});', $i) + 3 - $i));
+if ($simulasi) {
+    $n = require __DIR__.'/skema-simulasi-opensid.php';
+} else {
+    $n = 0;
+    foreach (glob("$sumber/struktur_tabel/*_create_*_table.php") as $f) {
+        (require $f)->up();
+        $n++;
+    }
+    // Tabel dan kolom yang ditambahkan migrasi bulanan OpenSID setelah struktur dasar.
+    foreach (['Migrasi_2025010171.php' => ["Schema::create('keuangan_template'", "Schema::create('keuangan'"], 'Migrasi_2025110171.php' => ["Schema::table('pembangunan'"]] as $f => $awal) {
+        $isi = file_get_contents("$sumber/$f");
+        foreach ($awal as $a) {
+            for ($i = strpos($isi, $a); $i !== false; $i = strpos($isi, $a, $i + 1)) {
+                eval('use Illuminate\Database\Schema\Blueprint; use Illuminate\Support\Facades\Schema;'.substr($isi, $i, strpos($isi, '});', $i) + 3 - $i));
+            }
         }
     }
 }

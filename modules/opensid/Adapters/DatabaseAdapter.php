@@ -69,6 +69,32 @@ class DatabaseAdapter implements Adapter
         return ['versi' => $v, 'nama_desa' => $c->nama_desa, 'pesan' => "Terhubung ke basis data OpenSID Desa {$c->nama_desa} dengan akun baca saja."];
     }
 
+    /** Tabel dan kolom yang dibaca adapter ini. Dasarnya skema OpenSID 2607.0.1. */
+    public const SKEMA = [
+        'config' => ['id', 'nama_desa', 'kode_desa'], 'tweb_penduduk' => ['id', 'config_id', 'nama', 'nik', 'sex', 'tanggallahir', 'id_cluster', 'status_dasar', 'agama_id', 'pendidikan_kk_id', 'pekerjaan_id'],
+        'tweb_keluarga' => ['id', 'config_id', 'no_kk', 'nik_kepala'], 'tweb_wil_clusterdesa' => ['id', 'config_id', 'dusun', 'rw', 'rt'], 'tweb_desa_pamong' => ['pamong_id', 'config_id', 'pamong_nama', 'pamong_status', 'jabatan_id', 'urut'],
+        'log_surat' => ['id', 'config_id', 'tanggal', 'no_surat', 'id_format_surat', 'status', 'verifikasi_operator', 'deleted_at'], 'permohonan_surat' => ['id', 'config_id', 'id_surat', 'status', 'created_at'],
+        'surat_masuk' => ['id', 'config_id', 'tanggal_penerimaan', 'nomor_surat', 'pengirim', 'isi_singkat'], 'surat_keluar' => ['id', 'config_id', 'tanggal_surat', 'nomor_surat', 'tujuan', 'isi_singkat'],
+        'pembangunan' => ['id', 'config_id', 'judul', 'sumber_dana', 'anggaran', 'tahun_anggaran', 'status'], 'keuangan' => ['id', 'config_id', 'template_uuid', 'tahun', 'anggaran', 'realisasi'], 'keuangan_template' => ['uuid', 'parent_uuid', 'uraian'],
+    ];
+
+    /** Membandingkan skema yang dibutuhkan dengan skema server tanpa membaca isi tabel. */
+    public function skema(): array
+    {
+        $this->db();
+        $s = Schema::connection('opensid');
+        $kurang = [];
+        foreach (self::SKEMA as $t => $kol) {
+            if (! $s->hasTable($t)) {
+                $kurang[$t] = ['tabel tidak ada'];
+            } elseif ($x = array_values(array_diff($kol, $s->getColumnListing($t)))) {
+                $kurang[$t] = $x;
+            }
+        }
+
+        return ['diperiksa' => now()->toIso8601String(), 'tabel' => count(self::SKEMA), 'kurang' => $kurang];
+    }
+
     public function ambil(string $entitas): ?array
     {
         $map = fn ($rows, $f, $id = 'id') => collect($rows)->mapWithKeys(fn ($r) => [$r->$id => $f($r)])->all();

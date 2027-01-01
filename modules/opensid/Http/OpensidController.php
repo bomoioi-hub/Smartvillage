@@ -40,6 +40,15 @@ class OpensidController extends Controller
             'db_name' => 'nullable|required_if:metode,database|string|max:64', 'db_username' => 'nullable|required_if:metode,database|string|max:80', 'db_password' => 'nullable|string|max:190', 'config_id' => 'nullable|integer|min:1', 'interval_menit' => 'required|integer|between:15,10080', 'kebijakan_konflik' => 'required|in:opensid,tinjau',
             'dasar_individu' => 'nullable|required_if_accepted:izin_individu|string|min:10|max:190',
         ], ['dasar_individu.required_if_accepted' => 'Isi dasar otorisasi, misalnya nomor keputusan kepala desa.']);
+        // Alamat metadata layanan awan dan link-local tidak pernah menjadi tempat OpenSID.
+        foreach (array_filter([$d['db_host'] ?? null, isset($d['base_url']) ? parse_url($d['base_url'], PHP_URL_HOST) : null]) as $h) {
+            $h = trim($h, '[]');
+            foreach (filter_var($h, FILTER_VALIDATE_IP) ? [$h] : (gethostbynamel($h) ?: []) as $ip) {
+                if (str_starts_with($ip, '169.254.') || preg_match('/^fe[89ab]/i', $ip) || stripos($ip, '::ffff:169.254.') === 0) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['base_url' => 'Alamat link-local tidak diterima.']);
+                }
+            }
+        }
         if ($r->boolean('izin_individu') && $d['metode'] !== 'database') {
             throw \Illuminate\Validation\ValidationException::withMessages(['izin_individu' => 'Rekonsiliasi penduduk hanya tersedia lewat akun basis data baca saja.']);
         }
@@ -71,6 +80,30 @@ class OpensidController extends Controller
         }
 
         return back()->with($l->status === 'berhasil' ? 'sukses' : 'peringatan', 'Sinkronisasi '.$l->status.'. '.$l->pesan);
+    }
+
+    public function pratinjau()
+    {
+        $this->izin('sistem.opensid.edit');
+        $k = $this->koneksi();
+        abort_unless($k->exists, 422, 'Simpan konfigurasi koneksi lebih dahulu.');
+        set_time_limit(600);
+
+        return back()->with('pratinjau', $this->s->pratinjau($k));
+    }
+
+    public function batalkan(Request $r, int $id)
+    {
+        $this->izin('sistem.opensid.edit');
+        $s = OpensidSinkron::where('village_id', $this->t->activeId())->findOrFail($id);
+        try {
+            $n = $this->s->batalkan($s);
+        } catch (\RuntimeException $e) {
+            return back()->with('peringatan', $e->getMessage());
+        }
+        $this->audit->catat('batalkan_impor', 'opensid', $s->id, $n, $s->village_id);
+
+        return back()->with('sukses', "{$n['dipulihkan']} baris dikembalikan".($n['dilewati'] ? " dan {$n['dilewati']} baris dilewati karena sudah diubah petugas" : '').'. Sinkronisasi otomatis dimatikan.');
     }
 
     public function konflik(Request $r, OpensidKonflik $konflik)
