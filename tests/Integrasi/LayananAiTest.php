@@ -17,7 +17,7 @@ class LayananAiTest extends TestCase
     {
         parent::setUp();
         if (! getenv('AI_UJI_URL')) {
-            $this->markTestSkipped('AI_UJI_URL belum diisi. Lihat docs/PENGUJIAN.md.');
+            $this->markTestSkipped('AI_UJI_URL belum diisi. Lihat docs/testing/PENGUJIAN.md.');
         }
         config(['smartvillage.ai_url' => getenv('AI_UJI_URL'), 'smartvillage.ai_token' => getenv('AI_UJI_TOKEN')]);
         $this->masuk('operator_desa');

@@ -46,7 +46,7 @@ Buka `C:\xampp\apache\conf\httpd.conf` dan pastikan blok `htdocs` memuat `AllowO
 
 Unduh MSI MySQL Community Server 8.4 LTS dari dev.mysql.com. Pada MySQL Configurator, isi porta 3307, buat kata sandi root yang kuat, dan pilih agar MySQL berjalan sebagai layanan Windows. Porta 3306 dibiarkan untuk MariaDB milik XAMPP dan OpenSID.
 
-Akun root hanya dipakai saat pemasangan untuk membuat dua basis data dan akun aplikasi. Aplikasi menolak berjalan dengan akun root. Cara membuka MySQL 8 lewat phpMyAdmin dijelaskan pada `docs/PHPMYADMIN.md`.
+Akun root hanya dipakai saat pemasangan untuk membuat dua basis data dan akun aplikasi. Aplikasi menolak berjalan dengan akun root. Cara membuka MySQL 8 lewat phpMyAdmin dijelaskan pada `docs/installation/PHPMYADMIN.md`.
 
 # Pemasangan aplikasi
 
@@ -98,7 +98,7 @@ Setelah selesai, jalankan `start.bat` setiap kali komputer menyala. Skrip ini me
 
 Buatlah akun baca saja di MariaDB milik OpenSID, lalu buka Sistem dan pilih Integrasi OpenSID. Isi host, porta, nama basis data, akun, dan kata sandi, kemudian tekan Simpan dan uji. Aplikasi menolak akun yang masih dapat mengubah data. Bila basis data OpenSID memuat beberapa desa, isi ID konfigurasi desa.
 
-Tekan Sinkronkan sekarang untuk mengambil data. Riwayat di sebelah kanan menampilkan jumlah data baru, berubah, dan dihapus. Bila ada data yang berubah di kedua aplikasi, bagian Perbedaan data menampilkan keduanya. Pilih Pakai data OpenSID atau Pertahankan data Smart Village, lalu tekan Selesaikan. Perintah SQL untuk membuat akunnya dan daftar tabel yang dibaca ada di `docs/KONFIGURASI_OPENSID.md`.
+Tekan Sinkronkan sekarang untuk mengambil data. Riwayat di sebelah kanan menampilkan jumlah data baru, berubah, dan dihapus. Bila ada data yang berubah di kedua aplikasi, bagian Perbedaan data menampilkan keduanya. Pilih Pakai data OpenSID atau Pertahankan data Smart Village, lalu tekan Selesaikan. Perintah SQL untuk membuat akunnya dan daftar tabel yang dibaca ada di `docs/opensid/KONFIGURASI_OPENSID.md`.
 
 # Konfigurasi basis data
 
@@ -1136,11 +1136,11 @@ Jalankan `check-system.bat` lebih dahulu. Baris GAGAL disertai penyebabnya, seda
 
 Bila halaman tidak terbuka, periksa Apache di XAMPP Control Panel. Bila muncul pesan basis data, buka Services Windows dan pastikan layanan MySQL 8 berjalan. Bila menu tidak muncul, peran Anda belum memiliki izinnya atau modulnya dimatikan. Bila data kosong pada akun wilayah, periksa pemilih desa di bagian atas.
 
-Bila tombol Tambah tidak ada, data itu berasal dari OpenSID atau terisi otomatis dari transaksi. Bila pemberitahuan dan sinkronisasi berhenti, jalankan kembali `start.bat`. Bila lupa kata sandi, mintalah admin desa mengaturnya ulang. Masalah pemasangan yang lebih teknis dijelaskan pada `docs/TROUBLESHOOTING.md`.
+Bila tombol Tambah tidak ada, data itu berasal dari OpenSID atau terisi otomatis dari transaksi. Bila pemberitahuan dan sinkronisasi berhenti, jalankan kembali `start.bat`. Bila lupa kata sandi, mintalah admin desa mengaturnya ulang. Masalah pemasangan yang lebih teknis dijelaskan pada `docs/installation/TROUBLESHOOTING.md`.
 
 # Pemasangan di server
 
 Aplikasi dapat dipindahkan ke server Linux bila perlu dibuka dari luar kantor. Server memerlukan PHP 8.3, MySQL 8, Nginx atau Apache, dan sertifikat HTTPS. Akar situs harus menunjuk ke folder `public`. Penjadwal dijalankan lewat cron dan layanan AI lewat systemd.
 
-Langkah lengkap, berkas konfigurasi Nginx, dan cara memperbarui ada di `docs/DEPLOYMENT_VPS.md`. Sewa server dan domain biasanya berbayar, sehingga keputusan itu berada pada pemerintah desa.
+Langkah lengkap, berkas konfigurasi Nginx, dan cara memperbarui ada di `docs/deployment/INSTALLATION_VPS.md`. Sewa server dan domain biasanya berbayar, sehingga keputusan itu berada pada pemerintah desa.
 

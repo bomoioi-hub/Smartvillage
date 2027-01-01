@@ -29,7 +29,7 @@ Setiap skor menyimpan sumber, tahun, dan metodologinya. Skor resmi dan skor inte
 
 ## Arsitektur
 
-Aplikasi berupa satu proyek Laravel modular dengan dua basis data MySQL 8 dan layanan Python lokal yang bersifat pilihan. Penjelasannya ada di [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Aplikasi berupa satu proyek Laravel modular dengan dua basis data MySQL 8 dan layanan Python lokal yang bersifat pilihan. Penjelasannya ada di [docs/architecture/SYSTEM_ARCHITECTURE.md](docs/architecture/SYSTEM_ARCHITECTURE.md).
 
 ## Diagram ekosistem
 
@@ -60,43 +60,43 @@ flowchart LR
 
 ## Master wilayah nasional
 
-Referensi mengikuti Keputusan Menteri Dalam Negeri Nomor 300.2.2-2430 Tahun 2025 melalui transkripsi komunitas. Lihat [docs/MASTER_WILAYAH.md](docs/MASTER_WILAYAH.md).
+Referensi mengikuti Keputusan Menteri Dalam Negeri Nomor 300.2.2-2430 Tahun 2025 melalui transkripsi komunitas. Lihat [docs/architecture/MASTER_WILAYAH.md](docs/architecture/MASTER_WILAYAH.md).
 
 ## Community Data Quality
 
-Enam dimensi mutu, dugaan duplikat, dan kasus perbaikan dijelaskan di [docs/DATA_QUALITY.md](docs/DATA_QUALITY.md).
+Enam dimensi mutu, dugaan duplikat, dan kasus perbaikan dijelaskan di [docs/architecture/DATA_QUALITY.md](docs/architecture/DATA_QUALITY.md).
 
 ## SDGs Desa
 
-Tersedia instrumen 18 tujuan tahun 2020 dan kerangka 17 tujuan tahun 2025. Lihat [docs/SDGS_DESA.md](docs/SDGS_DESA.md).
+Tersedia instrumen 18 tujuan tahun 2020 dan kerangka 17 tujuan tahun 2025. Lihat [docs/architecture/SDGS_DESA.md](docs/architecture/SDGS_DESA.md).
 
 ## IDM
 
-Indeks Desa Membangun disimpan sebagai data historis sampai 2024. Lihat [docs/IDM.md](docs/IDM.md).
+Indeks Desa Membangun disimpan sebagai data historis sampai 2024. Lihat [docs/architecture/IDM.md](docs/architecture/IDM.md).
 
 ## Indeks Desa
 
-Perhitungan mengikuti Permendesa PDTT Nomor 9 Tahun 2024. Lihat [docs/INDEKS_DESA.md](docs/INDEKS_DESA.md).
+Perhitungan mengikuti Permendesa PDTT Nomor 9 Tahun 2024. Lihat [docs/architecture/INDEKS_DESA.md](docs/architecture/INDEKS_DESA.md).
 
 ## Automatic Village Ranking
 
-Peringkat hanya membandingkan desa dengan metodologi, tahun, dan jenis skor yang sama. Lihat [docs/VILLAGE_RANKING.md](docs/VILLAGE_RANKING.md).
+Peringkat hanya membandingkan desa dengan metodologi, tahun, dan jenis skor yang sama. Lihat [docs/architecture/VILLAGE_RANKING.md](docs/architecture/VILLAGE_RANKING.md).
 
 ## AI Village Advisor
 
-Rekomendasi dan simulasi disusun dengan aturan yang dapat ditelusuri. Lihat [docs/AI_RECOMMENDATION.md](docs/AI_RECOMMENDATION.md) dan [docs/AI_ENGINE.md](docs/AI_ENGINE.md).
+Rekomendasi dan simulasi disusun dengan aturan yang dapat ditelusuri. Lihat [docs/ai/AI_RECOMMENDATION.md](docs/ai/AI_RECOMMENDATION.md) dan [docs/ai/AI_DOCUMENTATION.md](docs/ai/AI_DOCUMENTATION.md).
 
 ## API Integration Hub
 
-Konektor BMKG dan BPS serta impor data resmi dijelaskan di [docs/API_INTEGRATION.md](docs/API_INTEGRATION.md). Status setiap sumber ada di [docs/API_CATALOG.md](docs/API_CATALOG.md).
+Konektor BMKG dan BPS serta impor data resmi dijelaskan di [docs/api/API_INTEGRATION.md](docs/api/API_INTEGRATION.md). Status setiap sumber ada di [docs/api/API_CATALOG.md](docs/api/API_CATALOG.md).
 
 ## OpenSID
 
-Integrasinya satu arah dan hanya membaca. Lihat [docs/OPENSID_INTEGRATION.md](docs/OPENSID_INTEGRATION.md).
+Integrasinya satu arah dan hanya membaca. Lihat [docs/opensid/OPENSID_INTEGRATION.md](docs/opensid/OPENSID_INTEGRATION.md).
 
 ## GIS
 
-Peta desa dan peta status dijelaskan di [docs/GIS.md](docs/GIS.md).
+Peta desa dan peta status dijelaskan di [docs/architecture/GIS.md](docs/architecture/GIS.md).
 
 ## Portal publik desa
 
@@ -106,7 +106,7 @@ Setiap desa memiliki halaman publik berisi profil, berita, agenda, layanan, stat
 
 ## Portal Berita Desa
 
-Halaman `/berita` menggabungkan berita dan pengumuman terbit dari semua desa aktif, dengan kategori, pencarian, saringan desa, dan RSS. Halaman ini dapat dibaca tanpa akun dan menjadi halaman utama (`/`) bila aplikasi melayani lebih dari satu desa. Daftar desa tersedia di `/desa`. Bila hanya ada satu desa aktif, halaman utama langsung menuju beranda desa itu. Lihat [docs/PORTAL_BERITA.md](docs/PORTAL_BERITA.md).
+Halaman `/berita` menggabungkan berita dan pengumuman terbit dari semua desa aktif, dengan kategori, pencarian, saringan desa, dan RSS. Halaman ini dapat dibaca tanpa akun dan menjadi halaman utama (`/`) bila aplikasi melayani lebih dari satu desa. Daftar desa tersedia di `/desa`. Bila hanya ada satu desa aktif, halaman utama langsung menuju beranda desa itu. Lihat [docs/architecture/PORTAL_BERITA.md](docs/architecture/PORTAL_BERITA.md).
 
 ![Portal Berita Desa](docs/screenshots/28-portal-berita.png)
 
@@ -116,11 +116,11 @@ Satu pemasangan melayani banyak desa. Setiap akun hanya membaca desa dalam kewen
 
 ## Keamanan
 
-NIK, nomor KK, dan kunci API dienkripsi. Lihat [docs/SECURITY.md](docs/SECURITY.md) dan [cara melaporkan kerentanan](SECURITY.md).
+NIK, nomor KK, dan kunci API dienkripsi. Lihat [docs/security/SECURITY_GUIDE.md](docs/security/SECURITY_GUIDE.md) dan [cara melaporkan kerentanan](SECURITY.md).
 
 ## Tangkapan layar
 
-Semua gambar diambil dari aplikasi seri v1.2 yang berjalan dengan data rekaan. Angkanya bukan data desa sungguhan. Klik gambar untuk memperbesar, dan lihat [seluruh tangkapan layar](docs/SCREENSHOTS.md) pada satu halaman.
+Semua gambar diambil dari aplikasi seri v1.2 yang berjalan dengan data rekaan. Angkanya bukan data desa sungguhan. Klik gambar untuk memperbesar, dan lihat [seluruh tangkapan layar](docs/screenshots/SCREENSHOTS.md) pada satu halaman.
 
 <table>
 <tr>
@@ -281,7 +281,7 @@ PHP 8.3 ke atas, MySQL 8, Composer, dan Apache atau Nginx. MariaDB bawaan XAMPP 
 
 ## Instalasi XAMPP
 
-Salin repositori ke `C:\xampp\htdocs\smart-village`, jalankan `install.bat`, lalu `start.bat`. Ikuti [ringkasan pemasangan](docs/INSTALLATION.md) atau [panduan rinci](docs/INSTALASI_XAMPP.md). Pengguna versi lama membaca [panduan pembaruan](docs/UPGRADE_V1.2.0.md), dan server Linux dibahas pada [panduan server](docs/DEPLOYMENT_VPS.md). Pemasangan utuh di Windows sungguhan belum diuji.
+Salin repositori ke `C:\xampp\htdocs\smart-village`, jalankan `install.bat`, lalu `start.bat`. Ikuti [ringkasan pemasangan](docs/installation/INSTALLATION.md) atau [panduan rinci](docs/installation/INSTALLATION_XAMPP.md). Pengguna versi lama membaca [panduan pembaruan](docs/installation/UPGRADE.md), dan server Linux dibahas pada [panduan server](docs/deployment/INSTALLATION_VPS.md). Pemasangan utuh di Windows sungguhan belum diuji.
 
 ## Konfigurasi
 
@@ -289,7 +289,7 @@ Pemasang membuat `.env` secara otomatis. Simpan salinannya di tempat aman karena
 
 ## Penggunaan
 
-Menu baru dijelaskan pada [panduan pengguna](docs/USER_GUIDE.md) dan [panduan administrator](docs/ADMIN_GUIDE.md). Modul lama dibahas lengkap pada [buku panduan](docs/panduan/PANDUAN_PENGGUNA.md).
+Menu baru dijelaskan pada [panduan pengguna](docs/user-manual/USER_MANUAL.md) dan [panduan administrator](docs/admin-manual/ADMIN_MANUAL.md). Modul lama dibahas lengkap pada [buku panduan](docs/panduan/PANDUAN_PENGGUNA.md).
 
 ## Hak akses
 
@@ -297,19 +297,19 @@ Tersedia 32 peran dari tingkat nasional sampai masyarakat, dengan izin per tinda
 
 ## API
 
-REST API memakai token dan batas desa yang sama dengan aplikasi web. Lihat [docs/API.md](docs/API.md).
+REST API memakai token dan batas desa yang sama dengan aplikasi web. Lihat [docs/api/API_DOCUMENTATION.md](docs/api/API_DOCUMENTATION.md).
 
 ## Basis data
 
-Lihat [docs/DATABASE.md](docs/DATABASE.md), [skema lengkap](DATABASE_SCHEMA.md), dan [ERD](docs/ERD.md).
+Lihat [docs/architecture/DATABASE.md](docs/architecture/DATABASE.md), [skema lengkap](docs/architecture/DATABASE_SCHEMA.md), dan [ERD](docs/architecture/ERD.md).
 
 ## Pengujian
 
-Seluruh 173 tes PHPUnit dan 6 tes Python lolos di Linux. Rincian dan hal yang belum diuji ada di [docs/TESTING_V1.2.0.md](docs/TESTING_V1.2.0.md) dan [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+Seluruh 173 tes PHPUnit dan 6 tes Python lolos di Linux. Rincian dan hal yang belum diuji ada di [docs/testing/TESTING_V1.2.0.md](docs/testing/TESTING_V1.2.0.md) dan [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 ## Troubleshooting
 
-Galat yang umum dan penanganannya ada di [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+Galat yang umum dan penanganannya ada di [docs/installation/TROUBLESHOOTING.md](docs/installation/TROUBLESHOOTING.md).
 
 ## Roadmap
 
@@ -321,12 +321,12 @@ Lihat [CONTRIBUTING.md](CONTRIBUTING.md). Jangan melampirkan data penduduk sungg
 
 ## Lisensi
 
-GPL-3.0, lihat [LICENSE](LICENSE). Pustaka pihak ketiga tercantum di [docs/PUSTAKA.md](docs/PUSTAKA.md). Kode ini dibuat dengan bantuan AI, yaitu Claude dari Anthropic.
+GPL-3.0, lihat [LICENSE](LICENSE). Pustaka pihak ketiga tercantum di [docs/architecture/PUSTAKA.md](docs/architecture/PUSTAKA.md). Kode ini dibuat dengan bantuan AI, yaitu Claude dari Anthropic.
 
 ## Kredit
 
-Kode wilayah memakai transkripsi [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah) berlisensi MIT. Prakiraan cuaca bersumber dari BMKG, dan latar peta dari kontributor OpenStreetMap. Pustaka lain tercantum pada [docs/PUSTAKA.md](docs/PUSTAKA.md). Kode dan dokumentasi disusun dengan bantuan Claude dari Anthropic.
+Kode wilayah memakai transkripsi [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah) berlisensi MIT. Prakiraan cuaca bersumber dari BMKG, dan latar peta dari kontributor OpenStreetMap. Pustaka lain tercantum pada [docs/architecture/PUSTAKA.md](docs/architecture/PUSTAKA.md). Kode dan dokumentasi disusun dengan bantuan Claude dari Anthropic.
 
 ## Inisiator
 
-Dr. Fauzan Nur Ahmadi, S.Kom., M.Cs., Prof. Dr. Syahril Efendi, S.Si., M.I.T., dan Prof. Dr. Tamrin, M.Sc., Universitas Sumatera Utara. Lihat [docs/INITIATORS.md](docs/INITIATORS.md).
+Dr. Fauzan Nur Ahmadi, S.Kom., M.Cs., Prof. Dr. Syahril Efendi, S.Si., M.I.T., dan Prof. Dr. Tamrin, M.Sc., Universitas Sumatera Utara. Lihat [docs/research/INITIATORS.md](docs/research/INITIATORS.md).

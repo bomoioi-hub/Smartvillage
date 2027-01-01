@@ -29,6 +29,8 @@ jobs:
         run: cp .env.example .env && php artisan key:generate && php artisan view:cache
       - name: Sintaks JavaScript
         run: for f in public/aset/js/*.js resources/js/*.js scripts/pengembang/*.mjs; do node --check "$f"; done
+      - name: Tautan antardokumen
+        run: python3 scripts/pengembang/periksa-tautan.py
       - name: Kredensial pada riwayat commit
         run: |
           curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar -xz gitleaks

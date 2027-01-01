@@ -24,7 +24,7 @@ class OpensidTest extends TestCase
     {
         parent::setUp();
         if (! getenv('OPENSID_UJI_SANDI')) {
-            $this->markTestSkipped('OPENSID_UJI_* belum diisi. Lihat docs/PENGUJIAN.md.');
+            $this->markTestSkipped('OPENSID_UJI_* belum diisi. Lihat docs/testing/PENGUJIAN.md.');
         }
         $this->sumber = new PDO('mysql:host='.(getenv('OPENSID_UJI_HOST') ?: '127.0.0.1').';port='.(getenv('OPENSID_UJI_PORT') ?: 3306).';dbname='.$this->db(), getenv('OPENSID_UJI_ADMIN') ?: 'root', getenv('OPENSID_UJI_ADMIN_SANDI') ?: '');
         $this->sumber->exec("update tweb_desa_pamong set pamong_nama = concat('Kades Rekaan ', config_id), pamong_status = 1; update pembangunan set judul = 'Rabat beton', status = 1");

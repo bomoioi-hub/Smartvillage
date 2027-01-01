@@ -44,7 +44,7 @@ Buka `C:\xampp\apache\conf\httpd.conf` dan pastikan blok `htdocs` memuat `AllowO
 
 Unduh MSI MySQL Community Server 8.4 LTS dari dev.mysql.com. Pada MySQL Configurator, isi porta 3307, buat kata sandi root yang kuat, dan pilih agar MySQL berjalan sebagai layanan Windows. Porta 3306 dibiarkan untuk MariaDB milik XAMPP dan OpenSID.
 
-Akun root hanya dipakai saat pemasangan untuk membuat dua basis data dan akun aplikasi. Aplikasi menolak berjalan dengan akun root. Cara membuka MySQL 8 lewat phpMyAdmin dijelaskan pada `docs/PHPMYADMIN.md`.
+Akun root hanya dipakai saat pemasangan untuk membuat dua basis data dan akun aplikasi. Aplikasi menolak berjalan dengan akun root. Cara membuka MySQL 8 lewat phpMyAdmin dijelaskan pada `docs/installation/PHPMYADMIN.md`.
 
 # Pemasangan aplikasi
 
@@ -96,7 +96,7 @@ Setelah selesai, jalankan `start.bat` setiap kali komputer menyala. Skrip ini me
 
 Buatlah akun baca saja di MariaDB milik OpenSID, lalu buka Sistem dan pilih Integrasi OpenSID. Isi host, porta, nama basis data, akun, dan kata sandi, kemudian tekan Simpan dan uji. Aplikasi menolak akun yang masih dapat mengubah data. Bila basis data OpenSID memuat beberapa desa, isi ID konfigurasi desa.
 
-Tekan Sinkronkan sekarang untuk mengambil data. Riwayat di sebelah kanan menampilkan jumlah data baru, berubah, dan dihapus. Bila ada data yang berubah di kedua aplikasi, bagian Perbedaan data menampilkan keduanya. Pilih Pakai data OpenSID atau Pertahankan data Smart Village, lalu tekan Selesaikan. Perintah SQL untuk membuat akunnya dan daftar tabel yang dibaca ada di `docs/KONFIGURASI_OPENSID.md`.
+Tekan Sinkronkan sekarang untuk mengambil data. Riwayat di sebelah kanan menampilkan jumlah data baru, berubah, dan dihapus. Bila ada data yang berubah di kedua aplikasi, bagian Perbedaan data menampilkan keduanya. Pilih Pakai data OpenSID atau Pertahankan data Smart Village, lalu tekan Selesaikan. Perintah SQL untuk membuat akunnya dan daftar tabel yang dibaca ada di `docs/opensid/KONFIGURASI_OPENSID.md`.
 
 # Konfigurasi basis data
 

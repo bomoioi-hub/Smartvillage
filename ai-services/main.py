@@ -12,7 +12,7 @@ import sklearn
 from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="Smart Village AI - Layanan Analitik", version="1.2.2")
+app = FastAPI(title="Smart Village AI - Layanan Analitik", version="2.0.0-alpha.1")
 TOKEN = os.environ.get("AI_SERVICE_TOKEN", "")
 
 

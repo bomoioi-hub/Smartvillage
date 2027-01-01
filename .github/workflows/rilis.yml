@@ -24,8 +24,10 @@ jobs:
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" keluar/*.zip
           else
-            catatan="docs/RELEASE_NOTES_${GITHUB_REF_NAME^^}.md"
-            gh release create "$GITHUB_REF_NAME" keluar/*.zip --title "$(sed -n '1s/^# //p' "$catatan")" --notes-file "$catatan"
+            catatan="docs/releases/RELEASE_NOTES_${GITHUB_REF_NAME^^}.md"
+            # Tag bertanda hubung, misalnya v2.0.0-alpha.1, adalah pra-rilis.
+            pra=(); [[ "$GITHUB_REF_NAME" == *-* ]] && pra=(--prerelease)
+            gh release create "$GITHUB_REF_NAME" keluar/*.zip --title "$(sed -n '1s/^# //p' "$catatan")" --notes-file "$catatan" "${pra[@]}"
           fi
         env:
           GH_TOKEN: ${{ github.token }}

@@ -104,7 +104,7 @@ class Installer
     {
         $v = (string) $p->query('select version()')->fetchColumn();
         if (stripos($v, 'maria') !== false) {
-            throw new RuntimeException("Server pada porta itu adalah MariaDB ($v), biasanya bawaan XAMPP. Smart Village memerlukan MySQL 8. Lihat docs/INSTALASI_XAMPP.md bagian MySQL 8, lalu isi porta 3307.");
+            throw new RuntimeException("Server pada porta itu adalah MariaDB ($v), biasanya bawaan XAMPP. Smart Village memerlukan MySQL 8. Lihat docs/installation/INSTALLATION_XAMPP.md bagian MySQL 8, lalu isi porta 3307.");
         }
         if (version_compare($v, '8.0.16', '<')) {
             throw new RuntimeException("Versi MySQL $v terlalu lama. Diperlukan 8.0.16 atau lebih baru.");
