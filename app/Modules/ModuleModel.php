@@ -4,6 +4,7 @@ namespace App\Modules;
 
 use App\Models\Village;
 use App\Services\AuditService;
+use App\Services\WebhookService;
 use App\Support\Tenancy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -44,7 +45,10 @@ abstract class ModuleModel extends Model
             $m->updated_by = auth()->id() ?? $m->updated_by;
         });
         foreach (['created' => 'tambah', 'updated' => 'edit', 'deleted' => 'hapus'] as $ev => $aksi) {
-            static::$ev(fn (self $m) => app(AuditService::class)->model($aksi, $m));
+            static::$ev(function (self $m) use ($aksi) {
+                app(AuditService::class)->model($aksi, $m);
+                app(WebhookService::class)->antre($aksi, $m);
+            });
         }
     }
 

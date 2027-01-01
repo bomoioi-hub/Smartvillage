@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Schedule;
 // Di Windows, start.bat menjalankan "php artisan schedule:work". Di server Linux pakai cron.
 Schedule::command('sv:sinkron-opensid')->everyFifteenMinutes()->withoutOverlapping(60);
 Schedule::command('sv:sinkron-api')->everyThirtyMinutes()->withoutOverlapping(60);
+Schedule::command('sv:webhook')->everyMinute()->withoutOverlapping(10);
+Schedule::command('sv:webhook --bersihkan')->dailyAt('02:10');
 Schedule::command('sv:peringatan')->everyFiveMinutes()->withoutOverlapping(10);
 Schedule::command('sv:periksa')->hourlyAt(5)->withoutOverlapping(30);
 Schedule::command('sv:rekap-sensor')->dailyAt('00:20');

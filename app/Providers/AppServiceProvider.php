@@ -20,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(ModuleManager::class);
         $this->app->scoped(Tenancy::class);
+        $this->app->scoped(\App\Services\WebhookService::class);
         $this->app->singleton('pengaturan', fn () => \App\Support\Installer::installed() ? Pengaturan::pluck('nilai', 'kunci')->all() : []);
     }
 

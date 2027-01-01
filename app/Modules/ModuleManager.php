@@ -16,6 +16,7 @@ class ModuleManager
         'pengguna' => ['Pengguna', ['lihat', 'tambah', 'edit', 'hapus']], 'peran' => ['Peran', ['lihat', 'tambah', 'edit', 'hapus']],
         'wilayah' => ['Wilayah dan identitas desa', ['lihat', 'tambah', 'edit', 'hapus', 'setujui', 'ekspor']], 'registrasi' => ['Registrasi desa', ['lihat', 'tambah', 'edit', 'verifikasi', 'setujui']],
         'modul' => ['Modul', ['lihat', 'tambah', 'edit', 'hapus']], 'pengaturan' => ['Pengaturan', ['lihat', 'tambah', 'edit', 'hapus']], 'opensid' => ['Integrasi OpenSID', ['lihat', 'tambah', 'edit', 'hapus']],
+        'api' => ['API dan webhook', ['lihat', 'edit']],
         'backup' => ['Cadangan', ['lihat', 'tambah', 'edit', 'hapus', 'setujui']], 'audit' => ['Audit log', ['lihat']],
     ];
 

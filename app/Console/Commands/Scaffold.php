@@ -16,7 +16,7 @@ class Scaffold extends Command
     {
         $urut = 0;
         // Urutan mengikuti ketergantungan foreign key antarmodul.
-        $order = ['referensi', 'governance', 'farming', 'food-security', 'food-storage', 'bumdes', 'pos', 'posyandu', 'health', 'education', 'mbg', 'umkm', 'gis', 'infrastructure', 'complaints', 'iot', 'ai', 'opensid', 'kependudukan', 'kualitas', 'sdgs', 'indeks', 'peringkat', 'perencanaan', 'integrasi', 'administrasi', 'hukum', 'peringatan'];
+        $order = ['referensi', 'governance', 'farming', 'food-security', 'food-storage', 'bumdes', 'pos', 'posyandu', 'health', 'education', 'mbg', 'umkm', 'gis', 'infrastructure', 'complaints', 'iot', 'ai', 'opensid', 'kependudukan', 'kualitas', 'sdgs', 'indeks', 'peringkat', 'perencanaan', 'integrasi', 'administrasi', 'hukum', 'peringatan', 'literasi', 'partisipasi'];
         $keys = array_values(array_unique(array_merge($order, array_keys($mm->all()))));
         foreach ($keys as $mod) {
             $urut++;

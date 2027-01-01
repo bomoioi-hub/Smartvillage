@@ -52,6 +52,8 @@
             "Modules\\Opensid\\": "modules/opensid/",
             "Modules\\Peringkat\\": "modules/peringkat/",
             "Modules\\Peringatan\\": "modules/peringatan/",
+            "Modules\\Literasi\\": "modules/literasi/",
+            "Modules\\Partisipasi\\": "modules/partisipasi/",
             "Modules\\Perencanaan\\": "modules/perencanaan/",
             "Modules\\Pos\\": "modules/pos/",
             "Modules\\Posyandu\\": "modules/posyandu/",

@@ -5,7 +5,7 @@
 @section('judul', ($m->exists ? 'Ubah ' : 'Tambah ').$r->label())
 @section('jejak')<li class="breadcrumb-item"><a href="{{ route('resource.index', [$r->module, $r->key]) }}">{{ $r->label() }}</a></li><li class="breadcrumb-item active" aria-current="page">{{ $m->exists ? 'Ubah' : 'Tambah' }}</li>@endsection
 @section('isi')
-<form class="panel" method="post" enctype="multipart/form-data" action="{{ $m->exists ? route('resource.update', [$r->module, $r->key, $m->id]) : route('resource.store', [$r->module, $r->key]) }}">
+<form class="panel" @if (! $m->exists && ! $r->sensitive()) data-draf="{{ $r->id }}-{{ auth()->id() }}-{{ app(App\Support\Tenancy::class)->activeId() }}" @endif method="post" enctype="multipart/form-data" action="{{ $m->exists ? route('resource.update', [$r->module, $r->key, $m->id]) : route('resource.store', [$r->module, $r->key]) }}">
     @csrf @if ($m->exists) @method('put') @endif
     <div class="isi">
         <p class="small text-redup">Isian bertanda bintang wajib diisi.@if ($r->sensitive()) Data ini dilindungi. Setiap pembukaan dan perubahan tercatat pada audit log.@endif</p>

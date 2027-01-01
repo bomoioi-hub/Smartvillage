@@ -30,10 +30,10 @@ class KeamananTest extends TestCase
 
     public function test_semua_rute_modul_memerlukan_masuk(): void
     {
-        $bebas = ['/', 'tentang', 'berita', 'berita/rss', 'desa', 'up', 'masuk', 'masuk/kode', 'install/{n?}', 'install/{n}', 'media/{p}', 'storage/{path}'];
+        $bebas = ['/', 'tentang', 'berita', 'berita/rss', 'desa', 'up', 'masuk', 'masuk/kode', 'install/{n?}', 'install/{n}', 'media/{p}', 'storage/{path}', 'manifest.webmanifest', 'sw.js', 'luring'];
         $n = 0;
         foreach (app('router')->getRoutes() as $r) {
-            if (in_array($r->uri(), $bebas) || str_starts_with($r->uri(), 'desa/') || in_array($r->uri(), ['api/v1/masuk', 'api/v1/publik/desa', 'api/v1/publik/desa/{slug}/statistik', 'api/iot/v1/telemetri', 'sanctum/csrf-cookie'])) {
+            if (in_array($r->uri(), $bebas) || str_starts_with($r->uri(), 'desa/') || in_array($r->uri(), ['api/v1/masuk', 'api/v1/publik/desa', 'api/v1/openapi.json', 'api/v1/kesehatan', 'api/v1/publik/desa/{slug}/statistik', 'api/iot/v1/telemetri', 'sanctum/csrf-cookie'])) {
                 continue;
             }
             $m = $r->gatherMiddleware();

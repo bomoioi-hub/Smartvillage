@@ -16,6 +16,12 @@ class Portal
         app()->instance('portal.desa', $v);
         view()->share('d', $v);
 
-        return app(Tenancy::class)->runAs($v->id, fn () => $next($r));
+        $res = app(Tenancy::class)->runAs($v->id, fn () => $next($r));
+        // Penanda bagi pekerja layanan: halaman dibuka tanpa akun dan tanpa pesan sekali tampil, sehingga aman disimpan.
+        if (! auth()->check() && ! ($r->hasSession() && $r->session()->get('_flash.old'))) {
+            $res->headers->set('X-Portal-Umum', '1');
+        }
+
+        return $res;
     }
 }

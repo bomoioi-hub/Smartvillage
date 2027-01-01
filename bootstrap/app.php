@@ -10,7 +10,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $m): void {
         $m->prepend(\App\Http\Middleware\PastikanTerpasang::class);
         $m->append(\App\Http\Middleware\HeaderKeamanan::class);
-        $m->alias(['aktif' => \App\Http\Middleware\PenggunaAktif::class, 'modul' => \App\Http\Middleware\ModulAktif::class, 'portal' => \App\Http\Middleware\Portal::class, 'desa.api' => \App\Http\Middleware\DesaApi::class]);
+        $m->alias(['aktif' => \App\Http\Middleware\PenggunaAktif::class, 'modul' => \App\Http\Middleware\ModulAktif::class, 'portal' => \App\Http\Middleware\Portal::class, 'catat.api' => \App\Http\Middleware\CatatApi::class, 'desa.api' => \App\Http\Middleware\DesaApi::class]);
         $m->authenticateSessions();
         $m->redirectGuestsTo(fn () => route('login'));
         $m->redirectUsersTo(fn () => route('dashboard'));

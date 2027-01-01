@@ -39,6 +39,37 @@
   const kilat = document.getElementById('kilat');
   if (kilat) SV.pesan(kilat.dataset.jenis, kilat.textContent);
 
+  // Draf formulir di perangkat ini. Isian bertanda data-rahasia, sandi, dan berkas tidak pernah disimpan. Berlaku 7 hari.
+  const DRAF = 'draf:', drafBaca = k => { try { const d = JSON.parse(localStorage.getItem(k)); return d && Date.now() - d.t < 6048e5 ? d.v : null; } catch { return null; } };
+  $$('form[data-hapus-draf]').forEach(f => f.addEventListener('submit', () => Object.keys(localStorage).filter(k => k.startsWith(DRAF)).forEach(k => localStorage.removeItem(k))));
+  const galat = !!document.querySelector('.alert-danger,.is-invalid') || kilat?.dataset.jenis === 'error', terkirim = sessionStorage.getItem('draf-terkirim');
+  if (terkirim) {
+    sessionStorage.removeItem('draf-terkirim');
+    // Formulir yang tampil kembali dengan kesalahan berarti isiannya belum diterima server.
+    if (!galat) localStorage.removeItem(terkirim);
+  }
+  $$('form[data-draf]').forEach(f => {
+    const k = DRAF + location.pathname + ':' + f.dataset.draf;
+    const isi = () => $$('input,select,textarea', f).filter(e => e.name && !('rahasia' in e.dataset) && !['hidden', 'password', 'file', 'submit'].includes(e.type) && !e.classList.contains('isian-jebakan'));
+    const lama = drafBaca(k);
+    if (lama && !galat) {
+      const b = document.createElement('div'), t = document.createElement('span'), pakai = document.createElement('button'), buang = document.createElement('button');
+      b.className = 'alert alert-info d-flex flex-wrap align-items-center gap-2'; t.className = 'flex-grow-1'; t.textContent = 'Ada isian yang belum terkirim pada perangkat ini.';
+      pakai.type = buang.type = 'button'; pakai.className = 'btn btn-sm btn-primary'; buang.className = 'btn btn-sm btn-outline-secondary'; pakai.textContent = 'Lanjutkan'; buang.textContent = 'Buang';
+      pakai.addEventListener('click', () => { isi().forEach((e, i) => { const v = lama[e.name + '#' + i]; if (v == null) return; if (['checkbox', 'radio'].includes(e.type)) e.checked = v; else e.value = v; }); b.remove(); });
+      buang.addEventListener('click', () => { localStorage.removeItem(k); b.remove(); });
+      b.append(t, pakai, buang); f.before(b);
+    }
+    let w;
+    f.addEventListener('input', () => { clearTimeout(w); w = setTimeout(() => { try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), v: Object.fromEntries(isi().map((e, i) => [e.name + '#' + i, ['checkbox', 'radio'].includes(e.type) ? e.checked : e.value])) })); } catch { /* penyimpanan penuh atau diblokir */ } }, 600); });
+    f.addEventListener('submit', e => {
+      if (!navigator.onLine) { e.preventDefault(); e.stopImmediatePropagation(); SV.pesan('warning', 'Tidak ada jaringan. Isian tersimpan sebagai draf, kecuali data rahasia. Kirim lagi setelah tersambung.'); return; }
+      clearTimeout(w);
+      sessionStorage.setItem('draf-terkirim', k);
+    }, true);
+  });
+  if ('serviceWorker' in navigator && isSecureContext && document.body.dataset.sw) navigator.serviceWorker.register(document.body.dataset.sw).catch(() => {});
+
   // Konfirmasi dan pencegahan kirim ganda
   document.addEventListener('submit', async e => {
     const f = e.target;

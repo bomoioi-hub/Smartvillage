@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>@hasSection('judul')@yield('judul') | @endif{{ $set['nama_aplikasi'] ?? config('app.name') }}</title>
+<link rel="manifest" href="{{ route('manifest') }}">
+<meta name="theme-color" content="{{ $w }}">
+<link rel="apple-touch-icon" href="{{ asset('aset/ikon-192.png') }}">
 <link rel="icon" href="{{ ! empty($set['favicon']) ? route('media', $set['favicon']) : asset('aset/ikon.svg') }}">
 <link rel="stylesheet" href="{{ asset('aset/vendor/bootstrap.min.css') }}">
 <link rel="stylesheet" href="{{ asset('aset/vendor/icons/bootstrap-icons.min.css') }}">
