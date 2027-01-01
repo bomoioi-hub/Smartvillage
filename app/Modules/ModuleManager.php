@@ -16,6 +16,7 @@ class ModuleManager
         'pengguna' => ['Pengguna', ['lihat', 'tambah', 'edit', 'hapus']], 'peran' => ['Peran', ['lihat', 'tambah', 'edit', 'hapus']],
         'wilayah' => ['Wilayah dan identitas desa', ['lihat', 'tambah', 'edit', 'hapus', 'setujui', 'ekspor']], 'registrasi' => ['Registrasi desa', ['lihat', 'tambah', 'edit', 'verifikasi', 'setujui']],
         'modul' => ['Modul', ['lihat', 'tambah', 'edit', 'hapus']], 'pengaturan' => ['Pengaturan', ['lihat', 'tambah', 'edit', 'hapus']], 'opensid' => ['Integrasi OpenSID', ['lihat', 'tambah', 'edit', 'hapus']],
+        'api' => ['API dan webhook', ['lihat', 'edit']],
         'backup' => ['Cadangan', ['lihat', 'tambah', 'edit', 'hapus', 'setujui']], 'audit' => ['Audit log', ['lihat']],
     ];
 
@@ -83,6 +84,20 @@ class ModuleManager
         $villageId ??= app(Tenancy::class)->activeId();
 
         return (bool) ($villageId ? ($this->status['desa'][$villageId][$key] ?? true) : true);
+    }
+
+    /** Data jenis ini dapat dipulihkan oleh pengguna sekarang setelah dihapus. */
+    public function pulih(Resource $r): bool { return ! $r->hidden() && ! $r->readonly() && ! $r->light() && $r->can('hapus') && $this->enabled($r->module); }
+
+    public function bisaMemulihkan(): bool
+    {
+        foreach ($this->resources() as $r) {
+            if ($this->pulih($r)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function forget(): void { $this->status = null; }

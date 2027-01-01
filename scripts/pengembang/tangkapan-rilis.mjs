@@ -1,9 +1,9 @@
-// Mengambil 29 tangkapan layar v1.2.0 dari aplikasi yang sedang berjalan dengan data demo rekaan.
+// Mengambil tangkapan layar rilis dari aplikasi yang sedang berjalan dengan data demo rekaan.
 // Pemakaian: SV_URL=http://localhost/smart-village SV_AKUN=admin SV_SANDI=... node scripts/pengembang/tangkapan-rilis.mjs [nomor ...]
-// SV_BERKAS berisi alamat rincian yang nomornya bergantung pada data, misalnya {"kasus":3,"skenario":1,"sdgs":1,"indeks":4}.
+// SV_BERKAS berisi alamat rincian yang nomornya bergantung pada data, misalnya {"kasus":3,"skenario":1,"sdgs":1,"indeks":4,"telusur":"1-abc"}.
 import fs from 'node:fs';
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
-const B = process.env.SV_URL, id = { kasus: 1, skenario: 1, sdgs: 1, indeks: 4, duplikat: 1, desa: 1, provinsi: 1, ...JSON.parse(process.env.SV_BERKAS || '{}') };
+const B = process.env.SV_URL, id = { kasus: 1, skenario: 1, sdgs: 1, indeks: 4, duplikat: 1, desa: 1, provinsi: 1, naskah: 1, telusur: '', ...JSON.parse(process.env.SV_BERKAS || '{}') };
 const tujuan = 'docs/screenshots', pilih = process.argv.slice(2);
 fs.mkdirSync(tujuan, { recursive: true });
 // [berkas, alamat, cakupan: tamu | nasional | desa, tinggi]
@@ -19,6 +19,13 @@ const H = [
   ['21-api-management', '/integrasi', 'nasional', 1200], ['22-api-synchronization', '/integrasi/sinkronisasi', 'nasional', 1000], ['23-gis-map', '/gis/status', 'nasional', 1100],
   ['24-laporan', '/laporan', 'desa', 1100], ['25-user-management', '/sistem/pengguna', 'nasional'], ['26-audit-log', '/sistem/audit', 'nasional'], ['27-settings', '/sistem/pengaturan', 'nasional', 1100],
   ['28-portal-berita', '/berita', 'tamu', 1300], ['29-beranda-desa', '/desa/mekar-sari', 'tamu', 1260],
+  ['30-pusat-komando', '/pusat-komando', 'desa', 1300], ['31-surat-desa', '/administrasi/surat', 'desa', 1000], ['32-buku-administrasi', '/administrasi/buku', 'desa', 1000],
+  ['33-naskah-hukum', `/modul/hukum/naskah_hukum/${id.naskah}`, 'desa', 1500], ['34-tanya-regulasi', '/hukum/tanya?q=sumur%20bor', 'desa', 1000],
+  ['35-keamanan-akun', '/keamanan', 'nasional', 1100], ['36-kartu-model', '/ai/model', 'desa', 1300], ['37-kelola-api', '/sistem/api', 'nasional', 1100],
+  ['38-cadangan-uji-pulih', '/sistem/backup', 'nasional', 1000], ['39-insiden', '/modul/peringatan/insiden', 'desa', 900], ['40-literasi', '/modul/literasi/buku_pustaka', 'desa', 900],
+  ['41-perpustakaan-publik', '/desa/mekar-sari/perpustakaan', 'tamu', 1000], ['42-partisipasi-warga', '/desa/mekar-sari/partisipasi', 'tamu', 1000],
+  ['43-surat-daring', '/desa/mekar-sari/surat', 'tamu', 1000], ['44-telusur-pangan', `/desa/mekar-sari/telusur/${id.telusur}`, 'tamu', 800],
+  ['45-formulir-lokasi', '/modul/farming/lahan/tambah', 'desa', 1300],
 ].filter(([n]) => !pilih.length || pilih.includes(n.slice(0, 2)));
 const br = await chromium.launch({ executablePath: process.env.CHROME || undefined, proxy: process.env.PROKSI ? { server: process.env.PROKSI, bypass: 'localhost,127.0.0.1' } : undefined });
 await Promise.all(['tamu', 'nasional', 'desa'].map(async (cakupan) => {
@@ -35,6 +42,8 @@ await Promise.all(['tamu', 'nasional', 'desa'].map(async (cakupan) => {
     await p.setViewportSize({ width: 1366, height: t || 820 });
     const r = await p.goto(B + u, { waitUntil: 'load', timeout: 30000 });
     await p.waitForTimeout(u.startsWith('/gis') ? 4000 : 1000);
+    // Kunci verifikasi dua langkah dikaburkan karena gambar diterbitkan di repositori terbuka.
+    if (n === '35-keamanan-akun') await p.addStyleTag({ content: 'img[alt*=QR], svg:has(path):where([width="200"]), main code, .qr { filter: blur(9px) }' });
     await p.screenshot({ path: `${tujuan}/${n}.png` });
     console.log(r.ok() ? 'ok' : 'GAGAL', r.status(), n);
   }

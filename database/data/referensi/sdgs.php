@@ -4,7 +4,7 @@
  * Tujuan SDGs Desa menurut dua regulasi, serta indikator dan target 2030 untuk instrumen 2020.
  * Bentuk indikator: [indikator, satuan, arah, target]. Arah: naik, turun, atau ada (1 = ada, 0 = tidak ada).
  * Sumber indikator adalah lampiran rancangan peraturan bupati yang menyalin instrumen nasional, bukan naskah asli kementerian.
- * Lihat docs/SDGS_DESA.md sebelum memakainya untuk keperluan resmi.
+ * Lihat docs/architecture/SDGS_DESA.md sebelum memakainya untuk keperluan resmi.
  */
 $t = [
     'kemiskinan' => 'Desa Tanpa Kemiskinan', 'kelaparan' => 'Desa Tanpa Kelaparan', 'sehat' => 'Desa Sehat dan Sejahtera', 'pendidikan' => 'Pendidikan Desa Berkualitas', 'perempuan' => 'Keterlibatan Perempuan Desa', 'air' => 'Desa Layak Air Bersih dan Sanitasi',

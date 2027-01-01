@@ -1,6 +1,6 @@
 <?php
 
-// Menulis DATABASE_SCHEMA.md dan docs/ERD.md dari basis data yang sedang dipakai, sehingga dokumen selalu sama dengan tabelnya.
+// Menulis docs/architecture/DATABASE_SCHEMA.md dan ERD.md dari basis data yang sedang dipakai, sehingga dokumen selalu sama dengan tabelnya.
 require __DIR__.'/../../vendor/autoload.php';
 $app = require __DIR__.'/../../bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
@@ -41,7 +41,7 @@ $sisa && $grup['Tabel pendukung'] = ['operations', array_values($sisa)];
 
 $jT = count($kolom['master']) + count($kolom['operations']);
 $jF = array_sum(array_map('count', $fk['master'])) + array_sum(array_map('count', $fk['operations']));
-$s = "# Skema Basis Data\n\nDokumen ini dibuat otomatis oleh `scripts/pengembang/buat-dok-skema.php` dari basis data yang berjalan. Seluruhnya ada $jT tabel InnoDB berkarakter utf8mb4 dengan $jF relasi foreign key. `smart_village_master` menyimpan wilayah, akun, peran, dan pengaturan bersama, sedangkan `smart_village_operations` menyimpan data operasional desa. Kolom `village_id` pada tabel operasional menunjuk ke `smart_village_master.villages`, sehingga kedua basis data harus berada pada satu server MySQL 8.\n\nKolom bertipe text yang diberi tanda enkripsi berisi teks AES-256 dan tidak dapat dibaca langsung lewat phpMyAdmin. Diagram relasinya ada di [docs/ERD.md](docs/ERD.md).\n";
+$s = "# Skema Basis Data\n\nDokumen ini dibuat otomatis oleh `scripts/pengembang/buat-dok-skema.php` dari basis data yang berjalan. Seluruhnya ada $jT tabel InnoDB berkarakter utf8mb4 dengan $jF relasi foreign key. `smart_village_master` menyimpan wilayah, akun, peran, dan pengaturan bersama, sedangkan `smart_village_operations` menyimpan data operasional desa. Kolom `village_id` pada tabel operasional menunjuk ke `smart_village_master.villages`, sehingga kedua basis data harus berada pada satu server MySQL 8.\n\nKolom bertipe text yang diberi tanda enkripsi berisi teks AES-256 dan tidak dapat dibaca langsung lewat phpMyAdmin. Diagram relasinya ada di [ERD.md](ERD.md).\n";
 $e = "# Diagram Relasi\n\nDiagram dibuat otomatis dari foreign key yang ada. GitHub menampilkannya sebagai gambar. Relasi `village_id`, `created_by`, dan `updated_by` tidak digambar pada setiap modul karena hampir semua tabel memilikinya.\n";
 foreach ($grup as $g => [$k, $tt]) {
     $s .= "\n## $g\n\nBasis data `{$nama[$k]}`.\n";
@@ -69,6 +69,6 @@ foreach ($grup as $g => [$k, $tt]) {
     }
     $e .= "\n## $g\n\n```mermaid\nerDiagram\n$m$def```\n";
 }
-file_put_contents(base_path('DATABASE_SCHEMA.md'), $s);
-file_put_contents(base_path('docs/ERD.md'), $e);
+file_put_contents(base_path('docs/architecture/DATABASE_SCHEMA.md'), $s);
+file_put_contents(base_path('docs/architecture/ERD.md'), $e);
 echo "$jT tabel, $jF relasi\n";

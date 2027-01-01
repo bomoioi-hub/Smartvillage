@@ -5,7 +5,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>@include('layouts.kepala')</head>
-<body data-aset="{{ asset('aset') }}" data-ubin="{{ config('smartvillage.peta_url') }}" data-atribusi="{{ html_entity_decode(config('smartvillage.peta_atribusi')) }}">
+<body data-sw="{{ route('sw') }}" data-aset="{{ asset('aset') }}" data-ubin="{{ config('smartvillage.peta_url') }}" data-atribusi="{{ html_entity_decode(config('smartvillage.peta_atribusi')) }}">
 <a class="visually-hidden-focusable" href="#isi">Langsung ke isi</a>
 <aside class="sisi" aria-label="Menu utama">
     <a class="merek" href="{{ route('dashboard') }}">
@@ -27,7 +27,8 @@
             </details>
         @endforeach
         <a href="{{ route('laporan.index') }}" @class(['aktif' => request()->is('laporan*')])><i class="bi bi-file-earmark-bar-graph"></i>Laporan</a>
-        @php($sis = array_filter(['sistem.wilayah' => ['Wilayah', 'sistem.wilayah.lihat'], 'sistem.desa' => ['Identitas desa', 'sistem.wilayah.lihat'], 'sistem.pengguna' => ['Pengguna', 'sistem.pengguna.lihat'], 'sistem.peran' => ['Peran dan izin', 'sistem.peran.lihat'], 'opensid.index' => ['Integrasi OpenSID', 'sistem.opensid.lihat'], 'sistem.modul' => ['Modul', 'sistem.modul.lihat'], 'sistem.inisiator' => ['Profil inisiator', 'sistem.pengaturan.edit'], 'sistem.pengaturan' => ['Pengaturan', 'sistem.pengaturan.lihat'], 'sistem.backup' => ['Cadangan', 'sistem.backup.lihat'], 'sistem.audit' => ['Audit log', 'sistem.audit.lihat']], fn ($x) => $u->punyaIzin($x[1])))
+        @php($sis = array_filter(['sistem.wilayah' => ['Wilayah', 'sistem.wilayah.lihat'], 'sistem.desa' => ['Identitas desa', 'sistem.wilayah.lihat'], 'sistem.pengguna' => ['Pengguna', 'sistem.pengguna.lihat'], 'sistem.peran' => ['Peran dan izin', 'sistem.peran.lihat'], 'opensid.index' => ['Integrasi OpenSID', 'sistem.opensid.lihat'], 'sistem.modul' => ['Modul', 'sistem.modul.lihat'], 'sistem.inisiator' => ['Profil inisiator', 'sistem.pengaturan.edit'], 'sistem.pengaturan' => ['Pengaturan', 'sistem.pengaturan.lihat'], 'sistem.api' => ['API dan webhook', 'sistem.api.lihat'], 'sistem.backup' => ['Cadangan', 'sistem.backup.lihat'], 'sistem.audit' => ['Audit log', 'sistem.audit.lihat']], fn ($x) => $u->punyaIzin($x[1])))
+        @if (app(App\Modules\ModuleManager::class)->bisaMemulihkan())<a href="{{ route('sistem.sampah') }}" @class(['aktif' => request()->routeIs('sistem.sampah')])><i class="bi bi-trash"></i>Data terhapus</a>@endif
         @if ($sis)
         <details @if(request()->is('sistem/*')) open @endif>
             <summary><i class="bi bi-gear"></i>Sistem</summary>
@@ -51,6 +52,7 @@
             </form>
         @else<span class="fw-semibold text-truncate">{{ $t->active()?->name ? 'Desa '.$t->active()->name : $u->cakupan() }}</span>@endif
         <div class="ms-auto d-flex align-items-center gap-1">
+            <form action="{{ route('cari') }}" class="d-none d-md-block" role="search"><input class="form-control form-control-sm" type="search" name="q" minlength="3" maxlength="80" placeholder="Cari data" aria-label="Cari data" required></form><a class="btn d-md-none" href="{{ route('cari') }}" aria-label="Cari data"><i class="bi bi-search"></i></a>
             @if ($t->active())<a class="btn btn-sm d-none d-md-inline-block" href="{{ route('portal', $t->active()->slug) }}" target="_blank" rel="noopener"><i class="bi bi-globe2 me-1"></i>Portal</a>@endif
             <button class="btn" data-tema aria-label="Ganti mode terang atau gelap"><i class="bi bi-circle-half"></i></button>
             @php($nb = App\Models\Notifikasi::where('user_id', $u->id)->whereNull('dibaca_pada')->count())
@@ -60,7 +62,8 @@
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li><span class="dropdown-item-text small text-redup">{{ $u->role->name }}<br>{{ $u->cakupan() }}</span></li>
                     <li><a class="dropdown-item" href="{{ route('profil') }}">Profil dan kata sandi</a></li>
-                    <li><form method="post" action="{{ route('logout') }}">@csrf<button class="dropdown-item">Keluar</button></form></li>
+                    <li><a class="dropdown-item" href="{{ route('keamanan') }}">Keamanan akun</a></li>
+                    <li><form method="post" action="{{ route('logout') }}" data-hapus-draf>@csrf<button class="dropdown-item">Keluar</button></form></li>
                 </ul>
             </div>
         </div>

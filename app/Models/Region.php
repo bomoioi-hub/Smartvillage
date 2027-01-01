@@ -8,7 +8,7 @@ class Region extends Model
 {
     public const LEVEL = ['provinsi', 'kabupaten', 'kecamatan', 'desa', 'dusun', 'rw', 'rt'];
 
-    protected $fillable = ['parent_id', 'level', 'kind', 'code', 'bps_code', 'name', 'active', 'version_id'];
+    protected $fillable = ['parent_id', 'level', 'kind', 'code', 'bps_code', 'kemendesa_code', 'name', 'active', 'version_id'];
     protected $casts = ['active' => 'boolean'];
 
     /** "Kabupaten Deli Serdang" disimpan sebagai "Deli Serdang"; sebutan tingkat ditambahkan saat ditampilkan. */

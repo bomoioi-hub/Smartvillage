@@ -2,13 +2,13 @@
 
 ---
 title: "Buku Panduan Smart Village AI"
-subtitle: "Integrasi Data, Pelayanan Cerdas, Desa Berdaya. Versi 1.0.0"
+subtitle: "Integrasi Data, Pelayanan Cerdas, Desa Berdaya. Versi 2.0.0-alpha.1"
 lang: id
 ---
 
 # Pendahuluan
 
-Smart Village AI membantu pemerintah desa, BUMDes, Posyandu, sekolah, petani, dan pelaku UMKM bekerja pada data yang sama. Administrasi kependudukan dan surat tetap dikerjakan di OpenSID. Smart Village AI membaca hasilnya, lalu melengkapinya dengan pertanian, lumbung pangan, kasir BUMDes, tumbuh kembang anak, Makan Bergizi Gratis, UMKM, peta, pembangunan, pengaduan, sensor, dan analitik.
+Smart Village AI membantu pemerintah desa, BUMDes, Posyandu, sekolah, petani, dan pelaku UMKM bekerja pada data yang sama. Desa yang memakai OpenSID dapat meneruskan administrasi kependudukan dan suratnya di sana, lalu Smart Village AI membaca hasilnya. Desa lain dapat memakai modul kependudukan dan administrasi bawaan. Keduanya dilengkapi dengan pertanian, lumbung pangan, kasir BUMDes, tumbuh kembang anak, Makan Bergizi Gratis, UMKM, peta, pembangunan, pengaduan, sensor, dan analitik.
 
 Buku ini ditulis untuk petugas yang memakai aplikasi sehari-hari dan untuk orang yang memasangnya. Pembaca cukup membuka bab peran masing-masing. Semua gambar diambil dari aplikasi yang berjalan dengan data demo. Nama orang, desa, dan angka di dalamnya rekaan. Tangkapan layar dibuat pada peramban berbahasa Inggris, sehingga isian tanggal tampak sebagai bulan/hari/tahun; pada Windows berbahasa Indonesia urutannya hari/bulan/tahun.
 
@@ -26,7 +26,7 @@ Setiap desa memiliki ruang data sendiri. Operator Desa A tidak dapat membuka dat
 
 # Kebutuhan perangkat keras
 
-Untuk satu desa dengan beberapa petugas, komputer dengan prosesor empat inti, memori 8 GB, dan ruang kosong 20 GB pada SSD merupakan titik awal yang wajar. Bila OpenSID, dua server basis data, dan layanan AI berjalan bersama, memori 16 GB lebih aman. Angka ini perkiraan penyusun dari ukuran aplikasi, bukan hasil uji beban di kantor desa.
+Untuk satu desa dengan beberapa petugas, komputer dengan prosesor empat inti, memori 8 GB, dan ruang kosong 20 GB pada SSD merupakan titik awal yang wajar. Bila OpenSID, dua server basis data, dan layanan AI berjalan bersama, memori 16 GB lebih aman. Angka ini perkiraan penyusun dari ukuran aplikasi, bukan hasil uji beban di kantor desa. Uji beban di laboratorium dijelaskan pada `docs/testing/TEST_RESULTS.md`.
 
 Siapkan juga UPS karena mati listrik saat menulis data dapat merusak basis data, serta diska luar untuk menyimpan salinan cadangan. Pencetak struk 58 atau 80 mm dan pemindai barcode USB bersifat pilihan. Pemindai bekerja seperti papan ketik.
 
@@ -46,7 +46,7 @@ Buka `C:\xampp\apache\conf\httpd.conf` dan pastikan blok `htdocs` memuat `AllowO
 
 Unduh MSI MySQL Community Server 8.4 LTS dari dev.mysql.com. Pada MySQL Configurator, isi porta 3307, buat kata sandi root yang kuat, dan pilih agar MySQL berjalan sebagai layanan Windows. Porta 3306 dibiarkan untuk MariaDB milik XAMPP dan OpenSID.
 
-Akun root hanya dipakai saat pemasangan untuk membuat dua basis data dan akun aplikasi. Aplikasi menolak berjalan dengan akun root. Cara membuka MySQL 8 lewat phpMyAdmin dijelaskan pada `docs/PHPMYADMIN.md`.
+Akun root hanya dipakai saat pemasangan untuk membuat dua basis data dan akun aplikasi. Aplikasi menolak berjalan dengan akun root. Cara membuka MySQL 8 lewat phpMyAdmin dijelaskan pada `docs/installation/PHPMYADMIN.md`.
 
 # Pemasangan aplikasi
 
@@ -98,7 +98,7 @@ Setelah selesai, jalankan `start.bat` setiap kali komputer menyala. Skrip ini me
 
 Buatlah akun baca saja di MariaDB milik OpenSID, lalu buka Sistem dan pilih Integrasi OpenSID. Isi host, porta, nama basis data, akun, dan kata sandi, kemudian tekan Simpan dan uji. Aplikasi menolak akun yang masih dapat mengubah data. Bila basis data OpenSID memuat beberapa desa, isi ID konfigurasi desa.
 
-Tekan Sinkronkan sekarang untuk mengambil data. Riwayat di sebelah kanan menampilkan jumlah data baru, berubah, dan dihapus. Bila ada data yang berubah di kedua aplikasi, bagian Perbedaan data menampilkan keduanya. Pilih Pakai data OpenSID atau Pertahankan data Smart Village, lalu tekan Selesaikan. Perintah SQL untuk membuat akunnya dan daftar tabel yang dibaca ada di `docs/KONFIGURASI_OPENSID.md`.
+Tekan Sinkronkan sekarang untuk mengambil data. Riwayat di sebelah kanan menampilkan jumlah data baru, berubah, dan dihapus. Bila ada data yang berubah di kedua aplikasi, bagian Perbedaan data menampilkan keduanya. Pilih Pakai data OpenSID atau Pertahankan data Smart Village, lalu tekan Selesaikan. Perintah SQL untuk membuat akunnya dan daftar tabel yang dibaca ada di `docs/opensid/KONFIGURASI_OPENSID.md`.
 
 # Konfigurasi basis data
 
@@ -142,6 +142,10 @@ Superadmin menyiapkan aplikasi untuk semua desa. Pekerjaan pertamanya adalah mel
 
 ![Gambar 9. Wilayah administrasi](../../screenshots/superadmin/09-wilayah.png)
 
+![Gambar 10. Token, webhook, dan pemakaian API](../../screenshots/superadmin/10-api.png)
+
+![Gambar 11. Data terhapus yang dapat dipulihkan](../../screenshots/superadmin/11-sampah.png)
+
 Untuk menambah desa, buka Wilayah, masuk ke provinsi, kabupaten, lalu kecamatan, kemudian isi kode dan nama desa. Setelah itu buka Identitas desa untuk melengkapi alamat, visi, logo, dan koordinat.
 
 Untuk membuat akun, buka Pengguna, tekan Tambah, lalu pilih peran. Peran tingkat desa wajib memiliki desa, sedangkan peran tingkat wilayah wajib memiliki kecamatan, kabupaten, atau provinsi. Isian Batasi pada membatasi akun ke satu sekolah atau satu unit usaha. Berikan kata sandi awal secara langsung kepada pemiliknya.
@@ -154,18 +158,20 @@ Menu Modul mematikan modul untuk semua desa tanpa menghapus datanya. Menu Pengat
 
 Admin kabupaten melihat gabungan desa dalam kabupatennya. Angka di dasbor merupakan jumlah semua desa sampai satu desa dipilih lewat pemilih di atas. Peran ini memantau dan membuat laporan, bukan mengisi data desa.
 
-![Gambar 10. Dasbor kabupaten](../../screenshots/admin_kabupaten/01-dasbor.png)
+![Gambar 12. Dasbor kabupaten](../../screenshots/admin_kabupaten/01-dasbor.png)
 
-![Gambar 11. Wilayah kabupaten](../../screenshots/admin_kabupaten/02-desa.png)
+![Gambar 13. Wilayah kabupaten](../../screenshots/admin_kabupaten/02-desa.png)
 
-![Gambar 12. Laporan panen gabungan](../../screenshots/admin_kabupaten/03-panen.png)
+![Gambar 14. Laporan panen gabungan](../../screenshots/admin_kabupaten/03-panen.png)
 
 Untuk membandingkan desa, buka Laporan, pilih jenis data, isi rentang tanggal, lalu tekan Terapkan. Kolom desa tampil otomatis pada laporan gabungan. Menu Pengguna dapat dipakai untuk membuat akun dalam wilayah kabupaten, dengan izin yang tidak melebihi izin admin tersebut.
 
 | Modul | Dapat mengelola | Hanya melihat |
 |---|---|---|
+| Peringatan Dini | - | Insiden; Aturan dan Ambang |
 | Community Data Quality | - | Nilai Kualitas Data |
 | Data Referensi | - | Komoditas Pangan |
+| Village Legal Intelligence | Basis Data Regulasi (tambah, edit, hapus, verifikasi, setujui); Hubungan Antarregulasi (tambah, edit, hapus, verifikasi, setujui); Pemeriksaan Rancangan Peraturan (tambah, edit, hapus, verifikasi, setujui) | - |
 | SDGs Desa | Versi Instrumen SDGs (verifikasi, setujui); Tujuan SDGs Desa (verifikasi, setujui); Indikator SDGs Desa (verifikasi, setujui); Target Desa (verifikasi, setujui) | Riwayat Penilaian SDGs |
 | IDM dan Indeks Desa | Jenis Indeks (verifikasi, setujui); Versi Metodologi (verifikasi, setujui); Dimensi Indeks (verifikasi, setujui); Pertanyaan dan Indikator (verifikasi, setujui) | Riwayat Penilaian Indeks |
 | Pemeringkatan Desa | Kawasan dan Kelompok Pembanding (verifikasi, setujui) | Hasil Pemeringkatan; Peringkat Desa |
@@ -179,35 +185,39 @@ Untuk membandingkan desa, buka Laporan, pilih jenis data, isi rentang tanggal, l
 | Smart Posyandu | - | Posyandu; Jadwal Posyandu |
 | Smart Health | - | Fasilitas Kesehatan |
 | Smart Education | - | Sekolah; Data Kelas (Agregat); Jadwal Distribusi MBG |
+| Pendidikan dan Perpustakaan | - | Koleksi Buku; Kegiatan Literasi; Guru dan Tenaga Pendidik; Pendidikan Nonformal |
 | Smart MBG | - | Dapur MBG / SPPG; Petugas Dapur; Pemasok Bahan; Menu; Komposisi Menu; Penerimaan Bahan; Aturan Keamanan Pangan; Produksi; Surat Jalan; Evaluasi Makanan |
 | Smart UMKM | - | Pelaku UMKM; Produk UMKM; Promosi; Penjualan dan Pesanan |
 | Smart GIS | - | Objek Peta |
 | API Integration Hub | - | Rujukan Sumber Data; Penyedia Layanan; Endpoint; Pemetaan Kolom; Jadwal Sinkronisasi; Riwayat Sinkronisasi; Riwayat Impor; Konflik Data |
 | Smart Infrastructure | - | Proyek Pembangunan; Progres dan Dokumentasi; Pengawasan dan Evaluasi |
 | Smart Complaint | - | Kategori Pengaduan; Pengaduan |
+| Partisipasi Warga | - | Survei; Pertanyaan Survei; Musyawarah Desa |
 | Smart IoT | - | Perangkat; Batas Ambang; Data Sensor; Rekap Harian Sensor |
 | AI Analytics | - | Riwayat Analisis |
 
 Administrator provinsi memakai layar yang sama dengan cakupan seluruh kabupaten.
 
-![Gambar 13. Dasbor provinsi](../../screenshots/admin_provinsi/01-dasbor.png)
+![Gambar 15. Dasbor provinsi](../../screenshots/admin_provinsi/01-dasbor.png)
 
-![Gambar 14. Daftar laporan](../../screenshots/admin_provinsi/02-laporan.png)
+![Gambar 16. Daftar laporan](../../screenshots/admin_provinsi/02-laporan.png)
 
-![Gambar 15. Analitik dan neraca pangan antardesa](../../screenshots/admin_provinsi/03-neraca-pangan.png)
+![Gambar 17. Analitik dan neraca pangan antardesa](../../screenshots/admin_provinsi/03-neraca-pangan.png)
 
 # Panduan admin kecamatan
 
 Admin kecamatan membina desa di wilayahnya. Buka dasbor setiap pagi untuk melihat pengaduan yang belum selesai, stok lumbung, dan proyek yang terlambat. Pilih satu desa di bagian atas bila perlu melihat lebih rinci.
 
-![Gambar 16. Dasbor kecamatan](../../screenshots/admin_kecamatan/01-dasbor.png)
+![Gambar 18. Dasbor kecamatan](../../screenshots/admin_kecamatan/01-dasbor.png)
 
-![Gambar 17. Pemantauan pengaduan desa](../../screenshots/admin_kecamatan/02-pengaduan.png)
+![Gambar 19. Pemantauan pengaduan desa](../../screenshots/admin_kecamatan/02-pengaduan.png)
 
 | Modul | Dapat mengelola | Hanya melihat |
 |---|---|---|
+| Peringatan Dini | - | Insiden; Aturan dan Ambang |
 | Community Data Quality | - | Nilai Kualitas Data |
 | Data Referensi | - | Komoditas Pangan |
+| Village Legal Intelligence | Pemeriksaan Rancangan Peraturan (tambah, edit, hapus, verifikasi, setujui) | Basis Data Regulasi; Hubungan Antarregulasi |
 | SDGs Desa | Versi Instrumen SDGs (verifikasi, setujui); Tujuan SDGs Desa (verifikasi, setujui); Indikator SDGs Desa (verifikasi, setujui); Target Desa (verifikasi, setujui) | Riwayat Penilaian SDGs |
 | IDM dan Indeks Desa | Jenis Indeks (verifikasi, setujui); Versi Metodologi (verifikasi, setujui); Dimensi Indeks (verifikasi, setujui); Pertanyaan dan Indikator (verifikasi, setujui) | Riwayat Penilaian Indeks |
 | Pemeringkatan Desa | Kawasan dan Kelompok Pembanding (verifikasi, setujui) | Hasil Pemeringkatan; Peringkat Desa |
@@ -221,12 +231,14 @@ Admin kecamatan membina desa di wilayahnya. Buka dasbor setiap pagi untuk meliha
 | Smart Posyandu | - | Posyandu; Jadwal Posyandu |
 | Smart Health | - | Fasilitas Kesehatan |
 | Smart Education | - | Sekolah; Data Kelas (Agregat); Jadwal Distribusi MBG |
+| Pendidikan dan Perpustakaan | - | Koleksi Buku; Kegiatan Literasi; Guru dan Tenaga Pendidik; Pendidikan Nonformal |
 | Smart MBG | - | Dapur MBG / SPPG; Petugas Dapur; Pemasok Bahan; Menu; Komposisi Menu; Penerimaan Bahan; Aturan Keamanan Pangan; Produksi; Surat Jalan; Evaluasi Makanan |
 | Smart UMKM | - | Pelaku UMKM; Produk UMKM; Promosi; Penjualan dan Pesanan |
 | Smart GIS | - | Objek Peta |
 | API Integration Hub | - | Rujukan Sumber Data; Penyedia Layanan; Endpoint; Pemetaan Kolom; Jadwal Sinkronisasi; Riwayat Sinkronisasi; Riwayat Impor; Konflik Data |
 | Smart Infrastructure | - | Proyek Pembangunan; Progres dan Dokumentasi; Pengawasan dan Evaluasi |
 | Smart Complaint | - | Kategori Pengaduan; Pengaduan |
+| Partisipasi Warga | - | Survei; Pertanyaan Survei; Musyawarah Desa |
 | Smart IoT | - | Perangkat; Batas Ambang; Data Sensor; Rekap Harian Sensor |
 | AI Analytics | - | Riwayat Analisis |
 
@@ -234,19 +246,26 @@ Admin kecamatan membina desa di wilayahnya. Buka dasbor setiap pagi untuk meliha
 
 Kepala desa memakai dasbor untuk mengetahui keadaan desa dan memberi persetujuan. Pemberitahuan di lonceng memuat hal yang menunggu keputusan, misalnya proyek yang melewati target atau pengaduan yang melewati tenggat.
 
-![Gambar 18. Dasbor kepala desa](../../screenshots/kepala_desa/01-dasbor.png)
+![Gambar 20. Dasbor kepala desa](../../screenshots/kepala_desa/01-dasbor.png)
 
-![Gambar 19. Proyek yang menunggu persetujuan](../../screenshots/kepala_desa/02-proyek.png)
+![Gambar 21. Proyek yang menunggu persetujuan](../../screenshots/kepala_desa/02-proyek.png)
 
-![Gambar 20. Laporan keuangan BUMDes](../../screenshots/kepala_desa/03-keuangan-bumdes.png)
+![Gambar 22. Laporan keuangan BUMDes](../../screenshots/kepala_desa/03-keuangan-bumdes.png)
 
-Untuk menyetujui, buka data dari pemberitahuan, baca rinciannya, lalu ubah statusnya sesuai kewenangan. Permohonan surat yang menunggu tanda tangan hanya ditampilkan di sini. Penandatanganannya tetap dilakukan di OpenSID. Laporan keuangan BUMDes dapat dibaca tanpa dapat diubah.
+![Gambar 23. Pusat Komando desa](../../screenshots/kepala_desa/04-komando.png)
+
+![Gambar 24. Surat yang menunggu persetujuan](../../screenshots/kepala_desa/05-surat.png)
+
+Untuk menyetujui, buka data dari pemberitahuan, baca rinciannya, lalu ubah statusnya sesuai kewenangan. Surat yang diajukan lewat Smart Village AI disetujui pada menu Pelayanan Surat. Permohonan yang berasal dari OpenSID hanya ditampilkan, dan penandatanganannya tetap dilakukan di OpenSID. Laporan keuangan BUMDes dapat dibaca tanpa dapat diubah.
 
 | Modul | Dapat mengelola | Hanya melihat |
 |---|---|---|
+| Peringatan Dini | Insiden (verifikasi, setujui); Aturan dan Ambang (verifikasi, setujui) | - |
 | Data Penduduk | Keluarga (verifikasi, setujui); Penduduk (verifikasi, setujui); Dokumen Penduduk (verifikasi, setujui) | - |
+| Administrasi Desa | Jenis dan Templat Surat (verifikasi, setujui); Agenda Surat Masuk dan Keluar (verifikasi, setujui); Disposisi (verifikasi, setujui); Produk Hukum Desa (verifikasi, setujui); Notulen dan Berita Acara (verifikasi, setujui); Aparatur dan BPD (verifikasi, setujui); Riwayat Jabatan (verifikasi, setujui); Dusun, RW, dan RT (verifikasi, setujui); Inventaris dan Kekayaan Desa (verifikasi, setujui); Tanah Kas Desa dan Tanah di Desa (verifikasi, setujui); Buku Kas dan Bank Desa (verifikasi, setujui); Kader Pemberdayaan Masyarakat (verifikasi, setujui); Usulan Perubahan Penduduk (verifikasi, setujui) | Surat Layanan |
 | Community Data Quality | - | Nilai Kualitas Data; Temuan Validasi; Dugaan Duplikat; Kasus Kualitas Data |
 | Data Referensi | - | Komoditas Pangan |
+| Village Legal Intelligence | Pemeriksaan Rancangan Peraturan (verifikasi, setujui) | Basis Data Regulasi; Hubungan Antarregulasi |
 | SDGs Desa | - | Versi Instrumen SDGs; Tujuan SDGs Desa; Indikator SDGs Desa; Riwayat Penilaian SDGs; Target Desa |
 | IDM dan Indeks Desa | - | Jenis Indeks; Versi Metodologi; Dimensi Indeks; Pertanyaan dan Indikator; Riwayat Penilaian Indeks |
 | Pemeringkatan Desa | - | Kawasan dan Kelompok Pembanding; Hasil Pemeringkatan; Peringkat Desa |
@@ -260,12 +279,14 @@ Untuk menyetujui, buka data dari pemberitahuan, baca rinciannya, lalu ubah statu
 | Smart Posyandu | - | Posyandu; Jadwal Posyandu |
 | Smart Health | - | Fasilitas Kesehatan |
 | Smart Education | - | Sekolah; Data Kelas (Agregat); Jadwal Distribusi MBG |
+| Pendidikan dan Perpustakaan | Anggota Perpustakaan (verifikasi, setujui); Peminjaman Buku (verifikasi, setujui); Penanganan Anak Putus Sekolah (verifikasi, setujui); Beasiswa dan Bantuan Pendidikan (verifikasi, setujui) | Koleksi Buku; Kegiatan Literasi; Guru dan Tenaga Pendidik; Pendidikan Nonformal |
 | Smart MBG | - | Dapur MBG / SPPG; Petugas Dapur; Pemasok Bahan; Menu; Komposisi Menu; Penerimaan Bahan; Aturan Keamanan Pangan; Produksi; Surat Jalan; Evaluasi Makanan |
 | Smart UMKM | Pelaku UMKM (verifikasi, setujui); Produk UMKM (verifikasi, setujui); Promosi (verifikasi, setujui); Penjualan dan Pesanan (verifikasi, setujui) | - |
 | Smart GIS | - | Objek Peta |
 | API Integration Hub | - | Rujukan Sumber Data |
 | Smart Infrastructure | Proyek Pembangunan (verifikasi, setujui); Progres dan Dokumentasi (verifikasi, setujui); Pengawasan dan Evaluasi (verifikasi, setujui) | - |
 | Smart Complaint | Kategori Pengaduan (verifikasi, setujui); Pengaduan (verifikasi, setujui) | - |
+| Partisipasi Warga | Usulan dan Aspirasi (verifikasi, setujui) | Survei; Pertanyaan Survei; Musyawarah Desa |
 | Smart IoT | - | Perangkat; Batas Ambang; Data Sensor; Rekap Harian Sensor |
 | AI Analytics | - | Riwayat Analisis |
 
@@ -273,17 +294,24 @@ Untuk menyetujui, buka data dari pemberitahuan, baca rinciannya, lalu ubah statu
 
 Sekretaris desa mengelola berita, agenda, galeri, dan dokumen publik, serta membantu tindak lanjut pengaduan. Berita berstatus draf belum tampil di portal. Ubah statusnya menjadi terbit setelah isinya diperiksa.
 
-![Gambar 21. Dasbor sekretaris desa](../../screenshots/sekretaris_desa/01-dasbor.png)
+![Gambar 25. Dasbor sekretaris desa](../../screenshots/sekretaris_desa/01-dasbor.png)
 
-![Gambar 22. Pengelolaan berita](../../screenshots/sekretaris_desa/02-berita.png)
+![Gambar 26. Pengelolaan berita](../../screenshots/sekretaris_desa/02-berita.png)
 
-![Gambar 23. Formulir agenda](../../screenshots/sekretaris_desa/03-tambah-agenda.png)
+![Gambar 27. Formulir agenda](../../screenshots/sekretaris_desa/03-tambah-agenda.png)
+
+![Gambar 28. Buku administrasi desa](../../screenshots/sekretaris_desa/04-buku.png)
+
+![Gambar 29. Hasil pemeriksaan rancangan peraturan](../../screenshots/sekretaris_desa/05-naskah.png)
 
 | Modul | Dapat mengelola | Hanya melihat |
 |---|---|---|
+| Peringatan Dini | Insiden (tambah, edit, hapus, verifikasi, setujui); Aturan dan Ambang (tambah, edit, hapus, verifikasi, setujui) | - |
 | Data Penduduk | Keluarga (tambah, edit, hapus, verifikasi, setujui); Penduduk (tambah, edit, hapus, verifikasi, setujui); Dokumen Penduduk (tambah, edit, hapus, verifikasi, setujui) | - |
+| Administrasi Desa | Jenis dan Templat Surat (tambah, edit, hapus, verifikasi); Agenda Surat Masuk dan Keluar (tambah, edit, hapus, verifikasi); Disposisi (tambah, edit, hapus, verifikasi); Produk Hukum Desa (tambah, edit, hapus, verifikasi); Notulen dan Berita Acara (tambah, edit, hapus, verifikasi); Aparatur dan BPD (tambah, edit, hapus, verifikasi); Riwayat Jabatan (tambah, edit, hapus, verifikasi); Dusun, RW, dan RT (tambah, edit, hapus, verifikasi); Inventaris dan Kekayaan Desa (tambah, edit, hapus, verifikasi); Tanah Kas Desa dan Tanah di Desa (tambah, edit, hapus, verifikasi); Buku Kas dan Bank Desa (tambah, edit, hapus, verifikasi); Kader Pemberdayaan Masyarakat (tambah, edit, hapus, verifikasi); Usulan Perubahan Penduduk (tambah, edit, hapus, verifikasi) | Surat Layanan |
 | Community Data Quality | - | Nilai Kualitas Data; Temuan Validasi; Dugaan Duplikat; Kasus Kualitas Data |
 | Data Referensi | - | Komoditas Pangan |
+| Village Legal Intelligence | Pemeriksaan Rancangan Peraturan (tambah, edit, verifikasi) | Basis Data Regulasi; Hubungan Antarregulasi |
 | SDGs Desa | Versi Instrumen SDGs (tambah, edit); Tujuan SDGs Desa (tambah, edit); Indikator SDGs Desa (tambah, edit); Target Desa (tambah, edit) | Riwayat Penilaian SDGs |
 | IDM dan Indeks Desa | Jenis Indeks (tambah, edit); Versi Metodologi (tambah, edit); Dimensi Indeks (tambah, edit); Pertanyaan dan Indikator (tambah, edit) | Riwayat Penilaian Indeks |
 | Pemeringkatan Desa | - | Kawasan dan Kelompok Pembanding; Hasil Pemeringkatan; Peringkat Desa |
@@ -297,12 +325,14 @@ Sekretaris desa mengelola berita, agenda, galeri, dan dokumen publik, serta memb
 | Smart Posyandu | - | Posyandu; Jadwal Posyandu |
 | Smart Health | - | Fasilitas Kesehatan |
 | Smart Education | - | Sekolah; Data Kelas (Agregat); Jadwal Distribusi MBG |
+| Pendidikan dan Perpustakaan | Anggota Perpustakaan (tambah, edit, hapus, verifikasi, setujui); Peminjaman Buku (tambah, edit, hapus, verifikasi, setujui); Penanganan Anak Putus Sekolah (tambah, edit, hapus, verifikasi, setujui); Beasiswa dan Bantuan Pendidikan (tambah, edit, hapus, verifikasi, setujui) | Koleksi Buku; Kegiatan Literasi; Guru dan Tenaga Pendidik; Pendidikan Nonformal |
 | Smart MBG | - | Dapur MBG / SPPG; Petugas Dapur; Pemasok Bahan; Menu; Komposisi Menu; Penerimaan Bahan; Aturan Keamanan Pangan; Produksi; Surat Jalan; Evaluasi Makanan |
 | Smart UMKM | - | Pelaku UMKM; Produk UMKM; Promosi; Penjualan dan Pesanan |
 | Smart GIS | Objek Peta (tambah, edit) | - |
 | API Integration Hub | - | Rujukan Sumber Data |
 | Smart Infrastructure | Proyek Pembangunan (tambah, edit); Progres dan Dokumentasi (tambah, edit); Pengawasan dan Evaluasi (tambah, edit) | - |
 | Smart Complaint | Kategori Pengaduan (tambah, edit, hapus, verifikasi, setujui); Pengaduan (tambah, edit, hapus, verifikasi, setujui) | - |
+| Partisipasi Warga | Usulan dan Aspirasi (tambah, edit, hapus, verifikasi, setujui) | Survei; Pertanyaan Survei; Musyawarah Desa |
 | Smart IoT | - | Perangkat; Batas Ambang; Data Sensor; Rekap Harian Sensor |
 | AI Analytics | - | Riwayat Analisis |
 
@@ -310,14 +340,17 @@ Sekretaris desa mengelola berita, agenda, galeri, dan dokumen publik, serta memb
 
 Kaur pemerintahan memantau data aparatur, statistik penduduk, dan arsip surat yang disalin dari OpenSID. Perbaikan dilakukan di OpenSID.
 
-![Gambar 24. Dasbor kaur pemerintahan](../../screenshots/kaur_pemerintahan/01-dasbor.png)
+![Gambar 30. Dasbor kaur pemerintahan](../../screenshots/kaur_pemerintahan/01-dasbor.png)
 
-![Gambar 25. Data aparatur](../../screenshots/kaur_pemerintahan/02-aparatur.png)
+![Gambar 31. Data aparatur](../../screenshots/kaur_pemerintahan/02-aparatur.png)
 
 | Modul | Dapat mengelola | Hanya melihat |
 |---|---|---|
+| Peringatan Dini | Insiden (tambah, edit, verifikasi) | Aturan dan Ambang |
 | Data Penduduk | Keluarga (tambah, edit); Penduduk (tambah, edit); Dokumen Penduduk (tambah, edit) | - |
+| Administrasi Desa | Jenis dan Templat Surat (tambah, edit); Agenda Surat Masuk dan Keluar (tambah, edit); Disposisi (tambah, edit); Produk Hukum Desa (tambah, edit); Notulen dan Berita Acara (tambah, edit); Aparatur dan BPD (tambah, edit); Riwayat Jabatan (tambah, edit); Dusun, RW, dan RT (tambah, edit); Inventaris dan Kekayaan Desa (tambah, edit); Tanah Kas Desa dan Tanah di Desa (tambah, edit); Buku Kas dan Bank Desa (tambah, edit); Kader Pemberdayaan Masyarakat (tambah, edit); Usulan Perubahan Penduduk (tambah, edit) | Surat Layanan |
 | Community Data Quality | - | Nilai Kualitas Data; Temuan Validasi; Dugaan Duplikat; Kasus Kualitas Data |
+| Village Legal Intelligence | Pemeriksaan Rancangan Peraturan (tambah, edit) | Basis Data Regulasi; Hubungan Antarregulasi |
 | Smart Governance | Transparansi Anggaran (tambah, edit); Agenda Desa (tambah, edit); Berita dan Pengumuman (tambah, edit); Galeri (tambah, edit); Dokumen dan Regulasi (tambah, edit) | Perangkat Desa; Statistik Penduduk; Arsip Layanan Surat; Permohonan Surat Online; Surat Masuk; Surat Keluar; Inventaris dan Aset Desa |
 | Smart Education | - | Sekolah; Data Kelas (Agregat); Jadwal Distribusi MBG |
 | Smart GIS | Objek Peta (tambah, edit) | - |
@@ -328,12 +361,13 @@ Kaur pemerintahan memantau data aparatur, statistik penduduk, dan arsip surat ya
 
 Kaur keuangan memeriksa anggaran dan realisasi yang tampil pada halaman transparansi. Bila desa sudah tersambung ke OpenSID, barisnya berasal dari sinkronisasi.
 
-![Gambar 26. Dasbor kaur keuangan](../../screenshots/kaur_keuangan/01-dasbor.png)
+![Gambar 32. Dasbor kaur keuangan](../../screenshots/kaur_keuangan/01-dasbor.png)
 
-![Gambar 27. Anggaran dan realisasi](../../screenshots/kaur_keuangan/02-anggaran.png)
+![Gambar 33. Anggaran dan realisasi](../../screenshots/kaur_keuangan/02-anggaran.png)
 
 | Modul | Dapat mengelola | Hanya melihat |
 |---|---|---|
+| Administrasi Desa | Inventaris dan Kekayaan Desa (tambah, edit); Buku Kas dan Bank Desa (tambah, edit, hapus, verifikasi) | Agenda Surat Masuk dan Keluar |
 | Smart Governance | Transparansi Anggaran (tambah, edit, hapus, verifikasi, setujui) | Perangkat Desa; Statistik Penduduk; Arsip Layanan Surat; Permohonan Surat Online; Surat Masuk; Surat Keluar; Inventaris dan Aset Desa; Agenda Desa; Berita dan Pengumuman; Galeri; Dokumen dan Regulasi |
 | BUMDes | - | Profil BUMDes; Unit Usaha; Pengurus dan Karyawan; Kategori Produk; Produk; Supplier dan Pelanggan; Riwayat Pembelian; Kartu Persediaan; Bagan Akun; Jurnal Umum; Utang dan Piutang; Aset BUMDes; Pemeliharaan Aset; Pesanan Marketplace |
 | Smart Infrastructure | - | Proyek Pembangunan; Progres dan Dokumentasi; Pengawasan dan Evaluasi |
@@ -343,12 +377,13 @@ Kaur keuangan memeriksa anggaran dan realisasi yang tampil pada halaman transpar
 
 Kaur perencanaan mencatat proyek pembangunan, progres fisik, dokumentasi foto, serta hasil pengawasan. Isi target selesai supaya aplikasi dapat memberi tahu bila proyek terlambat.
 
-![Gambar 28. Dasbor kaur perencanaan](../../screenshots/kaur_perencanaan/01-dasbor.png)
+![Gambar 34. Dasbor kaur perencanaan](../../screenshots/kaur_perencanaan/01-dasbor.png)
 
-![Gambar 29. Daftar proyek](../../screenshots/kaur_perencanaan/02-proyek.png)
+![Gambar 35. Daftar proyek](../../screenshots/kaur_perencanaan/02-proyek.png)
 
 | Modul | Dapat mengelola | Hanya melihat |
 |---|---|---|
+| Administrasi Desa | Notulen dan Berita Acara (tambah, edit) | Agenda Surat Masuk dan Keluar; Produk Hukum Desa |
 | Data Referensi | - | Komoditas Pangan |
 | SDGs Desa | Versi Instrumen SDGs (tambah, edit); Tujuan SDGs Desa (tambah, edit); Indikator SDGs Desa (tambah, edit); Target Desa (tambah, edit) | Riwayat Penilaian SDGs |
 | IDM dan Indeks Desa | Jenis Indeks (tambah, edit); Versi Metodologi (tambah, edit); Dimensi Indeks (tambah, edit); Pertanyaan dan Indikator (tambah, edit) | Riwayat Penilaian Indeks |
@@ -364,12 +399,16 @@ Kaur perencanaan mencatat proyek pembangunan, progres fisik, dokumentasi foto, s
 
 Kasi pelayanan menindaklanjuti pengaduan. Buka pengaduan, pilih status berikutnya dan penanggung jawab, tulis catatan, lalu tekan Simpan status. Centang Tampilkan catatan ini kepada pelapor hanya bila catatannya layak dibaca warga.
 
-![Gambar 30. Dasbor kasi pelayanan](../../screenshots/kasi_pelayanan/01-dasbor.png)
+![Gambar 36. Dasbor kasi pelayanan](../../screenshots/kasi_pelayanan/01-dasbor.png)
 
-![Gambar 31. Tindak lanjut pengaduan](../../screenshots/kasi_pelayanan/02-pengaduan.png)
+![Gambar 37. Tindak lanjut pengaduan](../../screenshots/kasi_pelayanan/02-pengaduan.png)
+
+![Gambar 38. Pelayanan surat](../../screenshots/kasi_pelayanan/03-surat.png)
 
 | Modul | Dapat mengelola | Hanya melihat |
 |---|---|---|
+| Data Penduduk | - | Penduduk |
+| Administrasi Desa | Jenis dan Templat Surat (tambah, edit); Agenda Surat Masuk dan Keluar (tambah, edit) | Surat Layanan; Aparatur dan BPD |
 | Smart Governance | Agenda Desa (tambah, edit); Berita dan Pengumuman (tambah, edit); Galeri (tambah, edit); Dokumen dan Regulasi (tambah, edit) | Perangkat Desa; Statistik Penduduk; Arsip Layanan Surat; Permohonan Surat Online; Surat Masuk; Surat Keluar; Inventaris dan Aset Desa; Transparansi Anggaran |
 | Smart Education | - | Sekolah; Data Kelas (Agregat); Jadwal Distribusi MBG |
 | Smart Complaint | Kategori Pengaduan (tambah, edit, hapus, verifikasi, setujui); Pengaduan (tambah, edit, hapus, verifikasi, setujui) | - |
@@ -379,31 +418,34 @@ Kasi pelayanan menindaklanjuti pengaduan. Buka pengaduan, pilih status berikutny
 
 Operator desa merupakan pengguna paling sering. Peran ini mengisi data pertanian, UMKM, pendidikan, peta, dan pembangunan, membuat akun petugas desa, serta menjalankan sinkronisasi OpenSID.
 
-![Gambar 32. Dasbor operator desa](../../screenshots/operator_desa/01-dasbor.png)
+![Gambar 39. Dasbor operator desa](../../screenshots/operator_desa/01-dasbor.png)
 
-![Gambar 33. Contoh halaman daftar](../../screenshots/operator_desa/02-daftar-petani.png)
+![Gambar 40. Contoh halaman daftar](../../screenshots/operator_desa/02-daftar-petani.png)
 
-![Gambar 34. Contoh formulir dengan peta](../../screenshots/operator_desa/03-tambah-lahan.png)
+![Gambar 41. Contoh formulir dengan peta](../../screenshots/operator_desa/03-tambah-lahan.png)
 
-![Gambar 35. Peta digital desa](../../screenshots/operator_desa/04-peta.png)
+![Gambar 42. Peta digital desa](../../screenshots/operator_desa/04-peta.png)
 
-![Gambar 36. Integrasi OpenSID](../../screenshots/operator_desa/05-opensid.png)
+![Gambar 43. Integrasi OpenSID](../../screenshots/operator_desa/05-opensid.png)
 
-![Gambar 37. Pemantauan sensor](../../screenshots/operator_desa/06-iot.png)
+![Gambar 44. Pemantauan sensor](../../screenshots/operator_desa/06-iot.png)
 
-![Gambar 38. Laporan dengan saringan tanggal](../../screenshots/operator_desa/07-laporan.png)
+![Gambar 45. Laporan dengan saringan tanggal](../../screenshots/operator_desa/07-laporan.png)
 
-![Gambar 39. Asisten AI](../../screenshots/operator_desa/08-asisten.png)
+![Gambar 46. Asisten AI](../../screenshots/operator_desa/08-asisten.png)
 
-![Gambar 40. Notifikasi](../../screenshots/operator_desa/09-notifikasi.png)
+![Gambar 47. Notifikasi](../../screenshots/operator_desa/09-notifikasi.png)
 
 Urutan pengisian yang disarankan untuk desa baru adalah identitas desa, akun petugas, sambungan OpenSID, kelompok tani dan petani, lahan, UMKM, sekolah, lalu batas dusun pada peta. Lahan memerlukan petani, dan tanam memerlukan lahan, jadi urutan itu menghindari formulir yang pilihannya masih kosong.
 
 | Modul | Dapat mengelola | Hanya melihat |
 |---|---|---|
+| Peringatan Dini | Insiden (tambah, edit, hapus, verifikasi, setujui); Aturan dan Ambang (tambah, edit, hapus, verifikasi, setujui) | - |
 | Data Penduduk | Keluarga (tambah, edit, hapus, verifikasi, setujui); Penduduk (tambah, edit, hapus, verifikasi, setujui); Dokumen Penduduk (tambah, edit, hapus, verifikasi, setujui) | - |
+| Administrasi Desa | Jenis dan Templat Surat (tambah, edit, hapus, verifikasi); Agenda Surat Masuk dan Keluar (tambah, edit, hapus, verifikasi); Disposisi (tambah, edit, hapus, verifikasi); Produk Hukum Desa (tambah, edit, hapus, verifikasi); Notulen dan Berita Acara (tambah, edit, hapus, verifikasi); Aparatur dan BPD (tambah, edit, hapus, verifikasi); Riwayat Jabatan (tambah, edit, hapus, verifikasi); Dusun, RW, dan RT (tambah, edit, hapus, verifikasi); Inventaris dan Kekayaan Desa (tambah, edit, hapus, verifikasi); Tanah Kas Desa dan Tanah di Desa (tambah, edit, hapus, verifikasi); Buku Kas dan Bank Desa (tambah, edit, hapus, verifikasi); Kader Pemberdayaan Masyarakat (tambah, edit, hapus, verifikasi); Usulan Perubahan Penduduk (tambah, edit, hapus, verifikasi) | Surat Layanan |
 | Community Data Quality | - | Nilai Kualitas Data; Temuan Validasi; Dugaan Duplikat; Kasus Kualitas Data |
 | Data Referensi | - | Komoditas Pangan |
+| Village Legal Intelligence | Pemeriksaan Rancangan Peraturan (tambah, edit) | Basis Data Regulasi; Hubungan Antarregulasi |
 | SDGs Desa | Versi Instrumen SDGs (tambah, edit); Tujuan SDGs Desa (tambah, edit); Indikator SDGs Desa (tambah, edit); Target Desa (tambah, edit) | Riwayat Penilaian SDGs |
 | IDM dan Indeks Desa | Jenis Indeks (tambah, edit); Versi Metodologi (tambah, edit); Dimensi Indeks (tambah, edit); Pertanyaan dan Indikator (tambah, edit) | Riwayat Penilaian Indeks |
 | Pemeringkatan Desa | - | Kawasan dan Kelompok Pembanding; Hasil Pemeringkatan; Peringkat Desa |
@@ -417,12 +459,14 @@ Urutan pengisian yang disarankan untuk desa baru adalah identitas desa, akun pet
 | Smart Posyandu | Posyandu (tambah, edit); Kader (tambah, edit); Jadwal Posyandu (tambah, edit) | - |
 | Smart Health | Fasilitas Kesehatan (tambah, edit) | - |
 | Smart Education | Sekolah (tambah, edit, hapus, verifikasi, setujui); Data Kelas (Agregat) (tambah, edit, hapus, verifikasi, setujui); Jadwal Distribusi MBG (tambah, edit, hapus, verifikasi, setujui) | - |
+| Pendidikan dan Perpustakaan | Anggota Perpustakaan (tambah, edit, hapus, verifikasi, setujui); Peminjaman Buku (tambah, edit, hapus, verifikasi, setujui); Penanganan Anak Putus Sekolah (tambah, edit, hapus, verifikasi, setujui); Beasiswa dan Bantuan Pendidikan (tambah, edit, hapus, verifikasi, setujui) | Koleksi Buku; Kegiatan Literasi; Guru dan Tenaga Pendidik; Pendidikan Nonformal |
 | Smart MBG | - | Dapur MBG / SPPG; Petugas Dapur; Pemasok Bahan; Menu; Komposisi Menu; Penerimaan Bahan; Aturan Keamanan Pangan; Produksi; Surat Jalan; Evaluasi Makanan |
 | Smart UMKM | Pelaku UMKM (tambah, edit, hapus, verifikasi, setujui); Produk UMKM (tambah, edit, hapus, verifikasi, setujui); Promosi (tambah, edit, hapus, verifikasi, setujui); Penjualan dan Pesanan (tambah, edit, hapus, verifikasi, setujui) | - |
 | Smart GIS | Objek Peta (tambah, edit, hapus, verifikasi, setujui) | - |
 | API Integration Hub | - | Rujukan Sumber Data |
 | Smart Infrastructure | Proyek Pembangunan (tambah, edit, hapus, verifikasi, setujui); Progres dan Dokumentasi (tambah, edit, hapus, verifikasi, setujui); Pengawasan dan Evaluasi (tambah, edit, hapus, verifikasi, setujui) | - |
 | Smart Complaint | Kategori Pengaduan (tambah, edit, hapus, verifikasi, setujui); Pengaduan (tambah, edit, hapus, verifikasi, setujui) | - |
+| Partisipasi Warga | Usulan dan Aspirasi (tambah, edit, hapus, verifikasi, setujui) | Survei; Pertanyaan Survei; Musyawarah Desa |
 | Smart IoT | Perangkat (tambah, edit, hapus, verifikasi, setujui); Batas Ambang (tambah, edit, hapus, verifikasi, setujui) | Data Sensor; Rekap Harian Sensor |
 | AI Analytics | - | Riwayat Analisis |
 
@@ -506,13 +550,13 @@ Buka menu Pengaduan, tekan Tambah, lalu isi Kategori, Judul, dan Uraian. Isian N
 
 Pengelola BUMDes menyiapkan profil, unit usaha, produk, dan pemasok, lalu mengawasi stok serta laporan. Setiap penjualan, pembelian, dan retur membentuk jurnal secara otomatis.
 
-![Gambar 41. Dasbor pengelola BUMDes](../../screenshots/pengelola_bumdes/01-dasbor.png)
+![Gambar 48. Dasbor pengelola BUMDes](../../screenshots/pengelola_bumdes/01-dasbor.png)
 
-![Gambar 42. Pembelian persediaan](../../screenshots/pengelola_bumdes/02-pembelian.png)
+![Gambar 49. Pembelian persediaan](../../screenshots/pengelola_bumdes/02-pembelian.png)
 
-![Gambar 43. Produk dan stok](../../screenshots/pengelola_bumdes/03-produk.png)
+![Gambar 50. Produk dan stok](../../screenshots/pengelola_bumdes/03-produk.png)
 
-![Gambar 44. Unit usaha BUMDes](../../screenshots/pengelola_bumdes/04-unit-usaha.png)
+![Gambar 51. Unit usaha BUMDes](../../screenshots/pengelola_bumdes/04-unit-usaha.png)
 
 Untuk mencatat pembelian, buka Pembelian Barang, pilih unit usaha, tanggal, dan cara bayar, lalu pilih barang beserta jumlah dan harga belinya. Pembelian dengan utang memerlukan pemasok dan jatuh tempo. Setelah Simpan pembelian ditekan, stok bertambah, harga beli rata-rata dihitung ulang, dan jurnal terbentuk. Pembelian tidak dapat diubah. Bila keliru, buat koreksi lewat retur atau opname.
 
@@ -531,11 +575,11 @@ Pesanan dari pasar desa muncul di Pesanan Marketplace. Hubungi pembeli untuk mem
 
 Bendahara mencatat kas yang tidak berasal dari kasir. Buka Kas dan Jurnal, pilih jenis transaksi seperti Bayar gaji atau Setor kas ke bank, isi jumlah dan keterangan, lalu tekan Simpan jurnal. Pilihan Isi akun sendiri dipakai bila jenisnya tidak tersedia. Utang dan piutang dilunasi pada panel di sebelah kanan. Tekan Hitung penyusutan sekali setiap bulan untuk aset tetap.
 
-![Gambar 45. Dasbor bendahara](../../screenshots/bendahara_bumdes/01-dasbor.png)
+![Gambar 52. Dasbor bendahara](../../screenshots/bendahara_bumdes/01-dasbor.png)
 
-![Gambar 46. Laba rugi, neraca, dan arus kas](../../screenshots/bendahara_bumdes/02-keuangan.png)
+![Gambar 53. Laba rugi, neraca, dan arus kas](../../screenshots/bendahara_bumdes/02-keuangan.png)
 
-![Gambar 47. Kas masuk, kas keluar, dan pelunasan](../../screenshots/bendahara_bumdes/03-kas.png)
+![Gambar 54. Kas masuk, kas keluar, dan pelunasan](../../screenshots/bendahara_bumdes/03-kas.png)
 
 Laporan Keuangan menampilkan laba rugi, neraca, dan arus kas untuk rentang tanggal yang dipilih. Jumlah aset harus sama dengan jumlah kewajiban dan modal.
 
@@ -609,13 +653,13 @@ Halaman ini terisi otomatis dari transaksi, jadi tidak memiliki tombol Tambah. P
 
 Kasir bekerja dalam shift. Pada awal shift, buka Layar Kasir, pilih unit usaha, isi uang awal di laci, lalu tekan Buka shift.
 
-![Gambar 48. Dasbor kasir](../../screenshots/kasir_bumdes/01-dasbor.png)
+![Gambar 55. Dasbor kasir](../../screenshots/kasir_bumdes/01-dasbor.png)
 
-![Gambar 49. Keranjang belanja pada layar kasir](../../screenshots/kasir_bumdes/02-kasir.png)
+![Gambar 56. Keranjang belanja pada layar kasir](../../screenshots/kasir_bumdes/02-kasir.png)
 
-![Gambar 50. Laporan penjualan](../../screenshots/kasir_bumdes/03-laporan.png)
+![Gambar 57. Laporan penjualan](../../screenshots/kasir_bumdes/03-laporan.png)
 
-![Gambar 51. Struk penjualan](../../screenshots/kasir_bumdes/04-struk.png)
+![Gambar 58. Struk penjualan](../../screenshots/kasir_bumdes/04-struk.png)
 
 Pindai barcode atau ketik nama barang, lalu tekan barangnya untuk memasukkan ke keranjang. Ubah jumlah pada kolom angka. Pilih cara bayar, isi uang diterima, periksa kembaliannya, dan tekan Selesaikan transaksi. Struk terbuka dan siap dicetak. Pembayaran transfer, QRIS, dan dompet digital dicatat manual, jadi pastikan uangnya sudah masuk sebelum menyerahkan barang. Aplikasi tidak terhubung ke bank.
 
@@ -640,16 +684,17 @@ Halaman ini terisi otomatis dari transaksi, jadi tidak memiliki tombol Tambah. P
 
 Petugas pertanian mencatat petani, lahan, musim tanam, sarana produksi, hama, dan panen.
 
-![Gambar 52. Dasbor petugas pertanian](../../screenshots/petugas_pertanian/01-dasbor.png)
+![Gambar 59. Dasbor petugas pertanian](../../screenshots/petugas_pertanian/01-dasbor.png)
 
-![Gambar 53. Musim tanam](../../screenshots/petugas_pertanian/02-tanam.png)
+![Gambar 60. Musim tanam](../../screenshots/petugas_pertanian/02-tanam.png)
 
-![Gambar 54. Rincian tanam](../../screenshots/petugas_pertanian/03-rincian-tanam.png)
+![Gambar 61. Rincian tanam](../../screenshots/petugas_pertanian/03-rincian-tanam.png)
 
 Untuk musim baru, buka Musim Tanam dan tekan Tambah. Pilih lahan dan komoditas, isi tanggal tanam, perkiraan panen, luas tanam, serta perkiraan produksi. Aplikasi memberi tahu tujuh hari sebelum perkiraan panen. Ketika panen, buka Realisasi Panen, pilih musim tanamnya, lalu isi jumlah dan mutu. Halaman rincian tanam membandingkan biaya dengan pendapatan.
 
 | Modul | Dapat mengelola | Hanya melihat |
 |---|---|---|
+| Peringatan Dini | Insiden (tambah, edit, verifikasi) | - |
 | Data Referensi | - | Komoditas Pangan |
 | Smart Farming | Kelompok Tani (tambah, edit, hapus, verifikasi, setujui); Petani (tambah, edit, hapus, verifikasi, setujui); Lahan Pertanian (tambah, edit, hapus, verifikasi, setujui); Musim Tanam (tambah, edit, hapus, verifikasi, setujui); Realisasi Panen (tambah, edit, hapus, verifikasi, setujui); Sarana Produksi dan Biaya (tambah, edit, hapus, verifikasi, setujui); Pemantauan Hama (tambah, edit, hapus, verifikasi, setujui); Catatan Cuaca (tambah, edit, hapus, verifikasi, setujui) | - |
 | Ketahanan Pangan | Kebutuhan Pangan (tambah, edit); Harga Pangan (tambah, edit); Distribusi Pangan (tambah, edit); Survei Konsumsi (tambah, edit) | - |
@@ -662,9 +707,9 @@ Untuk musim baru, buka Musim Tanam dan tekan Tambah. Pilih lahan dan komoditas, 
 
 Ketua kelompok tani dapat mengisi data anggotanya, membaca harga pangan, dan menyampaikan pengaduan.
 
-![Gambar 55. Dasbor ketua kelompok tani](../../screenshots/ketua_kelompok_tani/01-dasbor.png)
+![Gambar 62. Dasbor ketua kelompok tani](../../screenshots/ketua_kelompok_tani/01-dasbor.png)
 
-![Gambar 56. Catatan panen](../../screenshots/ketua_kelompok_tani/02-panen.png)
+![Gambar 63. Catatan panen](../../screenshots/ketua_kelompok_tani/02-panen.png)
 
 | Modul | Dapat mengelola | Hanya melihat |
 |---|---|---|
@@ -735,11 +780,11 @@ Buka menu Survei Konsumsi, tekan Tambah, lalu isi Komoditas, Periode, dan Konsum
 
 Pengelola lumbung menjaga stok pangan. Semua gerakan barang dicatat pada halaman Transaksi Stok yang memiliki empat tab.
 
-![Gambar 57. Dasbor pengelola lumbung](../../screenshots/pengelola_lumbung/01-dasbor.png)
+![Gambar 64. Dasbor pengelola lumbung](../../screenshots/pengelola_lumbung/01-dasbor.png)
 
-![Gambar 58. Penerimaan, pengeluaran, dan pemindahan stok](../../screenshots/pengelola_lumbung/02-lumbung.png)
+![Gambar 65. Penerimaan, pengeluaran, dan pemindahan stok](../../screenshots/pengelola_lumbung/02-lumbung.png)
 
-![Gambar 59. Batch stok dan kedaluwarsa](../../screenshots/pengelola_lumbung/03-batch.png)
+![Gambar 66. Batch stok dan kedaluwarsa](../../screenshots/pengelola_lumbung/03-batch.png)
 
 Tab Barang masuk membuat batch baru dengan tanggal, mutu, harga, dan kedaluwarsa. Tab Barang keluar mengambil batch secara otomatis. Komoditas FIFO mengeluarkan barang yang paling lama masuk, sedangkan FEFO mengeluarkan yang paling dekat kedaluwarsanya. Tab Transfer memindahkan stok antargudang. Tab Opname menyamakan catatan dengan hitungan fisik dan memerlukan alasan.
 
@@ -778,11 +823,11 @@ Halaman ini terisi otomatis dari transaksi, jadi tidak memiliki tombol Tambah. P
 
 Data anak dan ibu merupakan data pribadi yang dilindungi. Hanya petugas Posyandu dan tenaga kesehatan yang dapat membukanya, dan setiap pembukaan dicatat. Jangan memotret layar atau mengirim data anak lewat grup percakapan.
 
-![Gambar 60. Dasbor petugas Posyandu](../../screenshots/petugas_posyandu/01-dasbor.png)
+![Gambar 67. Dasbor petugas Posyandu](../../screenshots/petugas_posyandu/01-dasbor.png)
 
-![Gambar 61. Formulir penimbangan](../../screenshots/petugas_posyandu/02-periksa.png)
+![Gambar 68. Formulir penimbangan](../../screenshots/petugas_posyandu/02-periksa.png)
 
-![Gambar 62. Grafik pertumbuhan anak](../../screenshots/petugas_posyandu/03-anak.png)
+![Gambar 69. Grafik pertumbuhan anak](../../screenshots/petugas_posyandu/03-anak.png)
 
 Pada hari Posyandu, daftarkan anak baru di Bayi dan Balita, lalu buka Pemeriksaan Balita dan tekan Tambah. Pilih anak, isi berat, panjang atau tinggi, dan cara ukur. Anak di bawah 24 bulan diukur telentang. Aplikasi menghitung umur dan nilai z menurut standar antropometri anak pada Peraturan Menteri Kesehatan Nomor 2 Tahun 2020.
 
@@ -798,9 +843,9 @@ Hasilnya merupakan penapisan, bukan diagnosis. Ukur ulang bila angkanya tidak wa
 
 Buka Pantauan Pertumbuhan untuk melihat anak yang perlu ditinjau. Tekan nama anak untuk melihat grafik, lalu tekan Tinjau dan tulis hasil pemeriksaan serta tindak lanjutnya.
 
-![Gambar 63. Dasbor tenaga kesehatan](../../screenshots/tenaga_kesehatan/01-dasbor.png)
+![Gambar 70. Dasbor tenaga kesehatan](../../screenshots/tenaga_kesehatan/01-dasbor.png)
 
-![Gambar 64. Hasil ukur yang perlu ditinjau](../../screenshots/tenaga_kesehatan/02-pantauan.png)
+![Gambar 71. Hasil ukur yang perlu ditinjau](../../screenshots/tenaga_kesehatan/02-pantauan.png)
 
 | Modul | Dapat mengelola | Hanya melihat |
 |---|---|---|
@@ -880,11 +925,11 @@ Data ini dilindungi. Setiap pembukaannya tercatat di audit log beserta nama peng
 
 Modul ini mengikuti alur Makan Bergizi Gratis dari bahan sampai sekolah. Pengelola dapur bekerja dari Papan Operasional.
 
-![Gambar 65. Dasbor pengelola dapur MBG](../../screenshots/pengelola_dapur/01-dasbor.png)
+![Gambar 72. Dasbor pengelola dapur MBG](../../screenshots/pengelola_dapur/01-dasbor.png)
 
-![Gambar 66. Papan produksi dan batas waktu konsumsi](../../screenshots/pengelola_dapur/02-papan.png)
+![Gambar 73. Papan produksi dan batas waktu konsumsi](../../screenshots/pengelola_dapur/02-papan.png)
 
-![Gambar 67. Rincian menu dan komposisinya](../../screenshots/pengelola_dapur/03-menu.png)
+![Gambar 74. Rincian menu dan komposisinya](../../screenshots/pengelola_dapur/03-menu.png)
 
 Untuk satu hari produksi, hitung kebutuhan bahan dengan memilih menu dan jumlah porsi. Catat bahan yang diterima. Setelah makanan matang, tekan Catat produksi, isi jumlah porsi, jam matang, dan suhunya, lalu isi hasil pemeriksaan mutu. Batch yang lulus dapat dibuatkan surat jalan ke sekolah.
 
@@ -902,11 +947,11 @@ Papan menampilkan batas konsumsi setiap batch. Batasnya mengikuti Surat Edaran K
 
 Buka Surat Jalan, pilih tujuan, lalu tekan Catat keberangkatan ketika kendaraan berangkat. Cetak surat jalan bila sekolah memerlukan lembar kertas.
 
-![Gambar 68. Dasbor petugas distribusi](../../screenshots/petugas_distribusi/01-dasbor.png)
+![Gambar 75. Dasbor petugas distribusi](../../screenshots/petugas_distribusi/01-dasbor.png)
 
-![Gambar 69. Surat jalan](../../screenshots/petugas_distribusi/02-surat-jalan.png)
+![Gambar 76. Surat jalan](../../screenshots/petugas_distribusi/02-surat-jalan.png)
 
-![Gambar 70. Cetakan surat jalan](../../screenshots/petugas_distribusi/03-cetak.png)
+![Gambar 77. Cetakan surat jalan](../../screenshots/petugas_distribusi/03-cetak.png)
 
 | Modul | Dapat mengelola | Hanya melihat |
 |---|---|---|
@@ -961,15 +1006,16 @@ Buka menu Evaluasi Makanan, tekan Tambah, lalu isi Surat jalan, Sekolah, Tanggal
 
 Administrator sekolah memelihara data sekolahnya dan mencatat penerimaan makanan. Buka surat jalan yang tiba, pilih Diterima atau Ditolak, isi porsi yang diterima, suhu, dan nama penerima, tambahkan foto, lalu tanda tangani di layar. Kiriman yang ditolak harus memiliki alasan. Setelah makan selesai, isi Evaluasi Makanan dengan sisa porsi dan penilaian.
 
-![Gambar 71. Dasbor administrator sekolah](../../screenshots/admin_sekolah/01-dasbor.png)
+![Gambar 78. Dasbor administrator sekolah](../../screenshots/admin_sekolah/01-dasbor.png)
 
-![Gambar 72. Penerimaan makanan di sekolah](../../screenshots/admin_sekolah/02-penerimaan.png)
+![Gambar 79. Penerimaan makanan di sekolah](../../screenshots/admin_sekolah/02-penerimaan.png)
 
 Data siswa hanya berupa jumlah. Jangan menulis nama siswa pada catatan karena identitas siswa tidak boleh tampil kepada umum.
 
 | Modul | Dapat mengelola | Hanya melihat |
 |---|---|---|
 | Smart Education | Sekolah (tambah, edit); Data Kelas (Agregat) (tambah, edit); Jadwal Distribusi MBG (tambah, edit) | - |
+| Pendidikan dan Perpustakaan | Kegiatan Literasi (tambah, edit); Guru dan Tenaga Pendidik (tambah, edit) | Koleksi Buku |
 | Smart MBG | Evaluasi Makanan (tambah, edit) | Menu; Surat Jalan |
 | Smart Complaint | Pengaduan (tambah) | Kategori Pengaduan |
 
@@ -989,9 +1035,9 @@ Buka menu Jadwal Distribusi MBG, tekan Tambah, lalu isi Sekolah, Hari, Jam makan
 
 Pelaku UMKM mendaftarkan usahanya, mengunggah foto produk, mengatur stok, dan mencatat penjualan. Usaha tampil di pasar desa setelah diverifikasi operator desa. Stok berkurang saat penjualan disimpan dan kembali bila penjualan dibatalkan. Promosi menurunkan harga secara otomatis selama masa berlakunya.
 
-![Gambar 73. Dasbor pelaku UMKM](../../screenshots/pelaku_umkm/01-dasbor.png)
+![Gambar 80. Dasbor pelaku UMKM](../../screenshots/pelaku_umkm/01-dasbor.png)
 
-![Gambar 74. Produk UMKM](../../screenshots/pelaku_umkm/02-produk.png)
+![Gambar 81. Produk UMKM](../../screenshots/pelaku_umkm/02-produk.png)
 
 | Modul | Dapat mengelola | Hanya melihat |
 |---|---|---|
@@ -1018,23 +1064,23 @@ Buka menu Penjualan dan Pesanan, tekan Tambah, lalu isi Produk, Tanggal, Jumlah,
 
 Warga dapat membuka portal desa tanpa akun. Portal memuat profil, berita, agenda, layanan, statistik, transparansi anggaran, pasar desa, peta, dan pengaduan. Statistik ditampilkan sebagai jumlah, bukan nama.
 
-![Gambar 75. Halaman depan portal publik untuk memilih desa](../../screenshots/portal/01-pilih-desa.png)
+![Gambar 82. Halaman depan portal publik untuk memilih desa](../../screenshots/portal/01-pilih-desa.png)
 
-![Gambar 76. Beranda desa](../../screenshots/portal/02-beranda-desa.png)
+![Gambar 83. Beranda desa](../../screenshots/portal/02-beranda-desa.png)
 
-![Gambar 77. Statistik agregat penduduk](../../screenshots/portal/03-statistik.png)
+![Gambar 84. Statistik agregat penduduk](../../screenshots/portal/03-statistik.png)
 
-![Gambar 78. Transparansi anggaran dan pembangunan](../../screenshots/portal/04-transparansi.png)
+![Gambar 85. Transparansi anggaran dan pembangunan](../../screenshots/portal/04-transparansi.png)
 
-![Gambar 79. Pasar desa untuk produk BUMDes dan UMKM](../../screenshots/portal/05-pasar.png)
+![Gambar 86. Pasar desa untuk produk BUMDes dan UMKM](../../screenshots/portal/05-pasar.png)
 
-![Gambar 80. Formulir pengaduan dan pelacakan tiket](../../screenshots/portal/06-pengaduan.png)
+![Gambar 87. Formulir pengaduan dan pelacakan tiket](../../screenshots/portal/06-pengaduan.png)
 
-![Gambar 81. Peta publik desa](../../screenshots/portal/07-peta.png)
+![Gambar 88. Peta publik desa](../../screenshots/portal/07-peta.png)
 
-![Gambar 82. Asisten informasi untuk warga](../../screenshots/portal/08-tanya.png)
+![Gambar 89. Asisten informasi untuk warga](../../screenshots/portal/08-tanya.png)
 
-![Gambar 83. Halaman masuk](../../screenshots/portal/09-masuk.png)
+![Gambar 90. Halaman masuk](../../screenshots/portal/09-masuk.png)
 
 Untuk mengadu, buka Pengaduan, pilih kategori, tulis judul dan uraian, lalu kirim. Nama boleh dikosongkan. Simpan nomor tiket dan kode lacak yang muncul, karena keduanya diperlukan untuk melihat perkembangan pengaduan. Jangan menulis NIK atau data kesehatan pada uraian.
 
@@ -1042,13 +1088,17 @@ Untuk memesan barang, buka Pasar desa, tekan Pesan, lalu isi nama, kontak, dan j
 
 Warga yang memiliki akun dapat memantau pengaduan dan pesanannya setelah masuk. Tampilan pada ponsel menyesuaikan lebar layar.
 
-![Gambar 84. Dasbor warga](../../screenshots/masyarakat/01-dasbor.png)
+![Gambar 91. Dasbor warga](../../screenshots/masyarakat/01-dasbor.png)
 
-![Gambar 85. Formulir pengaduan](../../screenshots/masyarakat/02-pengaduan.png)
+![Gambar 92. Formulir pengaduan](../../screenshots/masyarakat/02-pengaduan.png)
 
-![Gambar 86. Dasbor warga pada layar ponsel](../../screenshots/ponsel/01-dasbor.png)
+![Gambar 93. Permohonan surat dari portal](../../screenshots/masyarakat/03-surat.png)
 
-![Gambar 87. Portal desa pada layar ponsel](../../screenshots/ponsel/02-portal.png)
+![Gambar 94. Usulan dan survei warga](../../screenshots/masyarakat/04-partisipasi.png)
+
+![Gambar 95. Dasbor warga pada layar ponsel](../../screenshots/ponsel/01-dasbor.png)
+
+![Gambar 96. Portal desa pada layar ponsel](../../screenshots/ponsel/02-portal.png)
 
 # GIS
 
@@ -1072,11 +1122,17 @@ python scripts\iot\simulator.py --id SENSOR-01 --jenis gudang --jeda 10
 
 #### Perangkat
 
-Buka menu Perangkat, tekan Tambah, lalu isi Device ID, Nama, Jenis, dan Interval kirim (detik). Isian Gudang terpasang, Aktif, Lintang, dan Bujur boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+Buka menu Perangkat, tekan Tambah, lalu isi Device ID, Nama, Jenis, dan Interval kirim (detik). Isian Gudang terpasang, Aktif, Perangkat simulasi, Kelompok, Lintang, dan Bujur boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+**Perangkat simulasi.** Tandai bila data berasal dari simulator, bukan alat fisik. **Kelompok.** Misalnya nama dusun atau gudang, untuk menyaring perangkat.
 
 #### Batas Ambang
 
 Buka menu Batas Ambang, tekan Tambah, lalu isi Perangkat dan Parameter. Isian Minimum, Maksimum, dan Satuan boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+#### Pemeliharaan Perangkat
+
+Buka menu Pemeliharaan Perangkat, tekan Tambah, lalu isi Perangkat, Tanggal, Jenis, Tindakan, dan Petugas. Isian Biaya, Jadwal berikutnya, dan Keterangan boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
 
 #### Data Sensor
 
@@ -1136,11 +1192,207 @@ Jalankan `check-system.bat` lebih dahulu. Baris GAGAL disertai penyebabnya, seda
 
 Bila halaman tidak terbuka, periksa Apache di XAMPP Control Panel. Bila muncul pesan basis data, buka Services Windows dan pastikan layanan MySQL 8 berjalan. Bila menu tidak muncul, peran Anda belum memiliki izinnya atau modulnya dimatikan. Bila data kosong pada akun wilayah, periksa pemilih desa di bagian atas.
 
-Bila tombol Tambah tidak ada, data itu berasal dari OpenSID atau terisi otomatis dari transaksi. Bila pemberitahuan dan sinkronisasi berhenti, jalankan kembali `start.bat`. Bila lupa kata sandi, mintalah admin desa mengaturnya ulang. Masalah pemasangan yang lebih teknis dijelaskan pada `docs/TROUBLESHOOTING.md`.
+Bila tombol Tambah tidak ada, data itu berasal dari OpenSID atau terisi otomatis dari transaksi. Bila pemberitahuan dan sinkronisasi berhenti, jalankan kembali `start.bat`. Bila lupa kata sandi, mintalah admin desa mengaturnya ulang. Masalah pemasangan yang lebih teknis dijelaskan pada `docs/installation/TROUBLESHOOTING.md`.
 
 # Pemasangan di server
 
 Aplikasi dapat dipindahkan ke server Linux bila perlu dibuka dari luar kantor. Server memerlukan PHP 8.3, MySQL 8, Nginx atau Apache, dan sertifikat HTTPS. Akar situs harus menunjuk ke folder `public`. Penjadwal dijalankan lewat cron dan layanan AI lewat systemd.
 
-Langkah lengkap, berkas konfigurasi Nginx, dan cara memperbarui ada di `docs/DEPLOYMENT_VPS.md`. Sewa server dan domain biasanya berbayar, sehingga keputusan itu berada pada pemerintah desa.
+Langkah lengkap, berkas konfigurasi Nginx, dan cara memperbarui ada di `docs/deployment/INSTALLATION_VPS.md`. Sewa server dan domain biasanya berbayar, sehingga keputusan itu berada pada pemerintah desa.
+
+# Panduan modul versi 2
+
+Bab ini menjelaskan modul yang ditambahkan pada versi 2. Panduan singkat untuk setiap peran, termasuk sembilan peran baru, ada di buku Panduan Pengguna dan Panduan Administrator.
+
+## Administrasi desa
+
+Surat bergerak melalui tiga tahap, yaitu diajukan, diverifikasi, dan terbit setelah disetujui pejabat. Pemeriksa dan penyetuju harus dua orang. Nomor surat dibuat saat terbit, dan kode QR pada surat membuka halaman pemeriksaan yang hanya menampilkan data seperlunya. Kode QR itu membuktikan surat tercatat pada aplikasi, tetapi bukan tanda tangan elektronik tersertifikasi.
+
+![Pelayanan surat](../screenshots/31-surat-desa.png)
+
+Buku administrasi terisi dari data yang sama dan dapat dicetak ke PDF, Excel, atau CSV. Susunan kolomnya belum dicocokkan dengan lampiran peraturan, jadi bandingkan dengan format yang diminta kecamatan.
+
+![Buku administrasi desa](../screenshots/32-buku-administrasi.png)
+
+#### Jenis dan Templat Surat
+
+Buka menu Jenis dan Templat Surat, tekan Tambah, lalu isi Kode, Nama surat, Judul pada surat, Format nomor, dan Isi surat. Isian Kode klasifikasi, Isian tambahan, Persyaratan, Dasar hukum, Masa berlaku (hari), Dapat diajukan di portal, dan Aktif boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+**Kode.** Huruf kecil tanpa spasi, misalnya domisili. **Kode klasifikasi.** Kode klasifikasi arsip yang dipakai desa. Kosong bila belum ditetapkan. **Format nomor.** Isian: {urut}, {klasifikasi}, {kode}, {desa}, {bulan}, {tahun}. **Isi surat.** Gunakan [[nama_isian]], misalnya [[nama]] atau [[keperluan]]. [[data_diri]] pada baris tersendiri menjadi tabel identitas. **Isian tambahan.** Satu baris satu isian: kunci|Label|teks, panjang, angka, atau tanggal|wajib **Dasar hukum.** Diisi oleh desa setelah diperiksa. Tidak diisi otomatis.
+
+#### Surat Layanan
+
+Halaman ini terisi otomatis dari transaksi, jadi tidak memiliki tombol Tambah. Pakai saringan di bagian atas untuk mencari, lalu tekan barisnya untuk membuka rincian.
+
+Data ini dilindungi. Setiap pembukaannya tercatat di audit log beserta nama pengguna dan waktunya.
+
+#### Agenda Surat Masuk dan Keluar
+
+Buka menu Agenda Surat Masuk dan Keluar, tekan Tambah, lalu isi Arah, Tanggal diterima atau dikirim, Pengirim atau tujuan, Perihal, dan Sifat. Isian Nomor surat, Tanggal surat, Isi singkat, Kode klasifikasi, Penerima ekspedisi, Tanggal ekspedisi, Lokasi arsip fisik, dan Berkas boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+#### Disposisi
+
+Buka menu Disposisi, tekan Tambah, lalu isi Surat masuk, Diteruskan kepada, Instruksi, dan Status. Isian Tenggat dan Laporan pelaksanaan boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+#### Produk Hukum Desa
+
+Buka menu Produk Hukum Desa, tekan Tambah, lalu isi Jenis, Tahun, Tentang, dan Tahap. Isian Nomor, Uraian singkat, Tanggal konsultasi publik, Tanggal kesepakatan dengan BPD, Tanggal hasil evaluasi, Tanggal ditetapkan, Tanggal diundangkan, Nomor lembaran atau berita desa, Tanggal disampaikan kepada bupati atau wali kota, Keterangan, dan Berkas boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+#### Notulen dan Berita Acara
+
+Buka menu Notulen dan Berita Acara, tekan Tambah, lalu isi Jenis, Tanggal, Acara, dan Pembahasan. Isian Nomor, Tempat, Pimpinan, Jumlah peserta, Peserta perempuan, Keputusan, Tindak lanjut, dan Daftar hadir atau berkas boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+#### Aparatur dan BPD
+
+Buka menu Aparatur dan BPD, tekan Tambah, lalu isi Nama, Lembaga, Jabatan, dan Jenis kelamin. Isian NIP, NIAP, Tempat lahir, Tanggal lahir, Pendidikan terakhir, Nomor keputusan pengangkatan, Tanggal keputusan pengangkatan, Akhir masa jabatan, Berwenang menandatangani surat, Gambar tanda tangan, dan Aktif boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+**Gambar tanda tangan.** Gambar tanda tangan bukan tanda tangan elektronik tersertifikasi.
+
+#### Riwayat Jabatan
+
+Buka menu Riwayat Jabatan, tekan Tambah, lalu isi Nama, Jabatan, dan Mulai. Isian Nomor keputusan, Selesai, dan Keterangan boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+#### Dusun, RW, dan RT
+
+Buka menu Dusun, RW, dan RT, tekan Tambah, lalu isi Tingkat dan Nama atau nomor. Isian Dusun induk, RW induk, Kepala atau ketua, Telepon, dan Aktif boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+#### Inventaris dan Kekayaan Desa
+
+Buka menu Inventaris dan Kekayaan Desa, tekan Tambah, lalu isi Nama barang, Golongan, Asal, Tanggal perolehan, Jumlah, Nilai perolehan, dan Kondisi. Isian Kode barang, Lokasi, Penanggung jawab, Tanggal penghapusan, Alasan penghapusan, Foto, dan Keterangan boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+#### Tanah Kas Desa dan Tanah di Desa
+
+Buka menu Tanah Kas Desa dan Tanah di Desa, tekan Tambah, lalu isi Buku, Asal atau pemilik, Luas (m²), Status hak, dan Penggunaan. Isian Nomor sertifikat, letter C, atau persil, Lokasi, Lintang, Bujur, dan Keterangan boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+#### Buku Kas dan Bank Desa
+
+Buka menu Buku Kas dan Bank Desa, tekan Tambah, lalu isi Buku, Tanggal, Uraian, Penerimaan, dan Pengeluaran. Isian Nomor bukti, Kode rekening, Kegiatan, dan Bukti boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+#### Kader Pemberdayaan Masyarakat
+
+Buka menu Kader Pemberdayaan Masyarakat, tekan Tambah, lalu isi Nama, Jenis kelamin, dan Bidang. Isian Umur, Pendidikan atau kursus, Alamat, dan Keterangan boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+#### Usulan Perubahan Penduduk
+
+Buka menu Usulan Perubahan Penduduk, tekan Tambah, lalu isi Peristiwa, Nama, Tanggal peristiwa, dan Dokumen dasar. Isian Penduduk yang berubah, Keluarga tujuan, NIK, Jenis kelamin, Tempat lahir, Tanggal lahir, Nama ayah, Nama ibu, Pekerjaan, Alamat, Dusun, Asal, tujuan, atau sebab, dan Dokumen pendukung boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+**Penduduk yang berubah.** Kosongkan untuk kelahiran dan kedatangan penduduk baru. **Dokumen dasar.** Nomor surat keterangan atau akta.
+
+Data ini dilindungi. Setiap pembukaannya tercatat di audit log beserta nama pengguna dan waktunya.
+
+## Village Legal Intelligence
+
+Modul ini mencari pasal pada regulasi yang teksnya telah dimuat dan memeriksa rancangan peraturan desa. Hasilnya berupa dugaan yang harus ditinjau orang, bukan pendapat hukum.
+
+![Hasil pemeriksaan rancangan](../screenshots/33-naskah-hukum.png)
+
+![Tanya regulasi](../screenshots/34-tanya-regulasi.png)
+
+#### Basis Data Regulasi
+
+Buka menu Basis Data Regulasi, tekan Tambah, lalu isi Nama singkat, Jenis, Nomor, Tahun, Tentang, Status, dan Alamat sumber resmi. Isian Mulai berlaku, Status diperiksa pada, dan Catatan boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+**Nama singkat.** Misalnya UU 6/2014 atau Perda Kabupaten X 3/2020.
+
+#### Hubungan Antarregulasi
+
+Buka menu Hubungan Antarregulasi, tekan Tambah, lalu isi Regulasi, Hubungan, dan Terhadap. Isian Pasal dasar dan Catatan boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+#### Pemeriksaan Rancangan Peraturan
+
+Buka menu Pemeriksaan Rancangan Peraturan, tekan Tambah, lalu isi Judul rancangan, Jenis, dan Naskah lengkap. Isian Produk hukum terkait boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+## Peringatan dini dan Pusat Komando
+
+Aturan ambang membuat insiden secara otomatis ketika nilai sensor atau angka lain melewati batas. Insiden yang tidak ditangani sampai tenggat diteruskan kepada atasan. Data latihan diberi tanda simulasi dan tidak ikut dihitung.
+
+![Pusat Komando](../screenshots/30-pusat-komando.png)
+
+#### Insiden
+
+Buka menu Insiden, tekan Tambah, lalu isi Judul, Kategori, Tingkat, Mulai, dan Uraian. Isian Lokasi, Lintang, Bujur, Imbauan kepada warga, dan Tampilkan di portal desa boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+**Tampilkan di portal desa.** Hanya tingkat waspada ke atas yang tampil. Jangan menuliskan data pribadi.
+
+#### Aturan dan Ambang
+
+Buka menu Aturan dan Ambang, tekan Tambah, lalu isi Nama aturan, Kategori, Sumber data, Berbahaya bila nilai, Pembacaan berturut-turut, Eskalasi bila belum diterima (menit), dan Dasar penetapan ambang. Isian Perangkat, Parameter, Komoditas, Batas informasi, Batas waspada, Batas siaga, Batas darurat, dan Aktif boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+**Perangkat.** Wajib untuk sumber sensor. **Parameter.** Nama parameter sensor, misalnya tinggi_air. **Komoditas.** Untuk sumber stok pangan. Nilainya kilogram. **Pembacaan berturut-turut.** Mencegah satu pembacaan keliru memicu peringatan. **Dasar penetapan ambang.** Sebutkan pengukuran setempat atau acuan instansi yang dipakai.
+
+## Pendidikan dan perpustakaan
+
+![Koleksi buku](../screenshots/40-literasi.png)
+
+#### Koleksi Buku
+
+Buka menu Koleksi Buku, tekan Tambah, lalu isi Kode koleksi, Judul, Kategori, dan Jumlah eksemplar. Isian Pengarang, Penerbit, Tahun terbit, ISBN, dan Lokasi rak boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+#### Anggota Perpustakaan
+
+Buka menu Anggota Perpustakaan, tekan Tambah, lalu isi Nomor anggota, Nama, dan Golongan. Isian Kontak dan Aktif boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+Data ini dilindungi. Setiap pembukaannya tercatat di audit log beserta nama pengguna dan waktunya.
+
+#### Peminjaman Buku
+
+Buka menu Peminjaman Buku, tekan Tambah, lalu isi Buku, Anggota, Tanggal pinjam, dan Jatuh tempo. Isian Catatan boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+#### Kegiatan Literasi
+
+Buka menu Kegiatan Literasi, tekan Tambah, lalu isi Nama kegiatan, Jenis, Tanggal, Peserta laki-laki, dan Peserta perempuan. Isian Tempat dan Hasil boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+#### Guru dan Tenaga Pendidik
+
+Buka menu Guru dan Tenaga Pendidik, tekan Tambah, lalu isi Sekolah, Nama, Mata pelajaran atau tugas, dan Kepegawaian. Isian Pendidikan terakhir, Kontak, dan Aktif boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+#### Penanganan Anak Putus Sekolah
+
+Buka menu Penanganan Anak Putus Sekolah, tekan Tambah, lalu isi Nama anak, Umur, Jenis kelamin, Jenjang terakhir, Penyebab utama, dan Status. Isian Kontak wali dan Rencana penanganan boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+Data ini dilindungi. Setiap pembukaannya tercatat di audit log beserta nama pengguna dan waktunya.
+
+#### Beasiswa dan Bantuan Pendidikan
+
+Buka menu Beasiswa dan Bantuan Pendidikan, tekan Tambah, lalu isi Nama program, Tahun, Sumber dana, Nama penerima, Jenjang, Nilai bantuan, dan Status. Isian Catatan boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+Data ini dilindungi. Setiap pembukaannya tercatat di audit log beserta nama pengguna dan waktunya.
+
+#### Pendidikan Nonformal
+
+Buka menu Pendidikan Nonformal, tekan Tambah, lalu isi Nama program atau lembaga, Jenis, Penyelenggara, dan Jumlah peserta. Isian Mulai, Selesai, dan Aktif boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+## Partisipasi warga
+
+Warga mengirim usulan dan mengisi survei dari portal. Nama dan kontak disimpan terenkripsi dan tidak ditampilkan kepada umum.
+
+![Partisipasi warga](../screenshots/42-partisipasi-warga.png)
+
+#### Survei
+
+Buka menu Survei, tekan Tambah, lalu isi Judul, Pengantar, Dibuka, Ditutup, dan Status. Isian Tampilkan hasil di portal boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+**Pengantar.** Jelaskan tujuan survei dan pemakaian hasilnya. **Tampilkan hasil di portal.** Hasil baru tampil setelah sedikitnya 5 jawaban. Jawaban isian bebas tidak pernah ditampilkan.
+
+#### Pertanyaan Survei
+
+Buka menu Pertanyaan Survei, tekan Tambah, lalu isi Survei, Urutan, Pertanyaan, dan Jenis. Isian Pilihan jawaban dan Wajib dijawab boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+**Pilihan jawaban.** Satu pilihan per baris, hanya untuk jenis pilihan.
+
+#### Usulan dan Aspirasi
+
+Buka menu Usulan dan Aspirasi, tekan Tambah, lalu isi Judul, Bidang, Uraian, dan Status. Isian Lokasi, Nama pengusul, Kontak, Tanggapan desa, dan Tampilkan di portal boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+**Tampilkan di portal.** Periksa dahulu agar tidak memuat data pribadi.
+
+#### Musyawarah Desa
+
+Buka menu Musyawarah Desa, tekan Tambah, lalu isi Nama musyawarah, Jenis, Waktu, Tempat, dan Pokok bahasan. Isian Hadir laki-laki, Hadir perempuan, Kesimpulan, Notulen, dan Tampilkan di portal boleh dikosongkan atau dibiarkan pada nilai awalnya. Tekan Simpan. Untuk memperbaiki, buka barisnya lalu tekan Ubah.
+
+## Menelusuri asal pangan
+
+Label batch lumbung memuat kode QR. Halaman yang terbuka menampilkan komoditas, mutu, tanggal masuk, dan batas simpan. Nama petani dan harga tidak ditampilkan. Halaman itu bukan sertifikat mutu.
+
+![Asal bahan pangan](../screenshots/44-telusur-pangan.png)
 

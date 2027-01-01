@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\AuditService;
 use App\Support\Tenancy;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Modules\Iot\Models\AmbangSensor;
 use Modules\Iot\Models\DataSensor;
 use Modules\Iot\Models\Perangkat;
@@ -60,7 +61,10 @@ class IotController extends Controller
             return response()->json(['message' => 'Device ID atau token tidak sah.'], 401);
         }
         abort_unless(app(\App\Modules\ModuleManager::class)->enabled('iot', $p->village_id), 403, 'Modul IoT tidak aktif.');
-        $d = $r->validate(['data' => 'required|array', 'waktu' => 'nullable|date']);
+        $d = $r->validate(['data' => 'required|array', 'waktu' => 'nullable|date', 'firmware' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9._+-]+$/']]);
+        if (($d['firmware'] ?? null) && $d['firmware'] !== $p->versi_firmware) {
+            DB::connection('operations')->table('perangkat')->where('id', $p->id)->update(['versi_firmware' => $d['firmware']]);
+        }
 
         return response()->json(['diterima' => $this->s->terima($p, $d['data'], $d['waktu'] ?? null), 'waktu_server' => now()->toIso8601String(), 'interval_detik' => $p->interval_detik], 201);
     }

@@ -8,7 +8,6 @@ use App\Support\Tenancy;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
-use Modules\Bumdes\Models\Produk;
 use Modules\Bumdes\Models\UtangPiutang;
 use Modules\Bumdes\Services\JurnalService as J;
 use Modules\Bumdes\Services\PersediaanService;

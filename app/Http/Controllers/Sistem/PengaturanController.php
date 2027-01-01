@@ -35,6 +35,7 @@ class PengaturanController extends Controller
         }
         $d['notif_email'] = $r->boolean('notif_email') ? '1' : '0';
         $d['notif_whatsapp'] = $r->boolean('notif_whatsapp') ? '1' : '0';
+        $d['mfa_wajib'] = $r->boolean('mfa_wajib') ? '1' : '0';
         foreach ($d as $k => $v) {
             Pengaturan::updateOrCreate(['kunci' => $k], ['nilai' => $v]);
         }

@@ -2,6 +2,7 @@
 
 namespace Modules\Iot\Services;
 
+use App\Modules\ModuleManager;
 use App\Services\NotifikasiService;
 use App\Support\Format;
 use App\Support\Tenancy;
@@ -11,6 +12,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\Iot\Models\AmbangSensor;
 use Modules\Iot\Models\Perangkat;
+use Modules\Peringatan\Services\InsidenService;
 
 class SensorService
 {
@@ -56,6 +58,9 @@ class SensorService
         $db->table('data_sensor')->insert($baris);
         $db->table('perangkat')->where('id', $p->id)->update(['terakhir_terlihat' => now()]);
         $this->ambang($p, $data);
+        if (app(ModuleManager::class)->enabled('peringatan', $p->village_id)) {
+            $this->t->runAs($p->village_id, fn () => app(InsidenService::class)->sensor($p, array_keys($data)));
+        }
 
         return count($baris);
     }

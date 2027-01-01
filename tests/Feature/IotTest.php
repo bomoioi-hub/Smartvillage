@@ -34,6 +34,13 @@ class IotTest extends TestCase
         $this->assertNotNull($this->di('a', fn () => $this->p->fresh()->terakhir_terlihat));
     }
 
+    public function test_versi_firmware_dicatat_dari_perangkat(): void
+    {
+        $this->kirim(['firmware' => 'esp32-1.1', 'data' => ['suhu' => 29]])->assertCreated();
+        $this->assertSame('esp32-1.1', $this->di('a', fn () => $this->p->fresh()->versi_firmware));
+        $this->kirim(['firmware' => '<b>x</b>', 'data' => ['suhu' => 29]])->assertStatus(422);
+    }
+
     public function test_token_salah_dan_perangkat_nonaktif_ditolak(): void
     {
         $this->kirim(['data' => ['suhu' => 1]], 'salah')->assertUnauthorized();

@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Gis\Models\ObjekPeta;
+use Modules\Gis\Services\FormatPeta;
 
 class PetaController extends Controller
 {
@@ -51,9 +52,13 @@ class PetaController extends Controller
         return response()->json($this->koleksi());
     }
 
-    public function ekspor()
+    public function ekspor(Request $q)
     {
         $this->izin('gis.objek_peta.ekspor');
+        $f = $q->validate(['format' => 'nullable|in:geojson,kml,csv'])['format'] ?? 'geojson';
+        if ($f !== 'geojson') {
+            return response($f === 'kml' ? FormatPeta::keKml($this->koleksi()) : FormatPeta::keCsv($this->koleksi()), 200, ['Content-Disposition' => "attachment; filename=\"peta-desa.$f\"", 'Content-Type' => $f === 'kml' ? 'application/vnd.google-earth.kml+xml' : 'text/csv; charset=utf-8']);
+        }
 
         return response()->json($this->koleksi(), 200, ['Content-Disposition' => 'attachment; filename="peta-desa.geojson"', 'Content-Type' => 'application/geo+json'], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
     }
@@ -71,11 +76,16 @@ class PetaController extends Controller
     {
         $this->izin('gis.objek_peta.tambah');
         $lap = $this->mm->resource('gis.objek_peta')->fields['lapisan']->options;
-        $r->validate(['berkas' => 'required|file|max:5120|extensions:json,geojson', 'lapisan' => 'required|in:'.implode(',', $lap)]);
-        $j = json_decode($r->file('berkas')->get(), true);
+        $r->validate(['berkas' => 'required|file|max:5120|extensions:json,geojson,kml,csv', 'lapisan' => 'required|in:'.implode(',', $lap)]);
+        $ext = strtolower($r->file('berkas')->getClientOriginalExtension());
+        try {
+            $j = match ($ext) { 'kml' => ['type' => 'FeatureCollection', 'features' => FormatPeta::dariKml($r->file('berkas')->get())], 'csv' => ['type' => 'FeatureCollection', 'features' => FormatPeta::dariCsv($r->file('berkas')->get())], default => json_decode($r->file('berkas')->get(), true) };
+        } catch (\RuntimeException $e) {
+            throw ValidationException::withMessages(['berkas' => $e->getMessage()]);
+        }
         $fitur = ($j['type'] ?? '') === 'FeatureCollection' ? ($j['features'] ?? []) : (($j['type'] ?? '') === 'Feature' ? [$j] : null);
         if (! is_array($fitur) || ! $fitur || count($fitur) > 2000) {
-            throw ValidationException::withMessages(['berkas' => 'Berkas harus berupa GeoJSON Feature atau FeatureCollection dengan 1 sampai 2.000 objek.']);
+            throw ValidationException::withMessages(['berkas' => 'Berkas harus berupa GeoJSON, KML, atau CSV berisi 1 sampai 2.000 objek.']);
         }
         $n = DB::connection('operations')->transaction(function () use ($fitur, $r, $lap) {
             foreach ($fitur as $i => $f) {

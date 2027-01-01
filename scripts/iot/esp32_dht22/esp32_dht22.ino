@@ -48,7 +48,7 @@ void loop() {
     http.addHeader("Accept", "application/json");
     http.addHeader("X-Device-Id", SV_ID);
     http.addHeader("X-Device-Token", SV_TOKEN);
-    String isi = "{\"data\":{\"suhu\":" + String(suhu, 2) + ",\"kelembapan\":" + String(lembap, 2) + "}}";
+    String isi = "{\"firmware\":\"esp32-dht22-1.1\",\"data\":{\"suhu\":" + String(suhu, 2) + ",\"kelembapan\":" + String(lembap, 2) + "}}";
     Serial.printf("HTTP %d\n", http.POST(isi));
     http.end();
   }

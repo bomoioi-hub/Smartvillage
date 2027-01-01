@@ -78,6 +78,16 @@ class HttpAman
         return $ip[0];
     }
 
+    /** POST untuk webhook: hanya HTTPS ke alamat publik, tanpa pengalihan, dengan alamat IP yang sudah diperiksa. */
+    public static function kirim(string $url, string $badan, array $header): \Illuminate\Http\Client\Response
+    {
+        $host = self::periksaUrl($url);
+
+        return Http::withHeaders($header)->withUserAgent('SmartVillageAI/'.config('smartvillage.versi'))->timeout(10)->connectTimeout(5)
+            ->withOptions(['allow_redirects' => false, 'curl' => [CURLOPT_RESOLVE => ["$host:443:".self::alamat($host)], CURLOPT_PROTOCOLS => CURLPROTO_HTTPS]])
+            ->withBody($badan, 'application/json')->post($url);
+    }
+
     /** @return array isi JSON */
     public function ambil(ApiProviders $p, string $jalur, array $isi = [], bool $segar = false): array
     {

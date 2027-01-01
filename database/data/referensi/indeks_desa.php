@@ -2,7 +2,7 @@
 
 /**
  * Instrumen Indeks Desa: 6 dimensi, 48 indikator, 127 pertanyaan berskala 1 sampai 5 (skor maksimum 635).
- * Disalin dari Lampiran Permendesa PDTT Nomor 9 Tahun 2024. Ejaan dirapikan; butir yang tidak lengkap pada sumber dijelaskan di docs/INDEKS_DESA.md.
+ * Disalin dari Lampiran Permendesa PDTT Nomor 9 Tahun 2024. Ejaan dirapikan; butir yang tidak lengkap pada sumber dijelaskan di docs/architecture/INDEKS_DESA.md.
  * Bentuk baris: [nomor dimensi, subdimensi, indikator, pertanyaan, [skor => pilihan]].
  */
 return [

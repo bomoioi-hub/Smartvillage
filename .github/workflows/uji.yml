@@ -5,7 +5,36 @@ on:
   pull_request:
 permissions:
   contents: read
+concurrency:
+  group: uji-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
+  mutu:
+    name: Sintaks, gaya kode, dan keamanan pustaka
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: shivammathur/setup-php@v2
+        with: {php-version: '8.3', extensions: 'pdo_mysql, mbstring, zip, gd, intl', coverage: none}
+      - name: Sintaks PHP
+        run: git ls-files '*.php' | grep -v '\.blade\.php$' | xargs -P4 -n40 php -l >/dev/null
+      - run: composer validate --no-check-publish
+      - run: composer install --no-interaction --prefer-dist
+      - name: Gaya kode PHP
+        run: vendor/bin/pint --test
+      - name: Celah pustaka PHP
+        run: composer audit
+      - name: Templat Blade dapat dikompilasi
+        run: cp .env.example .env && php artisan key:generate && php artisan view:cache
+      - name: Sintaks JavaScript
+        run: for f in public/aset/js/*.js resources/js/*.js scripts/pengembang/*.mjs; do node --check "$f"; done
+      - name: Tautan antardokumen
+        run: python3 scripts/pengembang/periksa-tautan.py
+      - name: Kredensial pada riwayat commit
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar -xz gitleaks
+          ./gitleaks git --redact --no-banner --config .gitleaks.toml .
   php:
     runs-on: ubuntu-24.04
     strategy:
@@ -24,30 +53,65 @@ jobs:
       DB_PORT: 3306
       DB_USERNAME: uji
       DB_PASSWORD: hanya-untuk-uji
+      MYSQL_ADMIN: mysql -h127.0.0.1 -uroot -phanya-untuk-uji
+      OPENSID_UJI_ADMIN: root
+      OPENSID_UJI_ADMIN_SANDI: hanya-untuk-uji
+      OPENSID_UJI_SANDI: hanya-untuk-uji
+      # MySQL berjalan dalam kontainer, sehingga aplikasi tampak datang dari alamat jaringan Docker.
+      OPENSID_UJI_ASAL: '%'
+      AI_UJI_URL: http://127.0.0.1:8199
+      AI_UJI_TOKEN: uji-lokal
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
           extensions: pdo_mysql, mbstring, zip, gd, intl
           coverage: none
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
       - run: composer install --no-interaction --prefer-dist
       - name: Siapkan basis data uji
         run: |
-          mysql -h127.0.0.1 -uroot -phanya-untuk-uji -e "
+          $MYSQL_ADMIN -e "
             create user 'uji'@'%' identified by 'hanya-untuk-uji';
             create database smart_village_master_test character set utf8mb4 collate utf8mb4_unicode_ci;
             create database smart_village_operations_test character set utf8mb4 collate utf8mb4_unicode_ci;
-            grant all on smart_village_master_test.* to 'uji'@'%';
-            grant all on smart_village_operations_test.* to 'uji'@'%';"
-          cp .env.example .env && php artisan key:generate
-      - run: php vendor/bin/phpunit
-      - run: composer audit
+            grant all on *.* to 'uji'@'%' with grant option;"
+          sed "s/^DB_PORT=.*/DB_PORT=3306/; s/^DB_USERNAME=.*/DB_USERNAME=uji/; s/^DB_PASSWORD=.*/DB_PASSWORD=hanya-untuk-uji/" .env.example > .env
+          php artisan key:generate
+      - name: Simulator OpenSID dengan data sintetis
+        run: php scripts/pengembang/siapkan-uji-opensid.php --simulasi
+      - name: Layanan AI lokal
+        run: |
+          pip install -q -r ai-services/requirements.txt
+          cd ai-services && AI_SERVICE_TOKEN=uji-lokal nohup uvicorn main:app --port 8199 >/tmp/ai.log 2>&1 &
+          for i in $(seq 30); do curl -sf http://127.0.0.1:8199/sehat && break; sleep 1; done
+      - run: BAGIAN=4 scripts/pengembang/uji-paralel.sh
+      - name: Pembaruan dari v1.2.2 tanpa kehilangan data
+        run: scripts/pengembang/uji-naik-versi.sh v1.2.2
+      - name: Migrasi dapat dibatalkan dan dijalankan lagi
+        run: php artisan migrate --env=testing --force -q && php artisan migrate:rollback --env=testing --force -q && php artisan migrate --env=testing --force -q
+        env: {DB_DATABASE: smart_village_master_test, DB_OPERATIONS_DATABASE: smart_village_operations_test}
   python:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: pip install -r ai-services/requirements.txt pytest httpx
+      - run: pip install -r ai-services/requirements.txt pytest httpx ruff pip-audit
+      - run: ruff check --select E,F,I --ignore E501 ai-services scripts/iot
       - run: python -m pytest ai-services/tests
+      - run: pip-audit -r ai-services/requirements.txt
+  paket:
+    name: Paket pemasangan
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: {php-version: '8.3', coverage: none}
+      - run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+      - run: |
+          mkdir -p keluar/smart-village && git archive HEAD | tar -x -C keluar/smart-village && cp -r vendor keluar/smart-village/
+          test ! -e keluar/smart-village/.env && cd keluar && zip -qr paket.zip smart-village && ls -la paket.zip

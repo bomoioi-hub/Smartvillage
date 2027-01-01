@@ -36,6 +36,20 @@ class AiController extends Controller
         return redirect(route('ai.index').'#'.$jenis)->with($h->status === 'berhasil' ? 'sukses' : 'peringatan', $h->status === 'berhasil' ? $h->judul.' selesai.' : $h->hasil['pesan']);
     }
 
+    /** Kartu dan pemantauan model. */
+    public function model()
+    {
+        $this->izin('ai.hasil_ai.lihat');
+        $o = [];
+        $satu = app(\App\Support\Tenancy::class)->activeId();
+        foreach ($this->daftar() as $k => $j) {
+            $r = HasilAi::where('jenis', $k)->where('status', 'berhasil')->latest('id')->limit(12)->get();
+            $o[$k] = ['judul' => $j[0], 'sumber' => $j[3], 'kartu' => AnalitikService::kartu($k), 'riwayat' => $r, 'kenyataan' => $satu ? $r->map(fn ($h) => $this->a->kenyataan($h))->filter()->first() : null];
+        }
+
+        return view('ai::model', ['model' => $o]);
+    }
+
     public function chat() { return view('ai::chat'); }
 
     public function tanya(Request $r)

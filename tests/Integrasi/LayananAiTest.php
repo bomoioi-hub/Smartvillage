@@ -4,6 +4,8 @@ namespace Tests\Integrasi;
 
 use Illuminate\Support\Facades\Http;
 use Modules\Ai\Services\AnalitikService;
+use Modules\Complaints\Models\KategoriPengaduan;
+use Modules\Complaints\Models\Pengaduan;
 use Modules\Farming\Models\Panen;
 use Modules\Farming\Models\Tanam;
 use Tests\TestCase;
@@ -15,7 +17,7 @@ class LayananAiTest extends TestCase
     {
         parent::setUp();
         if (! getenv('AI_UJI_URL')) {
-            $this->markTestSkipped('AI_UJI_URL belum diisi. Lihat docs/PENGUJIAN.md.');
+            $this->markTestSkipped('AI_UJI_URL belum diisi. Lihat docs/testing/PENGUJIAN.md.');
         }
         config(['smartvillage.ai_url' => getenv('AI_UJI_URL'), 'smartvillage.ai_token' => getenv('AI_UJI_TOKEN')]);
         $this->masuk('operator_desa');
@@ -55,5 +57,37 @@ class LayananAiTest extends TestCase
         $h = app(AnalitikService::class)->jalankan('panen');
         $this->assertNotSame('berhasil', $h->status);
         $this->get('/ai')->assertOk()->assertSee('belum berjalan');
+    }
+
+    public function test_saran_kategori_aduan_dan_kartu_model(): void
+    {
+        $k = collect(['Jalan' => 'Jalan berlubang dan aspal rusak', 'Sampah' => 'Sampah menumpuk dan bau', 'Air' => 'Pipa air bersih bocor'])->map(fn ($t, $n) => [KategoriPengaduan::factory()->create(['nama' => $n])->id, $t]);
+        for ($i = 0; $i < 90; $i++) {
+            [$id, $t] = $k->values()[$i % 3];
+            $p = Pengaduan::factory()->create(['kategori_pengaduan_id' => $id, 'judul' => $t, 'deskripsi' => "$t di dusun $i, hubungi 081234567890"]);
+            $p->forceFill(['status' => 'selesai'])->save();
+        }
+        $baru = Pengaduan::factory()->create(['kategori_pengaduan_id' => $k['Air'][0], 'judul' => 'Aspal jalan berlubang', 'deskripsi' => 'Jalan rusak dekat balai desa']);
+        $baru->forceFill(['status' => 'diterima'])->save();
+        $h = app(AnalitikService::class)->jalankan('kategori_aduan');
+        $this->assertSame('berhasil', $h->status, json_encode($h->hasil));
+        $this->assertSame([$baru->id, 'Jalan'], [$h->hasil['saran'][0]['id'], $h->hasil['saran'][0]['label']]);
+        $this->assertStringNotContainsString('081234567890', json_encode($h->hasil));
+        $this->assertNotEmpty($h->hasil['kartu']['layanan']['scikit-learn']);
+        $this->assertSame($k['Air'][0], $baru->fresh()->kategori_pengaduan_id);
+        $this->get('/ai')->assertOk()->assertSee('Saran kategori');
+        $this->get('/ai/model')->assertOk()->assertSee($h->hasil['kartu']['sidik_data']);
+    }
+
+    public function test_ramalan_lama_dibandingkan_dengan_kenyataan(): void
+    {
+        $this->panen(24);
+        $h = app(AnalitikService::class)->jalankan('panen');
+        $this->assertNull(app(AnalitikService::class)->kenyataan($h));
+        $this->travelTo(now()->startOfMonth()->addMonths(2)->addDay());
+        Panen::factory()->create(['tanam_id' => Tanam::first()->id, 'tanggal' => now()->subMonthNoOverflow()->toDateString(), 'jumlah_kg' => 1100]);
+        $x = app(AnalitikService::class)->kenyataan($h);
+        $this->assertSame(2, $x['n']);
+        $this->assertGreaterThan(0, $x['galat']);
     }
 }

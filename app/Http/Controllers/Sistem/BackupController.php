@@ -39,6 +39,21 @@ class BackupController extends Controller
         return $this->coba(fn () => 'Cadangan utuh: '.count($this->s->verifikasi($backup)['sha256']).' berkas cocok dengan checksum.');
     }
 
+    public function uji(Backup $backup)
+    {
+        $this->izin('sistem.backup.setujui');
+        try {
+            $h = $this->s->ujiPulih($backup);
+        } catch (\Throwable $e) {
+            Log::error($e);
+
+            return redirect()->route('sistem.backup')->with('peringatan', str_contains($e->getMessage(), 'Access denied') ? 'Akun basis data tidak boleh membuat basis data sementara. Beri hak CREATE dan DROP, atau uji di server lain.' : $e->getMessage());
+        }
+        $this->audit->catat('uji_pulih', 'backup', $backup->id);
+
+        return view('sistem.backup-uji', ['b' => $backup, 'hasil' => $h]);
+    }
+
     public function unduh(Backup $backup)
     {
         $this->izin('sistem.backup.setujui');

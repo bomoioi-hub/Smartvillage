@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Modules\Ai\Models\HasilAi;
 use Modules\Bumdes\Models\Produk;
+use Modules\Complaints\Models\Pengaduan;
 use Modules\Farming\Models\Panen;
 use Modules\Farming\Models\Saprodi;
 use Modules\Farming\Models\Tanam;
@@ -37,7 +38,20 @@ class AnalitikService
         'anomali_pos' => ['Deteksi anomali transaksi kasir', 'pos.penjualan', 0, 'Transaksi Penjualan (Smart POS)'],
         'klaster_petani' => ['Pengelompokan petani menurut produktivitas', 'farming.panen', 0, 'Petani, Lahan, dan Realisasi Panen'],
         'keranjang' => ['Pola pembelian bersama', 'pos.penjualan', 0, 'Rincian Penjualan (Smart POS)'],
+        'kategori_aduan' => ['Saran kategori pengaduan', 'complaints.pengaduan', 0, 'Pengaduan yang sudah diperiksa petugas (Smart Complaint)'],
     ];
+
+    /** Fitur dan batas pemakaian untuk kartu model. */
+    public const KARTU = [
+        'deret' => ['fitur' => 'Urutan waktu, pola musiman, dan nilai periode sebelumnya', 'evaluasi' => 'Uji mundur berurutan waktu, lima metode dibandingkan dengan metode naif', 'batas' => 'Tidak mengenal peristiwa di luar riwayat seperti bencana, perubahan harga mendadak, atau perubahan program.'],
+        'produktivitas' => ['fitur' => 'Luas tanam, biaya pupuk, benih, dan pestisida per hektare, umur tanam', 'evaluasi' => 'Validasi silang lima lipatan, dibandingkan dengan tebakan rata-rata', 'batas' => 'Menunjukkan hubungan, bukan sebab-akibat. Cuaca, varietas, dan jenis tanah belum masuk.'],
+        'anomali' => ['fitur' => 'Jumlah atau total, rasio terhadap kebiasaan, diskon, banyak barang, jam', 'evaluasi' => 'Tidak ada label kebenaran, sehingga ketepatannya tidak dapat diukur', 'batas' => 'Hanya menandai pola yang tidak lazim. Tidak boleh dipakai sebagai bukti pelanggaran.'],
+        'klaster_petani' => ['fitur' => 'Luas lahan dan hasil per hektare', 'evaluasi' => 'Nilai silhouette', 'batas' => 'Kelompok bersifat deskriptif dan tidak menentukan hak atas bantuan.'],
+        'keranjang' => ['fitur' => 'Barang yang dibeli dalam satu transaksi', 'evaluasi' => 'Lift dengan batas kemunculan minimum', 'batas' => 'Tidak menjelaskan alasan pembelian.'],
+        'kategori_aduan' => ['fitur' => 'Potongan huruf pada judul dan uraian, angka panjang disamarkan', 'evaluasi' => 'Dilatih pada aduan lama dan diuji pada aduan yang lebih baru, dibandingkan dengan kategori terbanyak', 'batas' => 'Meniru kebiasaan pengelompokan petugas, termasuk kekeliruannya. Tidak mengubah kategori secara otomatis.'],
+    ];
+
+    public static function kartu(string $jenis): array { return self::KARTU[$jenis] ?? self::KARTU[str_starts_with($jenis, 'anomali') ? 'anomali' : 'deret']; }
 
     public function aktif(): bool
     {
@@ -46,6 +60,43 @@ class AnalitikService
         } catch (\Throwable) {
             return false;
         }
+    }
+
+    private function layanan(): ?array
+    {
+        try {
+            $j = Http::timeout(2)->connectTimeout(1)->get(config('smartvillage.ai_url').'/sehat')->json();
+
+            return ['versi' => $j['versi'] ?? null] + ($j['pustaka'] ?? []);
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * Membandingkan ramalan lama dengan kenyataan yang kemudian tercatat.
+     *
+     * @return array{n:int,galat:float,persen:?float,dalam:float}|null null bila belum ada periode yang dapat dicocokkan
+     */
+    public function kenyataan(HasilAi $h): ?array
+    {
+        if ($h->status !== 'berhasil' || ! isset($h->hasil['prediksi'])) {
+            return null;
+        }
+        [$data, , $label] = $this->{$h->jenis}();
+        $nyata = array_combine($label, $data);
+        $g = $p = [];
+        $dalam = 0;
+        foreach ($h->hasil['prediksi'] as $i => $x) {
+            $v = $nyata[$h->hasil['label_prediksi'][$i] ?? ''] ?? null;
+            if ($v !== null) {
+                $g[] = abs($v - $x['nilai']);
+                $v != 0 && $p[] = abs($v - $x['nilai']) / abs($v) * 100;
+                $dalam += $v >= $x['bawah'] && $v <= $x['atas'] ? 1 : 0;
+            }
+        }
+
+        return $g ? ['n' => count($g), 'galat' => array_sum($g) / count($g), 'persen' => $p ? array_sum($p) / count($p) : null, 'dalam' => $dalam / count($g) * 100] : null;
     }
 
     private function panggil(string $path, array $d): array
@@ -61,6 +112,7 @@ class AnalitikService
             $h = match (true) {
                 in_array($jenis, ['panen', 'stok', 'mbg', 'penjualan', 'umkm'], true) => $this->panggil('/ramal', ['nilai' => $data, 'freq' => ['panen' => 'M', 'umkm' => 'M', 'stok' => 'W'][$jenis] ?? 'D', 'horizon' => $horizon]),
                 $jenis === 'produktivitas' => $this->panggil('/regresi', ['baris' => $data, 'target' => 'hasil_kg_per_ha']),
+                $jenis === 'kategori_aduan' => $this->panggil('/klasifikasi', array_diff_key($data, ['id' => 1])),
                 $jenis === 'keranjang' => $this->panggil('/keranjang', ['transaksi' => $data]),
                 $jenis === 'klaster_petani' => $this->panggil('/klaster', ['baris' => $data, 'fitur' => ['luas_ha', 'produktivitas']]),
                 default => $this->panggil('/anomali', ['baris' => $data, 'fitur' => $jenis === 'anomali_stok' ? ['jumlah', 'rasio'] : ['total', 'diskon_persen', 'item', 'jam']]),
@@ -68,6 +120,11 @@ class AnalitikService
         } catch (\Throwable $e) {
             \Log::warning('Layanan AI: '.$e->getMessage());
             $h = ['status' => 'gagal', 'pesan' => 'Layanan AI lokal tidak menjawab. Jalankan start.bat lalu coba lagi.', 'jumlah_data' => count($data)];
+        }
+        // Identitas pelatihan: data yang sama menghasilkan sidik yang sama, sehingga hasil dapat ditelusuri.
+        $h['kartu'] = ['versi_aplikasi' => config('smartvillage.versi'), 'layanan' => $this->layanan(), 'sidik_data' => substr(hash('sha256', json_encode($data)), 0, 16), 'dilatih_pada' => now()->toIso8601String()];
+        if ($jenis === 'kategori_aduan') {
+            $h['saran'] = array_map(fn ($s, $id) => $s + ['id' => $id], $h['saran'] ?? [], array_slice($data['id'], 0, count($h['saran'] ?? [])));
         }
         if (isset($h['prediksi'])) {
             $h += ['riwayat' => array_map(null, array_slice($label, -36), array_slice($data, -36)), 'label_prediksi' => $this->labelDepan($jenis, $horizon)];
@@ -162,6 +219,16 @@ class AnalitikService
         $r = PenjualanItem::whereHas('penjualan', fn ($q) => $q->where('status', 'selesai')->where('tanggal', '>=', now()->subMonths(6)))->get(['penjualan_id', 'nama_produk'])->groupBy('penjualan_id')->map(fn ($g) => $g->pluck('nama_produk')->all())->values()->take(20000)->all();
 
         return [$r, '6 bulan terakhir', []];
+    }
+
+    /** Label hanya diambil dari aduan yang sudah lolos pemeriksaan petugas; aduan baru menjadi yang ditanya. */
+    private function kategori_aduan(): array
+    {
+        $teks = fn ($p) => mb_substr(preg_replace('/\d{6,}/', '#', $p->judul.'. '.$p->deskripsi), 0, 1500);
+        $l = Pengaduan::with('kategoriPengaduan')->whereNotIn('status', ['diterima', 'ditolak'])->orderByDesc('id')->limit(5000)->get()->reverse();
+        $t = Pengaduan::where('status', 'diterima')->orderByDesc('id')->limit(100)->get();
+
+        return [['latih' => $l->map(fn ($p) => ['teks' => $teks($p), 'label' => (string) $p->kategoriPengaduan?->nama])->values()->all(), 'tanya' => $t->map($teks)->all(), 'id' => $t->pluck('id')->all()], $l->isEmpty() ? '-' : Format::tanggal($l->first()->created_at).' s.d. '.Format::tanggal($l->last()->created_at), []];
     }
 
     /** Rekomendasi berbasis aturan yang dapat ditelusuri ke angkanya. Tidak memerlukan layanan Python. */

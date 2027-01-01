@@ -1,0 +1,3 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tidak ada jaringan</title><link rel="stylesheet" href="{{ asset('aset/vendor/bootstrap.min.css') }}"><link rel="stylesheet" href="{{ asset('aset/css/app.css') }}"></head>
+<body class="d-flex align-items-center min-vh-100"><main class="container text-center" style="max-width:520px"><h1 class="h3">Tidak ada jaringan</h1><p>Halaman ini memerlukan sambungan ke server. Halaman portal desa yang pernah dibuka masih dapat dibaca, dan draf formulir tetap tersimpan di perangkat ini.</p><a class="btn btn-primary" href="">Coba lagi</a></main></body></html>

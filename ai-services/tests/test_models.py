@@ -5,10 +5,9 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 os.environ["AI_SERVICE_TOKEN"] = "uji"
-from fastapi.testclient import TestClient  # noqa: E402
-
-import main  # noqa: E402
-import models as m  # noqa: E402
+import main
+import models as m
+from fastapi.testclient import TestClient
 
 rng = np.random.default_rng(1)
 
@@ -55,3 +54,23 @@ def test_api_menolak_tanpa_token():
     d = {"nilai": [1.0] * 3, "freq": "M", "horizon": 2}
     assert c.post("/ramal", json=d).status_code == 401
     assert c.post("/ramal", json=d, headers={"X-AI-Token": "uji"}).json()["status"] == "data_kurang"
+
+
+def _aduan(n: int) -> list[dict]:
+    kata = {"jalan": ["jalan berlubang", "aspal rusak parah", "jembatan retak"], "sampah": ["sampah menumpuk", "tempat sampah penuh", "bau limbah"], "air": ["air bersih mati", "pipa bocor", "sumur kering"]}
+    label = list(kata)
+    return [{"teks": f"{rng.choice(kata[label[i % 3]])} di dusun {rng.integers(1, 9)} sejak {rng.integers(2, 30)} hari", "label": label[i % 3]} for i in range(n)]
+
+
+def test_klasifikasi_belajar_dari_label_dan_menolak_data_sedikit():
+    assert m.klasifikasi(_aduan(30), ["jalan rusak"])["status"] == "data_kurang"
+    h = m.klasifikasi(_aduan(120), ["aspal berlubang dekat masjid", "pipa air bocor"])
+    assert h["f1_makro"] > 0.9 > h["f1_pembanding"] and [s["label"] for s in h["saran"]] == ["jalan", "air"]
+
+
+def test_klasifikasi_label_acak_tidak_memberi_saran():
+    b = _aduan(150)
+    for x in b:
+        x["label"] = str(rng.choice(["a", "b", "c"]))
+    h = m.klasifikasi(b, ["jalan rusak"])
+    assert not h["layak"] and h["saran"] == []

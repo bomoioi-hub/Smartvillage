@@ -26,10 +26,10 @@ Jalankan `check-system.bat` lebih dahulu. Baris GAGAL disertai penyebabnya, seda
 
 Bila halaman tidak terbuka, periksa Apache di XAMPP Control Panel. Bila muncul pesan basis data, buka Services Windows dan pastikan layanan MySQL 8 berjalan. Bila menu tidak muncul, peran Anda belum memiliki izinnya atau modulnya dimatikan. Bila data kosong pada akun wilayah, periksa pemilih desa di bagian atas.
 
-Bila tombol Tambah tidak ada, data itu berasal dari OpenSID atau terisi otomatis dari transaksi. Bila pemberitahuan dan sinkronisasi berhenti, jalankan kembali `start.bat`. Bila lupa kata sandi, mintalah admin desa mengaturnya ulang. Masalah pemasangan yang lebih teknis dijelaskan pada `docs/TROUBLESHOOTING.md`.
+Bila tombol Tambah tidak ada, data itu berasal dari OpenSID atau terisi otomatis dari transaksi. Bila pemberitahuan dan sinkronisasi berhenti, jalankan kembali `start.bat`. Bila lupa kata sandi, mintalah admin desa mengaturnya ulang. Masalah pemasangan yang lebih teknis dijelaskan pada `docs/installation/TROUBLESHOOTING.md`.
 
 # Pemasangan di server
 
 Aplikasi dapat dipindahkan ke server Linux bila perlu dibuka dari luar kantor. Server memerlukan PHP 8.3, MySQL 8, Nginx atau Apache, dan sertifikat HTTPS. Akar situs harus menunjuk ke folder `public`. Penjadwal dijalankan lewat cron dan layanan AI lewat systemd.
 
-Langkah lengkap, berkas konfigurasi Nginx, dan cara memperbarui ada di `docs/DEPLOYMENT_VPS.md`. Sewa server dan domain biasanya berbayar, sehingga keputusan itu berada pada pemerintah desa.
+Langkah lengkap, berkas konfigurasi Nginx, dan cara memperbarui ada di `docs/deployment/INSTALLATION_VPS.md`. Sewa server dan domain biasanya berbayar, sehingga keputusan itu berada pada pemerintah desa.

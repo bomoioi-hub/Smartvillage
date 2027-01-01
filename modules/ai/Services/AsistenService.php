@@ -4,6 +4,7 @@ namespace Modules\Ai\Services;
 
 use App\Models\Village;
 use App\Modules\ModuleManager;
+use App\Support\Bm25;
 use App\Support\Format;
 use App\Support\Tenancy;
 use Illuminate\Support\Facades\Http;
@@ -24,8 +25,6 @@ use Modules\Umkm\Models\ProdukUmkm;
  */
 class AsistenService
 {
-    private const HENTI = ['yang', 'dan', 'di', 'ke', 'dari', 'untuk', 'pada', 'dengan', 'apa', 'saja', 'bagaimana', 'cara', 'adalah', 'ini', 'itu', 'atau', 'dalam', 'saya', 'berapa', 'kapan', 'siapa', 'apakah', 'mengenai', 'tentang', 'ada', 'desa', 'bisa', 'mau', 'ingin'];
-
     private bool $publik = false;
 
     public function __construct(private Tenancy $t, private ModuleManager $mm) {}
@@ -113,10 +112,6 @@ class AsistenService
     /** Pencarian BM25 (k1 1,5 dan b 0,75) atas potongan dokumen. */
     public function cari(string $tanya, int $n = 3): array
     {
-        $kata = array_values(array_unique($this->pecah($tanya)));
-        if (! $kata) {
-            return [];
-        }
         $internal = $this->boleh('governance.dokumen_publik.lihat') && ! in_array(auth()->user()?->role?->key, ['masyarakat', 'pelaku_umkm'], true);
         $pot = [];
         foreach (DokumenPublik::when(! $internal, fn ($q) => $q->where('akses', 'publik'))->limit(1000)->get(['judul', 'jenis', 'isi_teks']) as $d) {
@@ -129,47 +124,9 @@ class AsistenService
                 $pot[] = ['judul' => $b->judul, 'jenis' => ucfirst($b->jenis), 'teks' => $t];
             }
         }
-        $tok = array_map(fn ($p) => $this->pecah($p['judul'].' '.$p['judul'].' '.$p['teks']), $pot);
-        $N = count($pot);
-        if (! $N) {
-            return [];
-        }
-        $rata = array_sum(array_map('count', $tok)) / $N;
-        $df = [];
-        foreach ($tok as $t) {
-            foreach (array_intersect($kata, $t) as $k) {
-                $df[$k] = ($df[$k] ?? 0) + 1;
-            }
-        }
-        foreach ($tok as $i => $t) {
-            $f = array_count_values($t);
-            $s = $kena = 0;
-            foreach ($kata as $k) {
-                if ($tf = $f[$k] ?? 0) {
-                    $kena++;
-                    $s += log(1 + ($N - $df[$k] + 0.5) / ($df[$k] + 0.5)) * $tf * 2.5 / ($tf + 1.5 * (0.25 + 0.75 * count($t) / $rata));
-                }
-            }
-            // Sedikitnya separuh kata kunci harus cocok, supaya jawaban yang tidak relevan tidak dipaksakan.
-            $pot[$i]['skor'] = $kena / count($kata) >= 0.5 ? $s : 0;
-        }
-        usort($pot, fn ($a, $b) => $b['skor'] <=> $a['skor']);
+        $urut = Bm25::peringkat($tanya, array_map(fn ($p) => $p['judul'].' '.$p['judul'].' '.$p['teks'], $pot), $n);
 
-        return array_slice(array_values(array_filter($pot, fn ($p) => $p['skor'] > 0)), 0, $n);
-    }
-
-    private function pecah(string $s): array
-    {
-        preg_match_all('/[\p{L}\p{N}]{2,}/u', Str::lower($s), $m);
-
-        return array_values(array_map(function ($k) {
-            // Pemangkasan imbuhan ringan agar "mendaftar" cocok dengan "pendaftaran".
-            $k = preg_replace('/(nya|lah|kah)$/u', '', $k);
-            $a = mb_strlen($k) > 6 ? preg_replace('/^(meng|meny|men|mem|peng|peny|pen|pem|ber|ter|per|di|me|pe)/u', '', $k) : $k;
-            $a = mb_strlen($a) > 5 ? preg_replace('/(kan|an|i)$/u', '', $a) : $a;
-
-            return mb_strlen($a) >= 3 ? $a : $k;
-        }, array_diff($m[0], self::HENTI)));
+        return array_map(fn ($i) => $pot[$i] + ['skor' => $urut[$i]], array_keys($urut));
     }
 
     private function potong(string $t): array

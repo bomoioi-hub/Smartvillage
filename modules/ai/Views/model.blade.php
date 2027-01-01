@@ -1,0 +1,14 @@
+@extends('layouts.app')
+@section('judul', 'Kartu model')
+@section('ket', 'Setiap perhitungan melatih ulang model dari data terkini desa. Tidak ada data yang keluar dari server ini.')
+@section('jejak')<li class="breadcrumb-item"><a href="{{ route('ai.index') }}">AI Analytics</a></li><li class="breadcrumb-item active" aria-current="page">Kartu model</li>@endsection
+@php($F = App\Support\Format::class)
+@section('isi')
+<div class="row g-3">@foreach ($model as $k => $m)@php($h = $m['riwayat']->first())@php($t = $h?->hasil['kartu'] ?? null)
+<div class="col-xl-6"><section class="panel h-100"><header><h2>{{ $m['judul'] }}</h2></header><div class="isi">
+<dl class="row small mb-2"><dt class="col-sm-4">Sumber data</dt><dd class="col-sm-8">{{ $m['sumber'] }}</dd><dt class="col-sm-4">Fitur</dt><dd class="col-sm-8">{{ $m['kartu']['fitur'] }}</dd><dt class="col-sm-4">Cara evaluasi</dt><dd class="col-sm-8">{{ $m['kartu']['evaluasi'] }}</dd><dt class="col-sm-4">Batas pemakaian</dt><dd class="col-sm-8">{{ $m['kartu']['batas'] }}</dd>
+@if ($h)<dt class="col-sm-4">Metode terpilih</dt><dd class="col-sm-8">{{ $h->metode }}</dd><dt class="col-sm-4">Dilatih</dt><dd class="col-sm-8">{{ $F::waktu($h->created_at) }}, {{ $F::angka($h->jumlah_data, 0) }} data ({{ $h->periode }})</dd>@if ($t)<dt class="col-sm-4">Sidik data</dt><dd class="col-sm-8"><code>{{ $t['sidik_data'] }}</code></dd><dt class="col-sm-4">Versi</dt><dd class="col-sm-8">Aplikasi {{ $t['versi_aplikasi'] }}@if ($t['layanan']), layanan {{ $t['layanan']['versi'] }}, scikit-learn {{ $t['layanan']['scikit-learn'] ?? '-' }}@endif</dd>@endif
+<dt class="col-sm-4">Dibandingkan kenyataan</dt><dd class="col-sm-8">@if ($m['kenyataan']){{ $m['kenyataan']['n'] }} periode sudah terjadi, galat rata-rata {{ $F::angka($m['kenyataan']['galat']) }}{{ $m['kenyataan']['persen'] !== null ? ' ('.$F::angka($m['kenyataan']['persen'], 1).'%)' : '' }}, {{ $F::angka($m['kenyataan']['dalam'], 0) }}% berada dalam rentang 80%.@elseif (isset($h->hasil['prediksi']))Belum ada periode ramalan yang terjadi, atau satu desa belum dipilih.@else Tidak berlaku untuk jenis analisis ini.@endif</dd>@endif</dl>
+@if ($m['riwayat']->isEmpty())<p class="text-redup m-0">Belum pernah berhasil dilatih. Data belum mencukupi atau analisis belum dijalankan.</p>@elseif ($m['riwayat']->count() > 1)<details class="small"><summary>Riwayat pelatihan</summary><table class="table table-sm mb-0"><thead><tr><th>Waktu</th><th>Metode</th><th class="angka">Data</th><th class="angka">MAE atau F1</th></tr></thead><tbody>@foreach ($m['riwayat'] as $r)<tr><td>{{ $F::waktu($r->created_at) }}</td><td>{{ $r->metode }}</td><td class="angka">{{ $F::angka($r->jumlah_data, 0) }}</td><td class="angka">{{ $r->mae !== null ? $F::angka($r->mae) : (isset($r->hasil['f1_makro']) ? $F::angka($r->hasil['f1_makro'], 2) : '-') }}</td></tr>@endforeach</tbody></table></details>@endif
+</div></section></div>@endforeach</div>
+@endsection

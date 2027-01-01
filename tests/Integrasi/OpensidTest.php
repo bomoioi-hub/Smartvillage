@@ -24,7 +24,7 @@ class OpensidTest extends TestCase
     {
         parent::setUp();
         if (! getenv('OPENSID_UJI_SANDI')) {
-            $this->markTestSkipped('OPENSID_UJI_* belum diisi. Lihat docs/PENGUJIAN.md.');
+            $this->markTestSkipped('OPENSID_UJI_* belum diisi. Lihat docs/testing/PENGUJIAN.md.');
         }
         $this->sumber = new PDO('mysql:host='.(getenv('OPENSID_UJI_HOST') ?: '127.0.0.1').';port='.(getenv('OPENSID_UJI_PORT') ?: 3306).';dbname='.$this->db(), getenv('OPENSID_UJI_ADMIN') ?: 'root', getenv('OPENSID_UJI_ADMIN_SANDI') ?: '');
         $this->sumber->exec("update tweb_desa_pamong set pamong_nama = concat('Kades Rekaan ', config_id), pamong_status = 1; update pembangunan set judul = 'Rabat beton', status = 1");
@@ -183,5 +183,49 @@ class OpensidTest extends TestCase
         $this->sumber->exec("update tweb_penduduk set tempatlahir = 'Medan' where id = {$p->external_id}");
         $this->s()->jalankan($k);
         $this->assertSame('closed', $this->di('a', fn () => KasusData::first()->status));
+    }
+
+    public function test_skema_diperiksa_dan_pratinjau_tidak_mengubah_apa_pun(): void
+    {
+        $k = $this->koneksi();
+        $this->assertTrue($this->s()->uji($k), (string) $k->pesan);
+        $this->assertSame([], json_decode($k->fresh()->skema, true)['kurang']);
+        $this->masuk('superadmin');
+        $r = $this->s()->pratinjau($k);
+        $this->assertSame('siap', $r['aparatur']['status'], json_encode($r));
+        $this->assertSame(1, $r['aparatur']['baru']);
+        $this->assertSame(0, OpensidPemetaan::count());
+        $this->di('a', fn () => $this->assertSame(0, Aparatur::count() + Proyek::count()));
+    }
+
+    public function test_impor_terakhir_dapat_dibatalkan_tanpa_menimpa_perubahan_petugas(): void
+    {
+        $k = $this->koneksi();
+        $a = $this->s()->jalankan($k);
+        $this->assertSame('berhasil', $a->status, json_encode($a->rincian));
+        $this->sumber->exec("update pembangunan set judul = 'Rabat beton diperbarui'; update tweb_desa_pamong set pamong_nama = 'Kades Pengganti'");
+        $b = $this->s()->jalankan($k);
+        $this->di('a', function () {
+            $this->assertSame('Rabat beton diperbarui', Proyek::first()->nama);
+            Proyek::first()->update(['pelaksana' => 'Diubah petugas']);
+        });
+        try {
+            $this->s()->batalkan($a);
+            $this->fail('Sinkronisasi lama tidak boleh dibatalkan.');
+        } catch (\RuntimeException) {
+        }
+        // Pembatalan terjadi pada waktu lain. Waktu ubah yang baru tidak boleh dianggap perubahan petugas.
+        $this->travel(5)->minutes();
+        $n = $this->s()->batalkan($b->fresh());
+        $this->assertSame(['dipulihkan' => 1, 'dilewati' => 1], $n);
+        $this->di('a', function () {
+            $this->assertStringContainsString('Kades Rekaan', Aparatur::first()->nama);
+            $this->assertSame('Diubah petugas', Proyek::first()->pelaksana);
+        });
+        $this->assertFalse((bool) $k->fresh()->aktif);
+        $this->assertStringNotContainsString('Kades Rekaan', (string) \DB::table('opensid_jejak')->where('entitas', 'aparatur')->value('sebelum'));
+        // Setelah sinkronisasi kedua dibatalkan, sinkronisasi pertama menjadi yang terakhir dan dapat dibatalkan juga.
+        $this->s()->batalkan($a->fresh());
+        $this->di('a', fn () => $this->assertSame(0, Aparatur::count()));
     }
 }

@@ -22,6 +22,10 @@ class PenggunaAktif
         if ($u->must_change_password && ! $r->routeIs('profil*', 'logout')) {
             return $r->is('api/*') ? abort(403, 'Ganti kata sandi lebih dahulu.') : redirect()->route('profil')->with('peringatan', 'Ganti kata sandi awal Anda sebelum melanjutkan.');
         }
+        // Akses API tetap tertutup sampai kewajiban verifikasi dua langkah dipenuhi lewat web.
+        if (! $u->mfa_aktif_pada && ! $r->routeIs('profil*', 'keamanan*', 'logout') && app(\App\Services\MfaService::class)->wajib($u)) {
+            return $r->is('api/*') ? abort(403, 'Aktifkan verifikasi dua langkah lebih dahulu.') : redirect()->route('keamanan')->with('peringatan', 'Peran Anda wajib memakai verifikasi dua langkah. Aktifkan sebelum melanjutkan.');
+        }
 
         return $next($r);
     }

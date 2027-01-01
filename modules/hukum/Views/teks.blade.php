@@ -1,0 +1,10 @@
+@extends('layouts.app')
+@section('judul', $g->nama_singkat)
+@section('ket', $g->tentang)
+@section('jejak')<li class="breadcrumb-item"><a href="{{ route('resource.show', ['hukum', 'regulasi', $g->id]) }}">{{ $g->nama_singkat }}</a></li><li class="breadcrumb-item active" aria-current="page">Teks pasal</li>@endsection
+@section('isi')
+<div class="row g-3"><div class="col-xl-8"><section class="panel"><header><h2>Versi {{ $v }}</h2>@if ($g->versi_teks > 1)<form><select class="form-select form-select-sm" name="versi" data-kirim aria-label="Versi">@for ($i = $g->versi_teks; $i > 0; $i--)<option value="{{ $i }}" @selected($i === $v)>Versi {{ $i }}</option>@endfor</select></form>@endif</header><div class="isi">
+@php($b = null)@php($ps = null)
+@forelse ($isi as $x)@if ($x->bab !== $b)<h3 class="h6 mt-3">{{ $b = $x->bab }}</h3>@endif @if ($x->pasal !== $ps)<div class="fw-semibold mt-2">Pasal {{ $ps = $x->pasal }}</div>@endif<p class="mb-1" style="max-width:80ch">{{ $x->ayat ? "({$x->ayat}) " : '' }}{{ $x->teks }}</p>@empty<x-kosong ikon="journal-text">Teks pasal belum dimuat.</x-kosong>@endforelse {{ $isi->links() }}</div></section></div>
+<div class="col-xl-4">@if (auth()->user()->punyaIzin('hukum.regulasi.edit'))<form class="panel" method="post" enctype="multipart/form-data" action="{{ route('hukum.muat', $g->id) }}">@csrf<header><h2>Muat naskah</h2></header><div class="isi vstack gap-3"><p class="small mb-0">Ambil dari <a href="{{ preg_match('~^https?://~i', $g->sumber_url) ? $g->sumber_url : '#' }}" rel="noopener noreferrer" target="_blank">sumber resmi</a>. Judul "Pasal n" harus berada pada baris tersendiri dan ayat diawali (1). Versi lama tetap tersimpan.</p><div><label class="form-label" for="bk">Berkas TXT atau DOCX</label><input class="form-control" type="file" id="bk" name="berkas" accept=".txt,.docx"></div><div><label class="form-label" for="tk">Atau tempel naskah</label><textarea class="form-control" id="tk" name="teks" rows="10">{{ old('teks') }}</textarea></div><button class="btn btn-primary">Muat sebagai versi baru</button></div></form>@endif</div></div>
+@endsection

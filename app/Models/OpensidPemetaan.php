@@ -8,7 +8,7 @@ class OpensidPemetaan extends Model
 {
     protected $table = 'opensid_pemetaan';
     protected $guarded = ['id'];
-    
+
     protected $casts = [];
 
     public function village() { return $this->belongsTo(Village::class); }

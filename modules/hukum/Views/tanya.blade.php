@@ -1,0 +1,16 @@
+@extends('layouts.app')
+@section('judul', 'Tanya regulasi')
+@section('ket', 'Jawaban berupa kutipan pasal yang tersimpan, lengkap dengan sumber dan versinya.')
+@section('jejak')<li class="breadcrumb-item">Village Legal Intelligence</li><li class="breadcrumb-item active" aria-current="page">Tanya regulasi</li>@endsection
+@section('tombol')@if (auth()->user()->punyaIzin('hukum.regulasi.tambah') && ! $semua)<form method="post" action="{{ route('hukum.daftar-awal') }}">@csrf<button class="btn btn-outline-primary">Pasang daftar awal regulasi</button></form>@endif @endsection
+@section('isi')
+<form class="panel mb-3"><div class="isi row g-2 align-items-end"><div class="col-lg-6"><label class="form-label" for="q">Pertanyaan atau kata kunci</label><input class="form-control" id="q" name="q" value="{{ $q }}" minlength="3" maxlength="300" required placeholder="Misalnya: pengundangan peraturan desa"></div><div class="col-sm-6 col-lg-3"><label class="form-label" for="jn">Jenis peraturan</label><select class="form-select" id="jn" name="jenis"><option value="">Semua</option>@foreach ($jenis as $j)<option value="{{ $j }}" @selected(request('jenis') === $j)>{{ App\Modules\Field::optionLabel($j) }}</option>@endforeach</select></div><div class="col-auto"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="dc" name="dicabut" value="1" @checked(request('dicabut'))><label class="form-check-label" for="dc">Sertakan yang dicabut</label></div></div><div class="col-auto"><button class="btn btn-primary">Cari</button></div></div></form>
+@if (! $bertaks)<div class="alert alert-warning">Belum ada regulasi yang teks pasalnya dimuat. Buka <a href="{{ route('resource.index', ['hukum', 'regulasi']) }}">Basis Data Regulasi</a>, pilih peraturan, lalu muat naskah dari sumber resminya.</div>@endif
+@if ($h)
+@foreach ($h['peringatan'] as $p)<div class="alert alert-warning py-2">{{ $p }}</div>@endforeach
+@if ($h['ringkasan'])<section class="panel mb-3"><header><h2>Ringkasan model lokal</h2></header><div class="isi" style="white-space:pre-line">{{ $h['ringkasan'] }}</div></section>@endif
+@forelse ($h['kutipan'] as $i => $k)<section class="panel mb-3"><header><h2>[{{ $i + 1 }}] {{ $k['regulasi'] }} Pasal {{ $k['pasal'] }}@if ($k['ayat']) ayat ({{ $k['ayat'] }})@endif</h2><x-lencana :nilai="$k['status']" /></header><div class="isi"><blockquote class="mb-2" style="max-width:80ch">{{ $k['teks'] }}</blockquote><div class="small text-redup">{{ $k['tentang'] }}{{ $k['bab'] ? '. '.$k['bab'] : '' }}. Versi teks {{ $k['versi'] }}{{ $k['status_diperiksa_pada'] ? ', status diperiksa '.App\Support\Format::tanggal($k['status_diperiksa_pada']) : '' }}. @if (preg_match('~^https?://~i', $k['sumber']))<a href="{{ $k['sumber'] }}" rel="noopener noreferrer" target="_blank">Sumber</a> @endif<a href="{{ route('hukum.teks', $k['regulasi_id']) }}">Lihat seluruh pasal</a></div></div></section>
+@empty<div class="panel"><x-kosong ikon="search">Tidak ditemukan ketentuan yang cocok pada {{ $bertaks }} regulasi yang teksnya tersedia. Ini tidak berarti hal tersebut tidak diatur.</x-kosong></div>@endforelse
+<p class="small text-redup">{{ Modules\Hukum\Services\TanyaRegulasi::CATATAN }}</p>
+@else<p class="text-redup">{{ $bertaks }} dari {{ $semua }} regulasi dalam basis data sudah memiliki teks pasal.</p>@endif
+@endsection

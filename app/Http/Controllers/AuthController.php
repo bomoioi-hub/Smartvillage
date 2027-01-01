@@ -20,7 +20,20 @@ class AuthController extends Controller
     {
         $d = $r->validate(['username' => 'required|string|max:120', 'password' => 'required|string|max:200']);
         $u = self::periksa($r, $d['username'], $d['password'], $audit);
-        Auth::login($u, $r->boolean('ingat'));
+        if ($u->mfa_aktif_pada) {
+            // Belum masuk: sesi hanya menyimpan siapa yang sedang diverifikasi.
+            $r->session()->regenerate();
+            $r->session()->put('mfa', ['id' => $u->id, 'ingat' => $r->boolean('ingat'), 'saat' => now()->timestamp]);
+
+            return redirect()->route('login.kode');
+        }
+
+        return self::selesai($r, $u, $r->boolean('ingat'), $audit);
+    }
+
+    public static function selesai(Request $r, User $u, bool $ingat, AuditService $audit)
+    {
+        Auth::login($u, $ingat);
         $r->session()->regenerate();
         $u->forceFill(['last_login_at' => now()])->saveQuietly();
         $audit->catat('masuk', 'sesi', $u->id, null, $u->village_id);
@@ -42,7 +55,7 @@ class AuthController extends Controller
         if (! $u || ! $cocok || ! $u->active) {
             RateLimiter::hit($k1, 300);
             RateLimiter::hit($k2, 300);
-            $audit->catat('gagal_masuk', 'sesi', null, ['akun' => mb_substr($nama, 0, 60)]);
+            $audit->catat('gagal_masuk', 'sesi', $u?->id, ['akun' => mb_substr($nama, 0, 60)]);
             throw ValidationException::withMessages(['username' => 'Nama pengguna atau kata sandi salah.']);
         }
         RateLimiter::clear($k1);

@@ -1,0 +1,7 @@
+@extends('layouts.app')
+@section('judul', 'Hasil uji pemulihan')
+@section('ket', 'Cadangan '.App\Support\Format::waktu($b->created_at).' dipulihkan ke basis data sementara yang kini sudah dihapus. Data yang sedang dipakai tidak berubah.')
+@section('jejak')<li class="breadcrumb-item"><a href="{{ route('sistem.backup') }}">Cadangan</a></li><li class="breadcrumb-item active" aria-current="page">Uji pemulihan</li>@endsection
+@section('isi')
+@foreach ($hasil as $k => $t)<section class="panel mb-3 table-responsive"><header><h2>{{ $k === 'master' ? 'Basis data induk' : 'Basis data operasional' }}</h2><span class="small text-redup">{{ count($t) }} tabel, {{ App\Support\Format::angka(array_sum(array_column($t, 'cadangan')), 0) }} baris terpulihkan</span></header><table class="table"><thead><tr><th>Tabel yang jumlahnya berbeda</th><th class="angka">Pada cadangan</th><th class="angka">Sekarang</th><th class="angka">Selisih</th></tr></thead><tbody>@forelse (array_filter($t, fn ($x) => $x['cadangan'] !== $x['kini']) as $n => $x)<tr><td>{{ $n }}</td><td class="angka">{{ App\Support\Format::angka($x['cadangan'], 0) }}</td><td class="angka">{{ $x['kini'] === null ? 'Tidak ada' : App\Support\Format::angka($x['kini'], 0) }}</td><td class="angka">{{ App\Support\Format::angka($x['cadangan'] - ($x['kini'] ?? 0), 0) }}</td></tr>@empty<tr><td colspan="4">Semua tabel sama jumlahnya dengan keadaan sekarang.</td></tr>@endforelse</tbody></table></section>@endforeach
+@endsection

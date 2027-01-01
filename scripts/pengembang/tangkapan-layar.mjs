@@ -1,5 +1,6 @@
 // Mengambil tangkapan layar aplikasi yang sedang berjalan untuk buku panduan. Data yang terlihat adalah data demo.
 // Pemakaian: SV_URL=http://localhost/smart-village SV_SANDI=... node scripts/pengembang/tangkapan-layar.mjs [peran ...]
+// SV_AKUN mengganti nama akun superadmin bila bukan admin.
 // SV_TANGGAL adalah tanggal yang memiliki produksi MBG, bawaannya hari ini.
 import fs from 'node:fs';
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
@@ -12,7 +13,7 @@ async function potret([peran, d]) {
   const p = await c.newPage();
   fs.mkdirSync(`${tujuan}/${peran}`, { recursive: true });
   if (d.akun) {
-    await p.goto(B + '/masuk'); await p.fill('#username', d.akun); await p.fill('#password', sandi);
+    await p.goto(B + '/masuk'); await p.fill('#username', d.akun === 'admin' ? process.env.SV_AKUN || 'admin' : d.akun); await p.fill('#password', sandi);
     await p.click('button.btn-primary'); await p.waitForLoadState();
     // Tanpa pemeriksaan ini, kegagalan masuk hanya menghasilkan gambar halaman masuk.
     if (new URL(p.url()).pathname.endsWith('/masuk')) throw new Error(`Akun ${d.akun} gagal masuk.`);

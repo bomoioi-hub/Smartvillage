@@ -8,6 +8,7 @@ use App\Modules\Resource;
 use App\Support\Tenancy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Modules\Kualitas\Services\ValidasiService;
 
 /** Satu-satunya pintu kueri untuk layar, API, laporan, dan ekspor, sehingga pembatasan akses selalu sama. */
 class ResourceQuery
@@ -48,11 +49,14 @@ class ResourceQuery
                 }
             }
         }
-        // Kolom terenkripsi tidak dapat dicari di sisi basis data.
+        // Kolom terenkripsi tidak dapat dicari sebagian. NIK dan nomor KK yang diketik lengkap dicocokkan lewat sidiknya.
         $cari = $req->input('search.value', $req->input('cari'));
         if (is_string($cari) && trim($cari) !== '') {
             $kol = array_keys(array_filter($r->fields, fn ($f) => $f->is('str', 'text')));
             $s = '%'.addcslashes(trim($cari), '%_\\').'%';
+            if (preg_match('/^\d{16}$/', $no = preg_replace('/[\s.-]/', '', $cari)) && $sidik = array_intersect(['nik_hash', 'no_kk_hash'], array_keys($r->fields))) {
+                return $q->where(fn ($w) => array_map(fn ($k) => $w->orWhere($r->key.'.'.$k, ValidasiService::sidik($no)), $sidik));
+            }
             $q->where(function ($w) use ($kol, $r, $s) {
                 foreach ($kol as $k) {
                     $w->orWhere($r->key.'.'.$k, 'like', $s);

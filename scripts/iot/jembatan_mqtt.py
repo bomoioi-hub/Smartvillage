@@ -17,7 +17,6 @@ import os
 import urllib.error
 
 import paho.mqtt.client as mqtt
-
 from simulator import kirim
 
 

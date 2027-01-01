@@ -12,9 +12,11 @@
     "require": {
         "php": "^8.3",
         "barryvdh/laravel-dompdf": "^3.1",
+        "chillerlan/php-qrcode": "^6.0",
         "laravel/framework": "^13.17",
         "laravel/sanctum": "^4.5",
-        "laravel/tinker": "^3.0"
+        "laravel/tinker": "^3.0",
+        "phpoffice/phpword": "^1.4"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
@@ -28,6 +30,7 @@
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/",
+            "Modules\\Administrasi\\": "modules/administrasi/",
             "Modules\\Ai\\": "modules/ai/",
             "Modules\\Bumdes\\": "modules/bumdes/",
             "Modules\\Complaints\\": "modules/complaints/",
@@ -41,12 +44,16 @@
             "Modules\\Indeks\\": "modules/indeks/",
             "Modules\\Infrastructure\\": "modules/infrastructure/",
             "Modules\\Integrasi\\": "modules/integrasi/",
+            "Modules\\Hukum\\": "modules/hukum/",
             "Modules\\Iot\\": "modules/iot/",
             "Modules\\Kependudukan\\": "modules/kependudukan/",
             "Modules\\Kualitas\\": "modules/kualitas/",
             "Modules\\Mbg\\": "modules/mbg/",
             "Modules\\Opensid\\": "modules/opensid/",
             "Modules\\Peringkat\\": "modules/peringkat/",
+            "Modules\\Peringatan\\": "modules/peringatan/",
+            "Modules\\Literasi\\": "modules/literasi/",
+            "Modules\\Partisipasi\\": "modules/partisipasi/",
             "Modules\\Perencanaan\\": "modules/perencanaan/",
             "Modules\\Pos\\": "modules/pos/",
             "Modules\\Posyandu\\": "modules/posyandu/",

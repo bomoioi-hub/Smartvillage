@@ -10,7 +10,8 @@ use Illuminate\Database\Seeder;
 /** Aman dijalankan ulang: peran yang izinnya sudah diatur administrator tidak ditimpa. */
 class PeranSeeder extends Seeder
 {
-    private const TINGKAT = ['l' => ['lihat'], 'r' => ['lihat', 'laporan', 'ekspor'], 'c' => ['lihat', 'laporan', 'ekspor', 'tambah', 'edit'], 'v' => ['lihat', 'laporan', 'ekspor', 'verifikasi'], 's' => ['lihat', 'laporan', 'ekspor', 'verifikasi', 'setujui'], 'f' => ModuleManager::AKSI];
+    private const TINGKAT = ['l' => ['lihat'], 'r' => ['lihat', 'laporan', 'ekspor'], 'c' => ['lihat', 'laporan', 'ekspor', 'tambah', 'edit'], 'v' => ['lihat', 'laporan', 'ekspor', 'verifikasi'], 's' => ['lihat', 'laporan', 'ekspor', 'verifikasi', 'setujui'], 'f' => ModuleManager::AKSI,
+        'w' => ['lihat', 'laporan', 'ekspor', 'tambah', 'edit', 'verifikasi'], 'k' => ['lihat', 'tambah', 'edit', 'hapus', 'verifikasi', 'laporan', 'ekspor']];
 
     public function run(ModuleManager $mm): void
     {

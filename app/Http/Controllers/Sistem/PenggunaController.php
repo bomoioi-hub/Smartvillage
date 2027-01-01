@@ -45,6 +45,17 @@ class PenggunaController extends Controller
             || ($r->scope === 'desa' && $t === 4 && $r->permissions->pluck('name')->filter(fn ($p) => str_starts_with($p, 'sistem.'))->diff($milik)->isEmpty())))->values();
     }
 
+    /**
+     * Akun pemegang persetujuan akhir hanya dikelola tingkat kecamatan ke atas. Tanpa batas ini, operator desa dapat
+     * mengganti kata sandi Kepala Desa lalu menyetujui usulannya sendiri.
+     */
+    private function lindungi(User $p, ?Role $baru = null): void
+    {
+        $u = auth()->user();
+        $jaga = $p->role?->key === 'kepala_desa' || $baru?->key === 'kepala_desa';
+        abort_if($jaga && ! $u->isSuperadmin() && self::TINGKAT[$u->role->scope] >= self::TINGKAT['desa'], 403, 'Akun Kepala Desa dikelola oleh administrator kecamatan atau tingkat di atasnya.');
+    }
+
     public function index(Request $r)
     {
         $this->izin('sistem.pengguna.lihat');
@@ -76,6 +87,7 @@ class PenggunaController extends Controller
             'ref_type' => 'nullable|in:sekolah,unit_usaha', 'ref_id' => 'nullable|required_with:ref_type|integer', 'password' => [$id ? 'nullable' : 'required', Password::min(10)->letters()->numbers()],
         ]);
         $role = Role::find($d['role_id']);
+        $this->lindungi($p, $role);
         $region = null;
         if ($role->scope === 'desa' && empty($d['village_id'])) {
             throw ValidationException::withMessages(['village_id' => 'Peran tingkat desa harus terikat pada satu desa.']);
@@ -103,7 +115,7 @@ class PenggunaController extends Controller
         }
         $id ?: $p->created_by = auth()->id();
         $p->save();
-        if ($id && ! $p->active) {
+        if ($id && (! $p->active || ! empty($d['password']))) {
             $p->tokens()->delete();
         }
         $this->audit->catat($id ? 'edit' : 'tambah', 'pengguna', $p->id, ['peran' => $role->key, 'aktif' => $p->active, 'sandi_diganti' => ! empty($d['password'])], $p->village_id);
@@ -111,11 +123,23 @@ class PenggunaController extends Controller
         return redirect()->route('sistem.pengguna')->with('sukses', 'Pengguna tersimpan.');
     }
 
+    /** Jalan keluar bila pengguna kehilangan ponsel dan kode cadangannya. Hanya superadmin, dan tercatat. */
+    public function resetMfa(int $id, \App\Services\MfaService $mfa)
+    {
+        abort_unless(auth()->user()->isSuperadmin(), 403);
+        $p = User::findOrFail($id);
+        $mfa->matikan($p);
+        $this->audit->catat('reset_mfa', 'pengguna', $p->id, null, $p->village_id);
+
+        return back()->with('sukses', 'Verifikasi dua langkah pengguna ini dimatikan.');
+    }
+
     public function hapus(int $id)
     {
         $this->izin('sistem.pengguna.hapus');
         abort_if($id === auth()->id(), 422, 'Tidak dapat menghapus akun sendiri.');
         $p = $this->kueri()->findOrFail($id);
+        $this->lindungi($p);
         $p->tokens()->delete();
         $p->delete();
         $this->audit->catat('hapus', 'pengguna', $id, null, $p->village_id);
