@@ -11,6 +11,7 @@ class Perangkat extends ModuleModel
     protected $casts = [
         'interval_detik' => 'integer',
         'aktif' => 'boolean',
+        'simulasi' => 'boolean',
         'terakhir_terlihat' => 'datetime',
         'lat' => 'float',
         'lng' => 'float',

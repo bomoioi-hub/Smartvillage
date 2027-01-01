@@ -77,3 +77,4 @@ b,strong,.fw-bold{font-weight:600!important}.progress{--bs-progress-bar-bg:var(-
 @media(min-width:768px){.jalur.empat{grid-template-columns:repeat(4,1fr)}}
 .penuhi{display:flex;flex-direction:column}.penuhi>.isi{flex:1;display:flex;flex-direction:column}.penuhi .grafik{flex:1 1 340px;height:auto;min-height:340px}
 @media(max-width:767px){.sampul{background-position:20% 100%}}
+.komando-penuh{background:var(--bs-body-bg);padding:1rem;overflow:auto}

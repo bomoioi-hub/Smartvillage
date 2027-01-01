@@ -29,6 +29,7 @@ use Modules\Governance\Models\StatistikPenduduk;
 use Modules\Infrastructure\Models\ProgresProyek;
 use Modules\Infrastructure\Models\Proyek;
 use Modules\Mbg\Models\Produksi;
+use Modules\Peringatan\Models\Insiden;
 use Modules\Posyandu\Models\Posyandu;
 use Modules\Umkm\Models\PenjualanUmkm;
 use Modules\Umkm\Models\ProdukUmkm;
@@ -57,7 +58,7 @@ class PortalController extends Controller
 
     public function beranda()
     {
-        return view('portal.beranda', ['angka' => $this->angka(), 'berita' => $this->berita()->limit(3)->get(), 'agenda' => Agenda::where('publik', true)->where('mulai', '>=', now()->startOfDay())->orderBy('mulai')->limit(4)->get(), 'produk' => $this->aktif('umkm') ? $this->produkUmkm()->orderByDesc('unggulan')->limit(4)->get() : collect()]);
+        return view('portal.beranda', ['siaga' => $this->aktif('peringatan') ? Insiden::where(['publik' => true, 'simulasi' => false])->where('status', '!=', 'selesai')->whereIn('tingkat', ['waspada', 'siaga', 'darurat'])->orderByDesc('mulai')->limit(3)->get() : collect(), 'angka' => $this->angka(), 'berita' => $this->berita()->limit(3)->get(), 'agenda' => Agenda::where('publik', true)->where('mulai', '>=', now()->startOfDay())->orderBy('mulai')->limit(4)->get(), 'produk' => $this->aktif('umkm') ? $this->produkUmkm()->orderByDesc('unggulan')->limit(4)->get() : collect()]);
     }
 
     private function berita(string $jenis = 'berita')
