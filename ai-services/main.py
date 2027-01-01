@@ -5,10 +5,12 @@ import hmac
 import os
 from typing import Any, Literal
 
+import models as m
+import numpy
+import pandas
+import sklearn
 from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
-
-import models as m
 
 app = FastAPI(title="Smart Village AI - Layanan Analitik", version="1.2.2")
 TOKEN = os.environ.get("AI_SERVICE_TOKEN", "")
@@ -31,13 +33,18 @@ class Tabel(BaseModel):
     target: str = ""
 
 
+class Teks(BaseModel):
+    latih: list[dict[str, str]] = Field(max_length=10000)
+    tanya: list[str] = Field(default_factory=list, max_length=200)
+
+
 class Keranjang(BaseModel):
     transaksi: list[list[str]] = Field(max_length=20000)
 
 
 @app.get("/sehat")
 def sehat() -> dict:
-    return {"status": "aktif", "token": bool(TOKEN)}
+    return {"status": "aktif", "token": bool(TOKEN), "versi": app.version, "pustaka": {"scikit-learn": sklearn.__version__, "numpy": numpy.__version__, "pandas": pandas.__version__}}
 
 
 @app.post("/ramal", dependencies=[Depends(sah)])
@@ -58,6 +65,11 @@ def anomali(d: Tabel) -> dict:
 @app.post("/klaster", dependencies=[Depends(sah)])
 def klaster(d: Tabel) -> dict:
     return m.klaster(d.baris, d.fitur)
+
+
+@app.post("/klasifikasi", dependencies=[Depends(sah)])
+def klasifikasi(d: Teks) -> dict:
+    return m.klasifikasi(d.latih, d.tanya)
 
 
 @app.post("/keranjang", dependencies=[Depends(sah)])

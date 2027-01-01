@@ -141,6 +141,7 @@ Route::middleware(['auth', 'aktif'])->group(function () {
         Route::get('backup', [BackupController::class, 'index'])->name('backup');
         Route::post('backup', [BackupController::class, 'buat'])->name('backup.buat');
         Route::post('backup/{backup}/verifikasi', [BackupController::class, 'verifikasi'])->name('backup.verifikasi');
+        Route::post('backup/{backup}/uji', [BackupController::class, 'uji'])->middleware('throttle:4,1')->name('backup.uji');
         Route::get('backup/{backup}/unduh', [BackupController::class, 'unduh'])->name('backup.unduh');
         Route::post('backup/{backup}/pulihkan', [BackupController::class, 'pulihkan'])->name('backup.pulihkan');
     });

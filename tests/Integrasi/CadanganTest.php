@@ -71,6 +71,18 @@ class CadanganTest extends TestCase
         $this->assertSame(2, $this->di('a', fn () => Petani::count()));
     }
 
+    public function test_uji_pulih_memakai_basis_data_sementara_dan_membersihkannya(): void
+    {
+        $this->di('a', fn () => Petani::factory()->count(2)->create());
+        $b = $this->s()->buat();
+        $this->di('a', fn () => Petani::factory()->create());
+        $h = $this->s()->ujiPulih($b);
+        $this->assertSame(['cadangan' => 2, 'kini' => 3], $h['operations']['petani']);
+        $this->assertSame($h['master']['villages']['kini'], $h['master']['villages']['cadangan']);
+        $this->assertSame([], DB::select("show databases like '%\\_pulih\\_%'"));
+        $this->assertSame(3, $this->di('a', fn () => Petani::count()));
+    }
+
     public function test_berkas_berubah_dan_sandi_salah_ditolak(): void
     {
         $b = $this->s()->buat();

@@ -10,8 +10,9 @@ import numpy as np
 import pandas as pd
 from sklearn.cluster import KMeans
 from sklearn.ensemble import IsolationForest, RandomForestRegressor
-from sklearn.linear_model import Ridge
-from sklearn.metrics import silhouette_score
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression, Ridge
+from sklearn.metrics import f1_score, silhouette_score
 from sklearn.model_selection import KFold, cross_val_predict
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -172,3 +173,47 @@ def keranjang(transaksi: list[list[str]]) -> dict:
             dua[p] = dua.get(p, 0) + 1
     out = [{"a": a, "b": b, "bersama": c, "lift": round(c * n / (satu[a] * satu[b]), 2)} for (a, b), c in dua.items() if c >= max(5, n * 0.01)]
     return {"status": "berhasil", "metode": "Analisis keranjang (lift)", "jumlah_data": n, "mae": None, "mape": None, "pasangan": sorted([o for o in out if o["lift"] > 1.1], key=lambda x: -x["lift"])[:15], "penjelasan": "Lift di atas 1 berarti dua produk lebih sering dibeli bersama daripada kebetulan."}
+
+
+def klasifikasi(latih: list[dict], tanya: list[str]) -> dict:
+    """Menyarankan kategori teks dari contoh yang sudah diberi label petugas.
+
+    `latih` harus berurutan menurut waktu. Seperlima terakhir dipakai sebagai data uji, sehingga nilainya
+    menggambarkan kemampuan menebak teks yang datang setelah model dilatih.
+    """
+    contoh = [(str(b.get("teks", "")).strip(), str(b.get("label", ""))) for b in latih]
+    contoh = [c for c in contoh if c[0] and c[1]]
+    jumlah = pd.Series([c[1] for c in contoh], dtype=object).value_counts()
+    sah = set(jumlah[jumlah >= 8].index)
+    contoh = [c for c in contoh if c[1] in sah]
+    if len(contoh) < 60 or len(sah) < 2:
+        return kurang(len(contoh), 60, "teks berlabel pada kategori yang memiliki sedikitnya 8 contoh")
+    batas = int(len(contoh) * 0.8)
+    awal, uji = contoh[:batas], contoh[batas:]
+    if len({c[1] for c in awal}) < 2:
+        return kurang(len({c[1] for c in awal}), 2, "kategori pada masa pelatihan")
+
+    def buat():
+        # Potongan huruf menangkap imbuhan dan salah ketik bahasa Indonesia tanpa kamus kata dasar.
+        return make_pipeline(TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True, max_features=30000), LogisticRegression(max_iter=1000, C=5.0, class_weight="balanced"))
+
+    model = buat().fit([c[0] for c in awal], [c[1] for c in awal])
+    nyata = [c[1] for c in uji]
+    duga = list(model.predict([c[0] for c in uji]))
+    umum = pd.Series([c[1] for c in awal]).mode()[0]
+    f1 = float(f1_score(nyata, duga, average="macro", zero_division=0))
+    dasar = float(f1_score(nyata, [umum] * len(nyata), average="macro", zero_division=0))
+    layak = f1 >= 0.5 and f1 > dasar
+    saran = []
+    if layak and tanya:
+        akhir = buat().fit([c[0] for c in contoh], [c[1] for c in contoh])
+        for p in akhir.predict_proba(tanya):
+            i = int(np.argmax(p))
+            # Peluang rendah dikembalikan sebagai "tidak yakin", bukan ditebak.
+            saran.append({"label": str(akhir.classes_[i]) if p[i] >= 0.45 else None, "peluang": round(float(p[i]), 3)})
+    return {
+        "status": "berhasil", "metode": "TF-IDF potongan huruf dan regresi logistik", "jumlah_data": len(contoh), "mae": None, "mape": None, "akurasi": round(float(np.mean([a == b for a, b in zip(nyata, duga)])), 3),
+        "f1_makro": round(f1, 3), "f1_pembanding": round(dasar, 3), "jumlah_uji": len(uji), "layak": layak, "saran": saran, "kategori": sorted(sah),
+        "penjelasan": f"Dilatih pada {len(awal)} teks terdahulu dan diuji pada {len(uji)} teks sesudahnya. " + ("Saran tetap perlu diperiksa petugas." if layak else "Hasil uji belum cukup baik, sehingga saran kategori tidak diberikan."),
+        "keandalan": "baik" if f1 >= 0.8 else "sedang" if layak else "rendah",
+    }

@@ -200,6 +200,65 @@ class BackupService
         $z->close();
     }
 
+    /**
+     * Memulihkan cadangan ke basis data sementara, membandingkan jumlah baris, lalu menghapusnya lagi.
+     * Basis data yang sedang dipakai tidak disentuh.
+     *
+     * @return array<string,array<string,array{cadangan:int,kini:?int}>>
+     */
+    public function ujiPulih(Backup $b): array
+    {
+        set_time_limit(0);
+        $this->verifikasi($b);
+        $z = new ZipArchive;
+        $z->open($this->path($b), ZipArchive::RDONLY);
+        $z->setPassword($this->sandi());
+        $akhir = '_pulih_'.bin2hex(random_bytes(3));
+        $nama = array_map(fn ($d) => $d.$akhir, $this->basis());
+        $hasil = [];
+        try {
+            foreach ($nama as $d) {
+                DB::statement("CREATE DATABASE `$d` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+            }
+            foreach ($this->basis() as $k => $db) {
+                $t = tempnam(sys_get_temp_dir(), 'staging');
+                try {
+                    $this->salin($z, "db/$k.sql", "$t.asli");
+                    $i = fopen("$t.asli", 'r');
+                    $o = fopen($t, 'w');
+                    // Kunci asing lintas basis data dialihkan ke salinan, supaya tidak menempel pada data yang sedang dipakai.
+                    while (($baris = fgets($i)) !== false) {
+                        fwrite($o, str_starts_with($baris, '  CONSTRAINT') ? str_replace("REFERENCES `{$this->basis()['master']}`.", "REFERENCES `{$nama['master']}`.", $baris) : $baris);
+                    }
+                    fclose($i);
+                    fclose($o);
+                    $h = fopen($t, 'r');
+                    $p = $this->opsi(fn ($c) => Process::timeout(3600)->input($h)->run([$this->bin('mysql'), "--defaults-extra-file=$c", '--init-command=SET FOREIGN_KEY_CHECKS=0', $nama[$k]]));
+                    fclose($h);
+                } finally {
+                    @unlink($t);
+                    @unlink("$t.asli");
+                }
+                if ($p->failed()) {
+                    throw new RuntimeException("Uji pemulihan $k gagal: ".mb_substr($p->errorOutput(), 0, 400));
+                }
+                $tabel = fn ($d) => array_column(DB::select('select table_name n from information_schema.tables where table_schema = ? and table_type = ? order by table_name', [$d, 'BASE TABLE']), 'n');
+                $kini = array_flip($tabel($db));
+                foreach ($tabel($nama[$k]) as $n) {
+                    $hasil[$k][$n] = ['cadangan' => (int) DB::selectOne("select count(*) n from `{$nama[$k]}`.`$n`")->n, 'kini' => isset($kini[$n]) ? (int) DB::selectOne("select count(*) n from `$db`.`$n`")->n : null];
+                }
+            }
+        } finally {
+            // Basis data operasional dihapus lebih dulu karena kunci asingnya menunjuk ke induk.
+            foreach (array_reverse($nama) as $d) {
+                DB::statement("DROP DATABASE IF EXISTS `$d`");
+            }
+            $z->close();
+        }
+
+        return $hasil;
+    }
+
     private function salin(ZipArchive $z, string $n, string $tujuan): void
     {
         $s = $z->getStream($n) ?: throw new RuntimeException("Isi $n tidak ada.");
