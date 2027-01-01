@@ -242,6 +242,17 @@
       m.on('click', e => { if (geo && m.pm?.globalDrawModeEnabled()) return; lat.value = e.latlng.lat.toFixed(7); lng.value = e.latlng.lng.toFixed(7); titik(e.latlng.lat, e.latlng.lng); });
       [lat, lng].forEach(i => i.addEventListener('change', () => { if (lat.value && lng.value) { titik(+lat.value, +lng.value); m.panTo([+lat.value, +lng.value]); } }));
     }
+    if (lat && navigator.geolocation) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm btn-outline-primary mt-2'; b.textContent = 'Pakai lokasi perangkat ini';
+      b.addEventListener('click', () => {
+        b.disabled = true;
+        navigator.geolocation.getCurrentPosition(p => {
+          b.disabled = false; lat.value = p.coords.latitude.toFixed(7); lng.value = p.coords.longitude.toFixed(7);
+          titik(+lat.value, +lng.value); m.setView([+lat.value, +lng.value], 17); b.textContent = 'Lokasi terisi, ketelitian sekitar ' + SV.angka(Math.round(p.coords.accuracy)) + ' m';
+        }, e => { b.disabled = false; SV.pesan('error', e.code === 1 ? 'Izin lokasi ditolak. Klik peta untuk mengisi titik.' : 'Lokasi tidak terbaca. Klik peta untuk mengisi titik.'); }, { enableHighAccuracy: true, timeout: 15000 });
+      });
+      el.after(b);
+    }
     if (geo && m.pm) {
       m.pm.setLang('id'); m.pm.addControls({ position: 'topleft', drawCircle: false, drawCircleMarker: false, drawText: false, cutPolygon: false, rotateMode: false, dragMode: false });
       let g;

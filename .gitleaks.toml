@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Nilai rekaan untuk pengujian dan pustaka pihak ketiga yang disertakan"
+paths = ['''^public/aset/vendor/''', '''^tests/''', '''^composer\.lock$''']
+regexes = ['''hanya-untuk-uji''', '''uji-lokal''']

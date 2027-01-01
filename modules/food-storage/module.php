@@ -11,7 +11,7 @@ return ['key' => 'food-storage', 'nama' => 'Lumbung Pangan', 'ikon' => 'building
     'batas_stok' => ['label' => 'Batas Stok', 'ikon' => 'sliders', 'judul' => 'id', 'fields' => [
         'gudang_id' => 'fk:food-storage.gudang|Gudang|!*?', 'komoditas_id' => 'fk:referensi.komoditas|Komoditas|!*?', 'stok_minimum' => 'qty|Stok minimum|!*', 'stok_maksimum' => 'qty|Stok maksimum|*', 'hari_peringatan' => 'int|Peringatan kedaluwarsa (hari)|!*|14',
     ]],
-    'batch_stok' => ['label' => 'Batch Stok', 'ikon' => 'upc', 'judul' => 'nomor_batch', 'tanggal' => 'tanggal_masuk', 'sistem' => true, 'fields' => [
+    'batch_stok' => ['label' => 'Batch Stok', 'ikon' => 'upc', 'judul' => 'nomor_batch', 'tanggal' => 'tanggal_masuk', 'sistem' => true, 'aksi' => 'batch_stok', 'fields' => [
         'nomor_batch' => 'str|Nomor batch|!*u', 'gudang_id' => 'fk:food-storage.gudang|Gudang|!*?', 'komoditas_id' => 'fk:referensi.komoditas|Komoditas|!*?', 'mitra_id' => 'fk:food-storage.mitra_lumbung|Pemasok|*', 'panen_id' => 'fk:farming.panen|Asal panen|', 'tanggal_masuk' => 'date|Tanggal masuk|!*', 'kedaluwarsa' => 'date|Kedaluwarsa|*', 'mutu' => 'enum:A,B,C|Mutu|!*', 'jumlah_awal' => 'qty|Jumlah awal|!*', 'sisa' => 'qty|Sisa|!*', 'harga_beli' => 'money|Harga beli|!*|0',
     ]],
     'mutasi_stok' => ['label' => 'Kartu Stok', 'ikon' => 'card-list', 'judul' => 'nomor', 'tanggal' => 'tanggal', 'sistem' => true, 'fields' => [

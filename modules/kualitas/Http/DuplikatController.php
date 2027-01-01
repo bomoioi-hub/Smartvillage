@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Services\AuditService;
 use App\Support\Tenancy;
 use Illuminate\Http\Request;
-use Modules\Kependudukan\Models\Penduduk;
 use Modules\Kualitas\Models\DugaanDuplikat;
 use Modules\Kualitas\Models\KasusData;
 use Modules\Kualitas\Services\KasusService;

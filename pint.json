@@ -1,0 +1,9 @@
+{
+    "preset": "empty",
+    "rules": {
+        "encoding": true, "full_opening_tag": true, "no_unused_imports": true, "no_trailing_whitespace": true, "no_whitespace_in_blank_line": true,
+        "single_blank_line_at_eof": true, "line_ending": true, "indentation_type": true, "constant_case": true, "lowercase_keywords": true,
+        "array_syntax": {"syntax": "short"}, "no_closing_tag": true, "elseif": true, "no_short_bool_cast": true, "no_empty_statement": true, "trim_array_spaces": true
+    },
+    "exclude": ["vendor", "storage", "bootstrap/cache", "public/aset/vendor"]
+}

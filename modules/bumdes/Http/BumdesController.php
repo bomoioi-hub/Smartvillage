@@ -13,7 +13,6 @@ use Modules\Bumdes\Models\Bumdes;
 use Modules\Bumdes\Models\JurnalDetail;
 use Modules\Bumdes\Models\MitraBumdes;
 use Modules\Bumdes\Models\Produk;
-use Modules\Bumdes\Models\UnitUsaha;
 use Modules\Bumdes\Models\UtangPiutang;
 use Modules\Bumdes\Services\JurnalService;
 use Modules\Bumdes\Services\PersediaanService;

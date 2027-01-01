@@ -69,6 +69,15 @@ class WilayahTest extends TestCase
         $this->assertSame([38, 7285, 75252, 8496, 14, 91599], [$j['provinsi'], $j['kecamatan'], $j['desa'], $j['kelurahan'], $j['desa_adat'], count($n)]);
     }
 
+    public function test_tiga_kode_wilayah_disimpan_terpisah_dengan_riwayat(): void
+    {
+        $this->masuk('superadmin', 'nasional');
+        $w = $this->desa('a')->region;
+        $this->put(route('sistem.wilayah.ubah', $w->id), ['name' => $w->name, 'bps_code' => '9901010001', 'kemendesa_code' => '99.77'])->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame([$w->code, '9901010001', '99.77'], array_values($w->fresh()->only(['code', 'bps_code', 'kemendesa_code'])));
+        $this->assertSame(['kode_bps', 'kode_kemendesa'], \App\Models\RegionChange::where('region_id', $w->id)->orderBy('id')->pluck('jenis')->all());
+    }
+
     public function test_impor_hanya_untuk_administrator_nasional(): void
     {
         $this->masuk('admin_kabupaten', '99.01');

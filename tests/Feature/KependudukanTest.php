@@ -69,6 +69,18 @@ class KependudukanTest extends TestCase
         $this->get('/laporan/kependudukan/penduduk?format=csv')->assertOk();
     }
 
+    public function test_pencarian_nik_lengkap_hanya_di_desa_sendiri(): void
+    {
+        $nik = '9901010101900001';
+        $a = $this->di('a', fn () => Penduduk::factory()->create(['nik' => $nik]));
+        $this->di('b', fn () => Penduduk::factory()->create(['nik' => $nik]));
+        $this->di('a', fn () => Penduduk::factory()->create(['nik' => '9901010101900002']));
+        $this->masuk('operator_desa', 'a');
+        $h = $this->getJson('/modul/kependudukan/penduduk/data?cari=9901%200101%200190%200001')->assertOk()->assertJsonPath('recordsFiltered', 1)->json();
+        $this->assertStringContainsString("/penduduk/{$a->id}", json_encode($h['data'], JSON_UNESCAPED_SLASHES));
+        $this->getJson('/modul/kependudukan/penduduk/data?cari=99010101')->assertOk()->assertJsonPath('recordsFiltered', 0);
+    }
+
     public function test_formulir_bertahap_menyimpan_dan_kepala_wilayah_tidak_melihat_perorangan(): void
     {
         $this->masuk('operator_desa');

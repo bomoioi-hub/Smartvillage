@@ -13,7 +13,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 
 class WilayahController extends Controller
 {
@@ -61,8 +60,13 @@ class WilayahController extends Controller
     {
         $this->izin('sistem.wilayah.edit');
         abort_unless($this->boleh($region), 403);
-        $d = $r->validate(['name' => 'required|string|max:120']);
+        $d = $r->validate(['name' => 'required|string|max:120', 'bps_code' => 'nullable|regex:/^\d{2,16}$/', 'kemendesa_code' => 'nullable|regex:/^[0-9.]{2,20}$/']);
         $lama = $region->name;
+        foreach (['bps_code' => 'kode_bps', 'kemendesa_code' => 'kode_kemendesa'] as $k => $jenis) {
+            if (array_key_exists($k, $d) && (string) $d[$k] !== (string) $region->$k) {
+                \App\Models\RegionChange::create(['region_id' => $region->id, 'jenis' => $jenis, 'dari' => $region->$k, 'ke' => $d[$k], 'dasar' => 'Diubah manual pada menu Wilayah', 'tanggal' => now()->toDateString(), 'user_id' => auth()->id()]);
+            }
+        }
         $region->update($d);
         if ($lama !== $region->name) {
             \App\Models\RegionChange::create(['region_id' => $region->id, 'jenis' => 'ganti_nama', 'dari' => $lama, 'ke' => $region->name, 'dasar' => 'Diubah manual pada menu Wilayah', 'tanggal' => now()->toDateString(), 'user_id' => auth()->id()]);
@@ -70,7 +74,7 @@ class WilayahController extends Controller
         $region->village?->update(['name' => $d['name']]);
         $this->audit->catat('edit', 'wilayah', $region->id, $d);
 
-        return back()->with('sukses', 'Nama wilayah diperbarui.');
+        return back()->with('sukses', 'Data wilayah diperbarui.');
     }
 
     public function hapus(Region $region)

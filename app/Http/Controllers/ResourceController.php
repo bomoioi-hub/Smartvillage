@@ -41,8 +41,9 @@ class ResourceController extends Controller
         $r = $this->buka($modul, $res, 'lihat');
         $q = $this->rq->for($r);
         $total = (clone $q)->count();
+        $polos = $q->toRawSql();
         $this->rq->filter($q, $r, $req);
-        $jumlah = (clone $q)->count();
+        $jumlah = $q->toRawSql() === $polos ? $total : (clone $q)->count();
         $kolom = array_values(array_filter($r->listFields(), fn ($f) => ! $f->is('image', 'geo', 'video', 'file')));
         $lintas = $r->tenant() && ! $this->tenancy->activeId();
         $i = (int) $req->input('order.0.column', -1) - ($lintas ? 1 : 0);

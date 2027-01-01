@@ -21,6 +21,8 @@ class Perangkat extends ModuleModel
 
     public function daftarAmbangSensor() { return $this->hasMany(\Modules\Iot\Models\AmbangSensor::class, 'perangkat_id'); }
 
+    public function daftarPemeliharaanPerangkat() { return $this->hasMany(\Modules\Iot\Models\PemeliharaanPerangkat::class, 'perangkat_id'); }
+
     public function daftarDataSensor() { return $this->hasMany(\Modules\Iot\Models\DataSensor::class, 'perangkat_id'); }
 
     public function daftarSensorHarian() { return $this->hasMany(\Modules\Iot\Models\SensorHarian::class, 'perangkat_id'); }

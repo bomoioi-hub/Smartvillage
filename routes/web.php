@@ -52,6 +52,7 @@ Route::prefix('desa/{slug}')->middleware('portal')->group(function () {
     Route::post('pesan/{jenis}/{id}', [P::class, 'pesan'])->whereIn('jenis', ['bumdes', 'umkm'])->whereNumber('id')->middleware('throttle:publik')->name('portal.pesan');
     Route::post('pengaduan', [P::class, 'adukan'])->middleware('throttle:publik')->name('portal.adukan');
     Route::post('lacak', [P::class, 'lacak'])->middleware('throttle:publik')->name('portal.lacak');
+    Route::get('telusur/{kode}', [P::class, 'telusur'])->where('kode', '[0-9]+-[a-f0-9]{12}')->name('portal.telusur');
     Route::get('surat/periksa/{token}', [P::class, 'periksaSurat'])->where('token', '[A-Za-z0-9]{32}')->middleware('throttle:publik')->name('portal.surat.periksa');
     Route::post('surat/lacak', [P::class, 'lacakSurat'])->middleware('throttle:publik')->name('portal.surat.lacak');
     Route::get('surat/{jenis?}', [P::class, 'surat'])->whereNumber('jenis')->name('portal.surat');

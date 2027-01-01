@@ -6,7 +6,7 @@
 <div class="row g-3"><div class="col-lg-6"><div class="panel"><header><h2>Identitas wilayah</h2><x-lencana :nilai="$w->active" :teks="$w->active ? 'Aktif' : 'Tidak aktif'" /></header><div class="isi"><dl class="rincian">
 <dt>Kode Kemendagri</dt><dd class="font-monospace">{{ $w->code }}</dd>
 @foreach (['Kode provinsi', 'Kode kabupaten atau kota', 'Kode kecamatan', 'Kode desa atau kelurahan'] as $i => $l)@isset ($k[$i])<dt>{{ $l }}</dt><dd class="font-monospace">{{ implode('.', array_slice($k, 0, $i + 1)) }}</dd>@endisset @endforeach
-<dt>Kode BPS</dt><dd class="font-monospace">{{ $w->bps_code ?? 'Belum tersedia' }}</dd><dt>ID internal Smart Village AI</dt><dd>{{ $w->id }}</dd>
+<dt>Kode BPS</dt><dd class="font-monospace">{{ $w->bps_code ?? 'Belum tersedia' }}</dd><dt>Kode Kemendesa</dt><dd class="font-monospace">{{ $w->kemendesa_code ?? 'Belum tersedia' }}</dd><dt>ID internal Smart Village AI</dt><dd>{{ $w->id }}</dd>
 <dt>Referensi</dt><dd>{{ $w->version?->regulasi ?? 'Tidak tercantum pada referensi yang diterapkan' }}</dd>
 <dt>Desa terdaftar</dt><dd>@if ($w->village){{ $w->village->name }}@else Belum terdaftar @endif</dd>
 @foreach ($anak as $j => $n)<dt>Jumlah {{ Str::lower(App\Models\Region::JENIS[$j] ?? $j) }}</dt><dd><a href="{{ route('wilayah.index', ['induk' => $w->id, 'jenis' => $j]) }}">{{ App\Support\Format::angka($n, 0) }}</a></dd>@endforeach

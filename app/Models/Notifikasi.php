@@ -8,7 +8,7 @@ class Notifikasi extends Model
 {
     protected $table = 'notifikasi';
     protected $guarded = ['id'];
-    
+
     protected $casts = ['dibaca_pada' => 'datetime'];
 
     public function village() { return $this->belongsTo(Village::class); }

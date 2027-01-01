@@ -6,6 +6,8 @@ use App\Models\Village;
 use App\Modules\ModuleManager;
 use App\Support\Format;
 use Illuminate\Http\Request;
+use Modules\FoodStorage\Models\BatchStok;
+use Modules\FoodStorage\Services\StokService;
 use Illuminate\Support\Facades\Storage;
 use Modules\Administrasi\Models\JenisSurat;
 use Modules\Administrasi\Services\SuratService;
@@ -238,6 +240,17 @@ class PortalController extends Controller
         }
 
         return view('portal.surat-status', ['s' => $m, 'riwayat' => $m->daftarRiwayatSurat()->orderBy('id')->get()]);
+    }
+
+    /** Asal pangan dari kode QR pada kemasan. Nama petani dan harga tidak ditampilkan. */
+    public function telusur(string $slug, string $kode)
+    {
+        abort_unless($this->aktif('food-storage'), 404);
+        [$id] = explode('-', $kode);
+        $b = BatchStok::with(['komoditas', 'gudang', 'panen.tanam'])->findOrFail((int) $id);
+        abort_unless(hash_equals(StokService::kodeTelusur($b), $kode), 404);
+
+        return response()->view('portal.telusur', ['b' => $b])->header('X-Robots-Tag', 'noindex');
     }
 
     public function periksaSurat(string $slug, string $token, SuratService $s)

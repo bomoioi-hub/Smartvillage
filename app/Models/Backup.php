@@ -8,7 +8,7 @@ class Backup extends Model
 {
     protected $table = 'backup';
     protected $guarded = ['id'];
-    
+
     protected $casts = ['diverifikasi_pada' => 'datetime'];
 
     public function village() { return $this->belongsTo(Village::class); }

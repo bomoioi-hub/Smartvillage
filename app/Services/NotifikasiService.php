@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Notifikasi;
 use App\Models\User;
-use App\Models\Village;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;

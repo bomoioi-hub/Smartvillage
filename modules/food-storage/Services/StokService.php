@@ -12,6 +12,9 @@ use Modules\Referensi\Models\Komoditas;
 /** Seluruh perubahan stok lumbung lewat kelas ini, sehingga batch dan kartu stok selalu cocok. */
 class StokService
 {
+    /** Kode pada label batch. Bagian kedua mencegah orang menebak batch lain dari nomornya. */
+    public static function kodeTelusur(BatchStok $b): string { return $b->id.'-'.substr(hash_hmac('sha256', "batch:{$b->village_id}:{$b->id}", (string) config('app.key')), 0, 12); }
+
     public function terima(array $d): BatchStok
     {
         return $this->trx(function () use ($d) {

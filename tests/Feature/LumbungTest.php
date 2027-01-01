@@ -33,6 +33,16 @@ class LumbungTest extends TestCase
         $this->assertEquals([0, 80], [$lama->fresh()->sisa, $baru->fresh()->sisa]);
     }
 
+    public function test_kode_telusur_menampilkan_asal_tanpa_nama_petani(): void
+    {
+        $b = $this->terima('BRS', 10, 2, 30);
+        $url = '/desa/'.$b->village->slug.'/telusur/';
+        auth()->logout();
+        $this->get($url.StokService::kodeTelusur($b))->assertOk()->assertSee($b->nomor_batch)->assertDontSee('Rp');
+        $this->get($url.$b->id.'-000000000000')->assertNotFound();
+        $this->get('/desa/'.\App\Models\Village::where('id', '<>', $b->village_id)->value('slug').'/telusur/'.StokService::kodeTelusur($b))->assertNotFound();
+    }
+
     public function test_fefo_mengambil_yang_lebih_dulu_kedaluwarsa(): void
     {
         [$a, $b] = [$this->terima('TLR', 50, 5, 20), $this->terima('TLR', 50, 1, 4)];
