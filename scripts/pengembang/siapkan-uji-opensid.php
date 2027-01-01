@@ -97,7 +97,7 @@ foreach (['4' => 900, '4.2' => 900, '4.2.1' => 900, '4.2.1.01' => 900] as $u => 
 }
 $sandi = getenv('OPENSID_UJI_SANDI') ?: exit("Isi OPENSID_UJI_SANDI.\n");
 foreach (['uji_baca' => 'select', 'uji_tulis' => 'select, insert, update'] as $u => $hak) {
-    foreach (['localhost', '127.0.0.1'] as $h) {
+    foreach (explode(',', getenv('OPENSID_UJI_ASAL') ?: 'localhost,127.0.0.1') as $h) {
         // MySQL tidak mengenal "create or replace user" milik MariaDB.
         DB::statement("drop user if exists '$u'@'$h'");
         DB::statement("create user '$u'@'$h' identified by ".DB::getPdo()->quote($sandi));

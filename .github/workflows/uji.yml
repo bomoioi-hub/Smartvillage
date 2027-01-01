@@ -57,6 +57,8 @@ jobs:
       OPENSID_UJI_ADMIN: root
       OPENSID_UJI_ADMIN_SANDI: hanya-untuk-uji
       OPENSID_UJI_SANDI: hanya-untuk-uji
+      # MySQL berjalan dalam kontainer, sehingga aplikasi tampak datang dari alamat jaringan Docker.
+      OPENSID_UJI_ASAL: '%'
       AI_UJI_URL: http://127.0.0.1:8199
       AI_UJI_TOKEN: uji-lokal
     steps:
