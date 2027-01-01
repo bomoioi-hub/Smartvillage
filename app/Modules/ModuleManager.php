@@ -86,6 +86,20 @@ class ModuleManager
         return (bool) ($villageId ? ($this->status['desa'][$villageId][$key] ?? true) : true);
     }
 
+    /** Data jenis ini dapat dipulihkan oleh pengguna sekarang setelah dihapus. */
+    public function pulih(Resource $r): bool { return ! $r->hidden() && ! $r->readonly() && ! $r->light() && $r->can('hapus') && $this->enabled($r->module); }
+
+    public function bisaMemulihkan(): bool
+    {
+        foreach ($this->resources() as $r) {
+            if ($this->pulih($r)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function forget(): void { $this->status = null; }
 
     /** Seluruh nama izin yang dikenal sistem. */

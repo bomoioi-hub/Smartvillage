@@ -16,7 +16,7 @@ class SampahController extends Controller
 {
     public function __construct(private ModuleManager $mm, private ResourceQuery $rq, private Tenancy $t) {}
 
-    private function boleh(Resource $r): bool { return ! $r->hidden() && ! $r->readonly() && ! $r->light() && $r->can('hapus') && $this->mm->enabled($r->module); }
+    private function boleh(Resource $r): bool { return $this->mm->pulih($r); }
 
     public function index(Request $q)
     {

@@ -68,6 +68,7 @@ class CetakSurat
                 $b->addText($x['teks'], [], ['alignment' => 'both', 'spaceAfter' => 160, 'indentation' => ['firstLine' => 560]]);
             }
         }
+        $s->berlaku_sampai && $b->addText('Surat ini berlaku sampai '.\App\Support\Format::tanggal($s->berlaku_sampai).'.', [], ['alignment' => 'both', 'spaceAfter' => 160, 'indentation' => ['firstLine' => 560]]);
         $r = $b->addTable()->addRow();
         $kiri = $r->addCell(4600);
         $tmp = null;

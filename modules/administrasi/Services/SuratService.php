@@ -163,7 +163,7 @@ class SuratService
             $baris[] = trim($b) === '[[data_diri]]'
                 ? ['tabel' => ['Nama' => $n['nama'], 'NIK' => $n['nik'], 'Tempat, tanggal lahir' => $n['tempat_lahir'].', '.$n['tanggal_lahir'], 'Jenis kelamin' => $n['jenis_kelamin'], 'Agama' => $n['agama'], 'Status perkawinan' => $n['status_perkawinan'], 'Pekerjaan' => $n['pekerjaan'], 'Kewarganegaraan' => $n['kewarganegaraan'], 'Alamat' => $n['alamat']]]
                 // Satu kali penggantian: isi pemohon yang memuat [[...]] tidak ikut diurai.
-                : ['teks' => preg_replace_callback('/\[\[([a-z0-9_]+)\]\]/', fn ($m) => $n[$m[1]] ?? "[{$m[1]} tidak dikenal]", $b)];
+                : ['teks' => str_replace('Kepala Desa Desa ', 'Kepala Desa ', preg_replace_callback('/\[\[([a-z0-9_]+)\]\]/', fn ($m) => $n[$m[1]] ?? "[{$m[1]} tidak dikenal]", $b))];
         }
 
         return ['judul' => $j->judul_cetak, 'baris' => $baris, 'penandatangan' => $ttd?->nama ?? '-', 'jabatan' => $ttd?->jabatan ?? 'Kepala Desa', 'nip' => $ttd?->nip, 'tanggal' => $n['tanggal'], 'desa' => $v->name, 'kecamatan' => $n['kecamatan'], 'kabupaten' => $n['kabupaten']];

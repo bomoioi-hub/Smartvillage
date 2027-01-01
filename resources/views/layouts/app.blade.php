@@ -28,7 +28,7 @@
         @endforeach
         <a href="{{ route('laporan.index') }}" @class(['aktif' => request()->is('laporan*')])><i class="bi bi-file-earmark-bar-graph"></i>Laporan</a>
         @php($sis = array_filter(['sistem.wilayah' => ['Wilayah', 'sistem.wilayah.lihat'], 'sistem.desa' => ['Identitas desa', 'sistem.wilayah.lihat'], 'sistem.pengguna' => ['Pengguna', 'sistem.pengguna.lihat'], 'sistem.peran' => ['Peran dan izin', 'sistem.peran.lihat'], 'opensid.index' => ['Integrasi OpenSID', 'sistem.opensid.lihat'], 'sistem.modul' => ['Modul', 'sistem.modul.lihat'], 'sistem.inisiator' => ['Profil inisiator', 'sistem.pengaturan.edit'], 'sistem.pengaturan' => ['Pengaturan', 'sistem.pengaturan.lihat'], 'sistem.api' => ['API dan webhook', 'sistem.api.lihat'], 'sistem.backup' => ['Cadangan', 'sistem.backup.lihat'], 'sistem.audit' => ['Audit log', 'sistem.audit.lihat']], fn ($x) => $u->punyaIzin($x[1])))
-        <a href="{{ route('sistem.sampah') }}" @class(['aktif' => request()->routeIs('sistem.sampah')])><i class="bi bi-trash"></i>Data terhapus</a>
+        @if (app(App\Modules\ModuleManager::class)->bisaMemulihkan())<a href="{{ route('sistem.sampah') }}" @class(['aktif' => request()->routeIs('sistem.sampah')])><i class="bi bi-trash"></i>Data terhapus</a>@endif
         @if ($sis)
         <details @if(request()->is('sistem/*')) open @endif>
             <summary><i class="bi bi-gear"></i>Sistem</summary>
