@@ -43,6 +43,10 @@ Route::prefix('desa/{slug}')->middleware('portal')->group(function () {
     Route::post('pesan/{jenis}/{id}', [P::class, 'pesan'])->whereIn('jenis', ['bumdes', 'umkm'])->whereNumber('id')->middleware('throttle:publik')->name('portal.pesan');
     Route::post('pengaduan', [P::class, 'adukan'])->middleware('throttle:publik')->name('portal.adukan');
     Route::post('lacak', [P::class, 'lacak'])->middleware('throttle:publik')->name('portal.lacak');
+    Route::get('surat/periksa/{token}', [P::class, 'periksaSurat'])->where('token', '[A-Za-z0-9]{32}')->middleware('throttle:publik')->name('portal.surat.periksa');
+    Route::post('surat/lacak', [P::class, 'lacakSurat'])->middleware('throttle:publik')->name('portal.surat.lacak');
+    Route::get('surat/{jenis?}', [P::class, 'surat'])->whereNumber('jenis')->name('portal.surat');
+    Route::post('surat/{jenis}', [P::class, 'ajukanSurat'])->whereNumber('jenis')->middleware('throttle:publik')->name('portal.surat.ajukan');
     Route::post('tanya', [P::class, 'tanya'])->middleware('throttle:publik')->name('portal.tanya');
     Route::get('{hal}', [P::class, 'halaman'])->whereIn('hal', ['profil', 'berita', 'agenda', 'galeri', 'layanan', 'statistik', 'transparansi', 'pasar', 'peta', 'pengaduan', 'tanya'])->name('portal.halaman');
 });

@@ -1,0 +1,5 @@
+<div class="col-12"><label class="form-label wajib" for="kp">Keperluan</label><input class="form-control @error('keperluan') is-invalid @enderror" id="kp" name="keperluan" maxlength="190" value="{{ old('keperluan') }}" required>@error('keperluan')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+@foreach ($isian as $k => $f)<div class="{{ $f['tipe'] === 'panjang' ? 'col-12' : 'col-md-6' }}"><label class="form-label {{ $f['wajib'] ? 'wajib' : '' }}" for="i-{{ $k }}">{{ $f['label'] }}</label>
+@if ($f['tipe'] === 'panjang')<textarea class="form-control @error("isian.$k") is-invalid @enderror" id="i-{{ $k }}" name="isian[{{ $k }}]" rows="3" maxlength="3000" @required($f['wajib'])>{{ old("isian.$k") }}</textarea>
+@else<input class="form-control @error("isian.$k") is-invalid @enderror" id="i-{{ $k }}" name="isian[{{ $k }}]" type="{{ ['tanggal' => 'date', 'angka' => 'number'][$f['tipe']] ?? 'text' }}" @if ($f['tipe'] === 'angka') min="0" step="any" @endif value="{{ old("isian.$k") }}" @required($f['wajib'])>@endif
+@error("isian.$k")<div class="invalid-feedback">{{ $message }}</div>@enderror</div>@endforeach

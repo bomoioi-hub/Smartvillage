@@ -16,7 +16,7 @@ class Scaffold extends Command
     {
         $urut = 0;
         // Urutan mengikuti ketergantungan foreign key antarmodul.
-        $order = ['referensi', 'governance', 'farming', 'food-security', 'food-storage', 'bumdes', 'pos', 'posyandu', 'health', 'education', 'mbg', 'umkm', 'gis', 'infrastructure', 'complaints', 'iot', 'ai', 'opensid', 'kependudukan', 'kualitas', 'sdgs', 'indeks', 'peringkat', 'perencanaan', 'integrasi'];
+        $order = ['referensi', 'governance', 'farming', 'food-security', 'food-storage', 'bumdes', 'pos', 'posyandu', 'health', 'education', 'mbg', 'umkm', 'gis', 'infrastructure', 'complaints', 'iot', 'ai', 'opensid', 'kependudukan', 'kualitas', 'sdgs', 'indeks', 'peringkat', 'perencanaan', 'integrasi', 'administrasi', 'hukum', 'peringatan'];
         $keys = array_values(array_unique(array_merge($order, array_keys($mm->all()))));
         foreach ($keys as $mod) {
             $urut++;
@@ -67,7 +67,7 @@ class Scaffold extends Command
                 continue;
             }
             $c = match ($f->type) {
-                'str' => "string('$n', 190)", 'hash' => "string('$n', 64)", 'enc', 'text' => "text('$n')", 'int' => "integer('$n')",
+                'str' => "string('$n', 190)", 'hash' => "string('$n', 64)", 'enc', 'text' => "text('$n')", 'rahasia' => "longText('$n')", 'int' => "integer('$n')",
                 'dec' => "decimal('$n', 14, 2)", 'dec4' => "decimal('$n', 14, 4)", 'qty' => "decimal('$n', 16, 3)", 'money' => "decimal('$n', 18, 2)",
                 'date' => "date('$n')", 'datetime' => "dateTime('$n')", 'time' => "time('$n')", 'bool' => "boolean('$n')",
                 'enum' => "enum('$n', ['".implode("', '", $f->options)."'])", 'lat', 'lng' => "decimal('$n', 10, 7)",
@@ -105,7 +105,7 @@ class Scaffold extends Command
         $casts = $rel = '';
         foreach ($r->fields as $n => $f) {
             $c = match ($f->type) {
-                'date' => 'date:Y-m-d', 'datetime' => 'datetime', 'bool' => 'boolean', 'enc' => 'encrypted', 'json' => 'array', 'int' => 'integer',
+                'date' => 'date:Y-m-d', 'datetime' => 'datetime', 'bool' => 'boolean', 'enc' => 'encrypted', 'rahasia' => 'encrypted:array', 'json' => 'array', 'int' => 'integer',
                 'dec', 'dec4', 'qty', 'money', 'lat', 'lng' => 'float', default => null,
             };
             if ($c) {

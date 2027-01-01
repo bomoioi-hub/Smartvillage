@@ -50,7 +50,8 @@ class Field
 
     public function is(string ...$types): bool
     {
-        return in_array($this->type, $types, true);
+        // Tipe "rahasia" (larik terenkripsi) diperlakukan seperti sidik: tidak tampil, tidak diekspor, tidak diaudit.
+        return in_array($this->type, $types, true) || ($this->type === 'rahasia' && in_array('hash', $types, true));
     }
 
     /** Kolom rahasia tidak pernah ikut laporan, ekspor, atau audit. */

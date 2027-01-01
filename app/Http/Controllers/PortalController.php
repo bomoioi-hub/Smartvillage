@@ -7,6 +7,8 @@ use App\Modules\ModuleManager;
 use App\Support\Format;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Modules\Administrasi\Models\JenisSurat;
+use Modules\Administrasi\Services\SuratService;
 use Modules\Ai\Services\AsistenService;
 use Modules\Bumdes\Models\Bumdes;
 use Modules\Bumdes\Models\Produk;
@@ -88,7 +90,7 @@ class PortalController extends Controller
             'berita' => view('portal.berita', ['daftar' => $this->berita()->paginate(9)]),
             'agenda' => view('portal.agenda', ['depan' => Agenda::where('publik', true)->where('mulai', '>=', now()->startOfDay())->orderBy('mulai')->get(), 'lalu' => Agenda::where('publik', true)->where('mulai', '<', now()->startOfDay())->orderByDesc('mulai')->limit(20)->get()]),
             'galeri' => view('portal.galeri', ['daftar' => Galeri::latest('id')->paginate(24)]),
-            'layanan' => view('portal.layanan', ['dokumen' => DokumenPublik::where('akses', 'publik')->orderBy('jenis')->orderBy('judul')->get()]),
+            'layanan' => view('portal.layanan', ['suratDaring' => $this->aktif('administrasi') && JenisSurat::where(['aktif' => true, 'portal' => true])->exists(), 'dokumen' => DokumenPublik::where('akses', 'publik')->orderBy('jenis')->orderBy('judul')->get()]),
             'statistik' => view('portal.statistik', ['angka' => $this->angka(), 'kelompok' => $this->kelompok(), 'per' => StatistikPenduduk::max('per_tanggal')]),
             'transparansi' => $this->transparansi(),
             'pasar' => view('portal.pasar', ['umkm' => $this->aktif('umkm') ? $this->produkUmkm()->orderByDesc('unggulan')->orderBy('nama')->get() : collect(), 'bumdes' => $this->aktif('bumdes') ? Produk::with('unitUsaha')->where('tampil_katalog', true)->orderBy('nama')->get() : collect(), 'profil' => $this->aktif('bumdes') ? Bumdes::first() : null]),
@@ -201,6 +203,49 @@ class PortalController extends Controller
         }
 
         return view('portal.lacak', ['p' => $p, 'kode' => $d['kode'], 'riwayat' => $p->daftarRiwayatPengaduan()->where('publik', true)->orderBy('id')->get()]);
+    }
+
+    public function surat(string $slug, ?int $jenis = null)
+    {
+        abort_unless($this->aktif('administrasi'), 404);
+        $q = JenisSurat::where(['aktif' => true, 'portal' => true]);
+        if ($jenis) {
+            return view('portal.surat', ['j' => $j = $q->findOrFail($jenis), 'isian' => SuratService::isian($j)]);
+        }
+
+        return view('portal.surat', ['jenis' => $q->orderBy('nama')->get()]);
+    }
+
+    public function ajukanSurat(Request $r, string $slug, int $jenis, SuratService $s)
+    {
+        abort_unless($this->aktif('administrasi'), 404);
+        $j = JenisSurat::where(['aktif' => true, 'portal' => true])->findOrFail($jenis);
+        $d = $r->validate(['pemohon' => 'required|string|min:3|max:120', 'nik' => 'required|digits:16', 'kontak' => 'required|string|min:5|max:120', 'keperluan' => 'required|string|max:190', 'setuju' => 'accepted', 'situs' => 'nullable|size:0'] + SuratService::aturan($j), ['setuju.accepted' => 'Pernyataan persetujuan wajib dicentang.'], collect(SuratService::isian($j))->mapWithKeys(fn ($f, $k) => ["isian.$k" => $f['label']])->all());
+        // Nilai dari formulir publik tidak pernah menentukan penduduk mana yang dituju.
+        unset($d['penduduk_id'], $d['situs'], $d['setuju']);
+        [$m, $kode] = $s->ajukan($j, $d, 'portal');
+
+        return redirect()->route('portal.surat', $slug)->with('permohonan', ['nomor' => $m->nomor_permohonan, 'kode' => $kode]);
+    }
+
+    public function lacakSurat(Request $r, string $slug, SuratService $s)
+    {
+        abort_unless($this->aktif('administrasi'), 404);
+        $d = $r->validate(['nomor' => 'required|string|max:40', 'kode' => 'required|string|max:20']);
+        if (! $m = $s->lacak($d['nomor'], $d['kode'])) {
+            return back()->withErrors(['nomor' => 'Nomor permohonan atau kode lacak tidak cocok.'])->withInput($r->only('nomor'));
+        }
+
+        return view('portal.surat-status', ['s' => $m, 'riwayat' => $m->daftarRiwayatSurat()->orderBy('id')->get()]);
+    }
+
+    public function periksaSurat(string $slug, string $token, SuratService $s)
+    {
+        $h = $s->periksa($token);
+        // Cukup untuk dicocokkan dengan surat yang dipegang, tanpa membuka nama lengkap.
+        $nama = $h ? implode(' ', array_map(fn ($k) => mb_substr($k, 0, 1).str_repeat('•', max(1, mb_strlen($k) - 1)), preg_split('/\s+/u', trim($h['surat']->pemohon)))) : null;
+
+        return response()->view('portal.surat-periksa', compact('h', 'nama'), $h ? 200 : 404)->header('X-Robots-Tag', 'noindex');
     }
 
     public function tanya(Request $r, string $slug, AsistenService $a)
