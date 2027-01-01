@@ -5,9 +5,9 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 os.environ["AI_SERVICE_TOKEN"] = "uji"
-import main  # noqa: E402
-import models as m  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
+import main
+import models as m
+from fastapi.testclient import TestClient
 
 rng = np.random.default_rng(1)
 

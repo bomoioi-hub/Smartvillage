@@ -13,7 +13,7 @@ for f in subprocess.check_output(["git", "ls-files", "-co", "--exclude-standard"
     if not f or f.startswith(("public/", "docs/panduan/naskah/")) or not os.path.exists(f):
         continue
     with open(f, encoding="utf-8") as h:
-        isi = re.sub(r"```.*?```", "", h.read(), flags=re.S)
+        isi = re.sub(r"```.*?```", "", h.read(), flags=re.DOTALL)
     for u in re.findall(r"\]\(([^)\s]+)\)", isi) + re.findall(r'(?:href|src)="([^"]+)"', isi):
         p = u.split("#")[0]
         if p and not re.match(r"(https?:|mailto:|/|\{)", p) and not os.path.exists(os.path.join(os.path.dirname(f), p)):
