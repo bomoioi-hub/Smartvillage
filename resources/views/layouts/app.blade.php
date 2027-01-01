@@ -60,6 +60,7 @@
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li><span class="dropdown-item-text small text-redup">{{ $u->role->name }}<br>{{ $u->cakupan() }}</span></li>
                     <li><a class="dropdown-item" href="{{ route('profil') }}">Profil dan kata sandi</a></li>
+                    <li><a class="dropdown-item" href="{{ route('keamanan') }}">Keamanan akun</a></li>
                     <li><form method="post" action="{{ route('logout') }}">@csrf<button class="dropdown-item">Keluar</button></form></li>
                 </ul>
             </div>

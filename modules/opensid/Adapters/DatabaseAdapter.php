@@ -30,6 +30,10 @@ class DatabaseAdapter implements Adapter
         $db = DB::connection('opensid');
         foreach ($db->select('SHOW GRANTS FOR CURRENT_USER()') as $g) {
             $g = (string) current((array) $g);
+            // Hak lewat role MySQL tidak terbaca dari baris ini, jadi akun ber-role ditolak sebagai tindakan aman.
+            if (! preg_match('/ ON /i', $g) || str_contains(strtoupper($g), 'WITH GRANT OPTION')) {
+                throw new RuntimeException('Akun basis data OpenSID memakai role atau dapat memberi hak. Gunakan akun biasa yang hanya diberi SELECT.');
+            }
             if (preg_match('/^GRANT (.+?) ON /i', $g, $m) && preg_match('/ALL PRIVILEGES|INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|INDEX|TRIGGER|EXECUTE|FILE|SUPER/i', $m[1])) {
                 throw new RuntimeException('Akun basis data OpenSID masih memiliki hak tulis. Gunakan akun yang hanya diberi SELECT.');
             }

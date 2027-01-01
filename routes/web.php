@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BeritaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InstallController;
+use App\Http\Controllers\KeamananAkunController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\LaporanKhususController;
 use App\Http\Controllers\PortalController as P;
@@ -49,6 +50,8 @@ Route::prefix('desa/{slug}')->middleware('portal')->group(function () {
 Route::middleware('guest')->group(function () {
     Route::get('masuk', [AuthController::class, 'form'])->name('login');
     Route::post('masuk', [AuthController::class, 'login'])->name('login.kirim');
+    Route::get('masuk/kode', [KeamananAkunController::class, 'kode'])->name('login.kode');
+    Route::post('masuk/kode', [KeamananAkunController::class, 'periksaKode'])->name('login.kode.kirim');
 });
 
 Route::middleware(['auth', 'aktif'])->group(function () {
@@ -57,6 +60,11 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     Route::get('profil', [AuthController::class, 'profil'])->name('profil');
     Route::post('profil', [AuthController::class, 'simpanProfil'])->name('profil.simpan');
     Route::post('profil/sandi', [AuthController::class, 'sandi'])->name('profil.sandi');
+    Route::get('keamanan', [KeamananAkunController::class, 'index'])->name('keamanan');
+    Route::post('keamanan/mfa', [KeamananAkunController::class, 'aktifkan'])->middleware('throttle:10,1')->name('keamanan.mfa');
+    Route::delete('keamanan/mfa', [KeamananAkunController::class, 'matikan'])->name('keamanan.mfa.mati');
+    Route::post('keamanan/keluarkan', [KeamananAkunController::class, 'keluarkanLain'])->middleware('throttle:10,1')->name('keamanan.keluarkan');
+    Route::delete('keamanan/token/{id}', [KeamananAkunController::class, 'cabutToken'])->whereNumber('id')->name('keamanan.token');
     Route::post('pilih-desa', [AuthController::class, 'pilihDesa'])->name('pilih-desa');
 
     Route::prefix('modul/{modul}/{res}')->middleware('modul')->group(function () {
@@ -80,6 +88,7 @@ Route::middleware(['auth', 'aktif'])->group(function () {
         Route::get('pengguna', [PenggunaController::class, 'index'])->name('pengguna');
         Route::get('pengguna/form/{id?}', [PenggunaController::class, 'form'])->whereNumber('id')->name('pengguna.form');
         Route::post('pengguna/{id?}', [PenggunaController::class, 'simpan'])->whereNumber('id')->name('pengguna.simpan');
+        Route::post('pengguna/{id}/reset-mfa', [PenggunaController::class, 'resetMfa'])->whereNumber('id')->name('pengguna.reset-mfa');
         Route::delete('pengguna/{id}', [PenggunaController::class, 'hapus'])->whereNumber('id')->name('pengguna.hapus');
         Route::get('peran', [PeranController::class, 'index'])->name('peran');
         Route::post('peran', [PeranController::class, 'simpanBaru'])->name('peran.baru');

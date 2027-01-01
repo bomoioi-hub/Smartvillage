@@ -13,5 +13,6 @@
 <div class="form-check"><input class="form-check-input" type="checkbox" id="ne" name="notif_email" value="1" @checked($s['notif_email'] ?? false)><label class="form-check-label" for="ne">Kirim melalui email</label></div>
 <div class="form-check"><input class="form-check-input" type="checkbox" id="nw" name="notif_whatsapp" value="1" @checked($s['notif_whatsapp'] ?? false)><label class="form-check-label" for="nw">Kirim melalui gateway WhatsApp</label></div>
 <div class="form-text">Server email dan alamat gateway diisi pada berkas .env. Tanpa itu, pemberitahuan tetap muncul di aplikasi.</div></div>
+<div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="mw" name="mfa_wajib" value="1" @checked(($s['mfa_wajib'] ?? '0') === '1')><label class="form-check-label" for="mw">Wajibkan verifikasi dua langkah untuk administrator, Kepala Desa, Sekretaris Desa, dan auditor</label></div><div class="form-text">Setelah diaktifkan, pemegang peran itu harus mendaftarkan aplikasi autentikator sebelum dapat melanjutkan.</div></div>
 <div class="col-12"><button class="btn btn-primary">Simpan pengaturan</button></div></fieldset></form>
 @endsection

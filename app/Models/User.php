@@ -14,8 +14,8 @@ class User extends Authenticatable
     protected $connection = 'mysql';
     // Kewenangan (role, wilayah, desa) sengaja tidak dapat diisi massal.
     protected $fillable = ['name', 'username', 'email', 'phone', 'password'];
-    protected $hidden = ['password', 'remember_token'];
-    protected $casts = ['password' => 'hashed', 'active' => 'boolean', 'must_change_password' => 'boolean', 'last_login_at' => 'datetime'];
+    protected $hidden = ['password', 'remember_token', 'mfa_rahasia', 'mfa_cadangan'];
+    protected $casts = ['password' => 'hashed', 'active' => 'boolean', 'must_change_password' => 'boolean', 'last_login_at' => 'datetime', 'mfa_rahasia' => 'encrypted', 'mfa_cadangan' => 'array', 'mfa_aktif_pada' => 'datetime'];
     private ?array $izin = null;
 
     public function role() { return $this->belongsTo(Role::class); }

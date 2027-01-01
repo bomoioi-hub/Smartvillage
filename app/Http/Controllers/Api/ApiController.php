@@ -22,8 +22,11 @@ class ApiController extends Controller
 
     public function masuk(Request $r)
     {
-        $d = $r->validate(['username' => 'required|string|max:120', 'password' => 'required|string|max:200', 'perangkat' => 'required|string|max:60']);
+        $d = $r->validate(['username' => 'required|string|max:120', 'password' => 'required|string|max:200', 'perangkat' => 'required|string|max:60', 'kode' => 'nullable|string|max:20']);
         $u = AuthController::periksa($r, $d['username'], $d['password'], $this->audit);
+        if ($u->mfa_aktif_pada) {
+            \App\Http\Controllers\KeamananAkunController::uji($u, (string) ($d['kode'] ?? ''), app(\App\Services\MfaService::class), $this->audit);
+        }
         abort_if($u->must_change_password, 403, 'Ganti kata sandi awal melalui aplikasi web lebih dahulu.');
         $this->audit->catat('masuk_api', 'sesi', $u->id, ['perangkat' => $d['perangkat']], $u->village_id);
 
@@ -73,6 +76,8 @@ class ApiController extends Controller
 
     private function bentuk(Resource $r, $m, bool $rinci = false): array
     {
+        // Sama dengan layar rincian: tanpa izin ubah atau verifikasi, kolom terenkripsi disamarkan.
+        $buka = $r->can('edit') || $r->can('verifikasi');
         $o = ['id' => $m->id] + ($r->tenant() ? ['village_id' => $m->village_id] : []);
         foreach ($r->fields as $n => $f) {
             // NIK dan hash tidak pernah keluar lewat API; kolom terenkripsi lain hanya pada tampilan rinci.
@@ -83,6 +88,7 @@ class ApiController extends Controller
             $o[$n] = match (true) {
                 $v === null => null,
                 $f->is('image', 'file', 'video') => true,
+                $f->is('enc') && ! $buka => Field::mask((string) $v),
                 $f->is('date') => $v->toDateString(),
                 $f->is('datetime') => $v->toIso8601String(),
                 default => $v,
