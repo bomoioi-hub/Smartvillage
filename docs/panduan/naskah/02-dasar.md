@@ -54,7 +54,7 @@ Kepala desa memakai dasbor untuk mengetahui keadaan desa dan memberi persetujuan
 
 {{gambar kepala_desa}}
 
-Untuk menyetujui, buka data dari pemberitahuan, baca rinciannya, lalu ubah statusnya sesuai kewenangan. Permohonan surat yang menunggu tanda tangan hanya ditampilkan di sini. Penandatanganannya tetap dilakukan di OpenSID. Laporan keuangan BUMDes dapat dibaca tanpa dapat diubah.
+Untuk menyetujui, buka data dari pemberitahuan, baca rinciannya, lalu ubah statusnya sesuai kewenangan. Surat yang diajukan lewat Smart Village AI disetujui pada menu Pelayanan Surat. Permohonan yang berasal dari OpenSID hanya ditampilkan, dan penandatanganannya tetap dilakukan di OpenSID. Laporan keuangan BUMDes dapat dibaca tanpa dapat diubah.
 
 {{peran kepala_desa}}
 

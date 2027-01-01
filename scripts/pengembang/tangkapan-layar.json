@@ -113,6 +113,16 @@
     "09-wilayah",
     "/sistem/wilayah",
     "Wilayah administrasi"
+   ],
+   [
+    "10-api",
+    "/sistem/api",
+    "Token, webhook, dan pemakaian API"
+   ],
+   [
+    "11-sampah",
+    "/sistem/sampah",
+    "Data terhapus yang dapat dipulihkan"
    ]
   ]
  },
@@ -188,6 +198,16 @@
     "03-keuangan-bumdes",
     "/bumdes/keuangan",
     "Laporan keuangan BUMDes"
+   ],
+   [
+    "04-komando",
+    "/pusat-komando",
+    "Pusat Komando desa"
+   ],
+   [
+    "05-surat",
+    "/administrasi/surat",
+    "Surat yang menunggu persetujuan"
    ]
   ]
  },
@@ -208,6 +228,16 @@
     "03-tambah-agenda",
     "/modul/governance/agenda/tambah",
     "Formulir agenda"
+   ],
+   [
+    "04-buku",
+    "/administrasi/buku",
+    "Buku administrasi desa"
+   ],
+   [
+    "05-naskah",
+    "/modul/hukum/naskah_hukum/1",
+    "Hasil pemeriksaan rancangan peraturan"
    ]
   ]
  },
@@ -268,6 +298,11 @@
     "02-pengaduan",
     "/modul/complaints/pengaduan",
     "Tindak lanjut pengaduan"
+   ],
+   [
+    "03-surat",
+    "/administrasi/surat",
+    "Pelayanan surat"
    ]
   ]
  },
@@ -596,6 +631,271 @@
     "02-pengaduan",
     "/modul/complaints/pengaduan/tambah",
     "Formulir pengaduan"
+   ],
+   [
+    "03-surat",
+    "/desa/mekar-sari/surat",
+    "Permohonan surat dari portal"
+   ],
+   [
+    "04-partisipasi",
+    "/desa/mekar-sari/partisipasi",
+    "Usulan dan survei warga"
+   ]
+  ]
+ },
+ "bpd": {
+  "akun": "demo.bpd",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor bpd"
+   ],
+   [
+    "02-kerja",
+    "/modul/administrasi/produk_hukum",
+    "Produk hukum yang dibahas BPD"
+   ]
+  ]
+ },
+ "bendahara_desa": {
+  "akun": "demo.bendaharadesa",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor bendahara desa"
+   ],
+   [
+    "02-kerja",
+    "/modul/administrasi/kas_desa",
+    "Buku kas dan bank desa"
+   ]
+  ]
+ },
+ "kepala_dusun": {
+  "akun": "demo.kadus",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor kepala dusun"
+   ],
+   [
+    "02-kerja",
+    "/modul/administrasi/usulan_penduduk",
+    "Usulan perubahan penduduk dari dusun"
+   ]
+  ]
+ },
+ "petugas_gudang": {
+  "akun": "demo.gudang",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor petugas gudang"
+   ],
+   [
+    "02-kerja",
+    "/lumbung",
+    "Penerimaan dan pengeluaran stok"
+   ]
+  ]
+ },
+ "operator_sppg": {
+  "akun": "demo.sppg",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor operator sppg"
+   ],
+   [
+    "02-kerja",
+    "/mbg/papan?tanggal={tanggal}",
+    "Papan produksi harian"
+   ]
+  ]
+ },
+ "operator_iot": {
+  "akun": "demo.iot",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor operator iot"
+   ],
+   [
+    "02-kerja",
+    "/iot/pantau",
+    "Pemantauan sensor"
+   ]
+  ]
+ },
+ "operator_gis": {
+  "akun": "demo.gis",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor operator gis"
+   ],
+   [
+    "02-kerja",
+    "/gis/peta",
+    "Peta desa"
+   ]
+  ]
+ },
+ "pustakawan": {
+  "akun": "demo.pustakawan",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor pustakawan"
+   ],
+   [
+    "02-kerja",
+    "/modul/literasi/pinjaman_buku",
+    "Peminjaman buku"
+   ]
+  ]
+ },
+ "peneliti": {
+  "akun": "demo.peneliti",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor peneliti"
+   ],
+   [
+    "02-kerja",
+    "/laporan",
+    "Laporan agregat untuk penelitian"
+   ]
+  ]
+ },
+ "admin_nasional": {
+  "akun": "demo.nasional",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor admin nasional"
+   ],
+   [
+    "02-kerja",
+    "/registrasi",
+    "Registrasi desa"
+   ]
+  ]
+ },
+ "admin_desa": {
+  "akun": "demo.admindesa",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor admin desa"
+   ],
+   [
+    "02-kerja",
+    "/sistem/pengguna",
+    "Akun petugas desa"
+   ]
+  ]
+ },
+ "petugas_pendataan": {
+  "akun": "demo.pendataan",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor petugas pendataan"
+   ],
+   [
+    "02-kerja",
+    "/modul/kependudukan/penduduk",
+    "Daftar penduduk dengan NIK disamarkan"
+   ]
+  ]
+ },
+ "petugas_sdgs": {
+  "akun": "demo.sdgs",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor petugas sdgs"
+   ],
+   [
+    "02-kerja",
+    "/sdgs",
+    "Dasbor SDGs Desa"
+   ]
+  ]
+ },
+ "petugas_verifikasi": {
+  "akun": "demo.verifikasi",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor petugas verifikasi"
+   ],
+   [
+    "02-kerja",
+    "/modul/kualitas/kasus_data",
+    "Kasus yang menunggu pemeriksaan"
+   ]
+  ]
+ },
+ "supervisor_data": {
+  "akun": "demo.supervisor",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor supervisor data"
+   ],
+   [
+    "02-kerja",
+    "/kualitas",
+    "Mutu data desa"
+   ]
+  ]
+ },
+ "auditor": {
+  "akun": "demo.auditor",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor auditor"
+   ],
+   [
+    "02-kerja",
+    "/sistem/audit",
+    "Audit log"
+   ]
+  ]
+ },
+ "analis_data": {
+  "akun": "demo.analis",
+  "halaman": [
+   [
+    "01-dasbor",
+    "/dasbor",
+    "Dasbor analis data"
+   ],
+   [
+    "02-kerja",
+    "/peringkat",
+    "Pemeringkatan desa"
    ]
   ]
  }

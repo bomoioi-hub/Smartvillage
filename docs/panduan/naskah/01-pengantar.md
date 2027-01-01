@@ -1,12 +1,12 @@
 ---
 title: "Buku Panduan Smart Village AI"
-subtitle: "Integrasi Data, Pelayanan Cerdas, Desa Berdaya. Versi 1.0.0"
+subtitle: "Integrasi Data, Pelayanan Cerdas, Desa Berdaya. Versi 2.0.0-alpha.1"
 lang: id
 ---
 
 # Pendahuluan
 
-Smart Village AI membantu pemerintah desa, BUMDes, Posyandu, sekolah, petani, dan pelaku UMKM bekerja pada data yang sama. Administrasi kependudukan dan surat tetap dikerjakan di OpenSID. Smart Village AI membaca hasilnya, lalu melengkapinya dengan pertanian, lumbung pangan, kasir BUMDes, tumbuh kembang anak, Makan Bergizi Gratis, UMKM, peta, pembangunan, pengaduan, sensor, dan analitik.
+Smart Village AI membantu pemerintah desa, BUMDes, Posyandu, sekolah, petani, dan pelaku UMKM bekerja pada data yang sama. Desa yang memakai OpenSID dapat meneruskan administrasi kependudukan dan suratnya di sana, lalu Smart Village AI membaca hasilnya. Desa lain dapat memakai modul kependudukan dan administrasi bawaan. Keduanya dilengkapi dengan pertanian, lumbung pangan, kasir BUMDes, tumbuh kembang anak, Makan Bergizi Gratis, UMKM, peta, pembangunan, pengaduan, sensor, dan analitik.
 
 Buku ini ditulis untuk petugas yang memakai aplikasi sehari-hari dan untuk orang yang memasangnya. Pembaca cukup membuka bab peran masing-masing. Semua gambar diambil dari aplikasi yang berjalan dengan data demo. Nama orang, desa, dan angka di dalamnya rekaan. Tangkapan layar dibuat pada peramban berbahasa Inggris, sehingga isian tanggal tampak sebagai bulan/hari/tahun; pada Windows berbahasa Indonesia urutannya hari/bulan/tahun.
 
@@ -24,7 +24,7 @@ Setiap desa memiliki ruang data sendiri. Operator Desa A tidak dapat membuka dat
 
 # Kebutuhan perangkat keras
 
-Untuk satu desa dengan beberapa petugas, komputer dengan prosesor empat inti, memori 8 GB, dan ruang kosong 20 GB pada SSD merupakan titik awal yang wajar. Bila OpenSID, dua server basis data, dan layanan AI berjalan bersama, memori 16 GB lebih aman. Angka ini perkiraan penyusun dari ukuran aplikasi, bukan hasil uji beban di kantor desa.
+Untuk satu desa dengan beberapa petugas, komputer dengan prosesor empat inti, memori 8 GB, dan ruang kosong 20 GB pada SSD merupakan titik awal yang wajar. Bila OpenSID, dua server basis data, dan layanan AI berjalan bersama, memori 16 GB lebih aman. Angka ini perkiraan penyusun dari ukuran aplikasi, bukan hasil uji beban di kantor desa. Uji beban di laboratorium dijelaskan pada `docs/testing/TEST_RESULTS.md`.
 
 Siapkan juga UPS karena mati listrik saat menulis data dapat merusak basis data, serta diska luar untuk menyimpan salinan cadangan. Pencetak struk 58 atau 80 mm dan pemindai barcode USB bersifat pilihan. Pemindai bekerja seperti papan ketik.
 

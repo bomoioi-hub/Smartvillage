@@ -64,7 +64,7 @@ class DemoLanjutanSeeder extends Seeder
         if (! $a) {
             return false;
         }
-        foreach (['bpd' => 'bpd', 'bendahara_desa' => 'bendahara', 'kepala_dusun' => 'kadus', 'petugas_gudang' => 'gudang', 'operator_sppg' => 'sppg', 'operator_iot' => 'iot', 'operator_gis' => 'gis', 'pustakawan' => 'pustakawan', 'peneliti' => 'peneliti'] as $peran => $u) {
+        foreach (['bpd' => 'bpd', 'bendahara_desa' => 'bendaharadesa', 'kepala_dusun' => 'kadus', 'petugas_gudang' => 'gudang', 'operator_sppg' => 'sppg', 'operator_iot' => 'iot', 'operator_gis' => 'gis', 'pustakawan' => 'pustakawan', 'peneliti' => 'peneliti'] as $peran => $u) {
             if ($r = Role::where('key', $peran)->first()) {
                 $x = User::firstOrNew(['username' => "demo.$u"]);
                 $x->exists || $x->fill(['name' => $r->name.' Demo'])->forceFill(['password' => $a->password, 'role_id' => $r->id, 'village_id' => $r->scope === 'desa' ? $a->village_id : null, 'active' => true])->save();
