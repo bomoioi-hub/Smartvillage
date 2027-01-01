@@ -169,8 +169,16 @@ class SinkronService
         return $n;
     }
 
-    /** Cap waktu dan isi baris sesudah impor, untuk mengenali perubahan petugas. */
-    private function cap($m): string { return hash('sha256', $m->fresh()?->toJson() ?? ''); }
+    /**
+     * Sidik isi baris sesudah impor, untuk mengenali perubahan petugas.
+     * Waktu dan pelaku ubah tidak ikut, sebab pembatalan impor berikutnya juga mengubah keduanya.
+     */
+    private function cap($m): string
+    {
+        $a = $m->fresh()?->toArray() ?? [];
+
+        return hash('sha256', json_encode(['terhapus' => ! empty($a['deleted_at'])] + array_diff_key($a, ['updated_at' => 1, 'updated_by' => 1, 'deleted_at' => 1])));
+    }
 
     private function catatJejak(string $e, string $ext, $m, string $aksi, ?array $sebelum, ?OpensidPemetaan $p): void
     {

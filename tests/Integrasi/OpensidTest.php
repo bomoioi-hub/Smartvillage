@@ -214,6 +214,8 @@ class OpensidTest extends TestCase
             $this->fail('Sinkronisasi lama tidak boleh dibatalkan.');
         } catch (\RuntimeException) {
         }
+        // Pembatalan terjadi pada waktu lain. Waktu ubah yang baru tidak boleh dianggap perubahan petugas.
+        $this->travel(5)->minutes();
         $n = $this->s()->batalkan($b->fresh());
         $this->assertSame(['dipulihkan' => 1, 'dilewati' => 1], $n);
         $this->di('a', function () {
